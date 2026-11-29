@@ -79,7 +79,7 @@ const projects = [
     category: 'Sitio Landing Catálogo',
     url: 'https://magicprintchile.cl',
     score: 99,
-    description: 'Sitio multi-sección para holding: liderazgo, sostenibilidad y carga sub-segundo.',
+    description: 'Galvanos, escudos de bronce, monedas conmemorativas y regalos corporativos para instituciones y empresas.',
     image: imgMagicprint,
     tags: ['Catálogo', 'SEO', 'Astro'],
   },
@@ -183,7 +183,10 @@ const projects = [
 
 <style>
   .scrollbar-hide::-webkit-scrollbar { display: none; }
-  #pf-track { scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+  #pf-track { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #pf-track.pf-dragging { scroll-snap-type: none !important; scroll-behavior: auto; }
+  #pf-track img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+  .pf-card { will-change: transform; }
 </style>
 
 <script>
@@ -204,20 +207,22 @@ const projects = [
     }
     function scrollToIndex(i: number) { const clamped = Math.max(0, Math.min(cards.length - 1, i)); track!.scrollTo({ left: clamped * cardWidth(), behavior: 'smooth' }); }
 
+    let moved = false;
     let isDown = false, dragging = false, startX = 0, startScroll = 0, pointerId: number | null = null, userPaused = false;
 
     track.addEventListener('pointerdown', (e: PointerEvent) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('a, button')) return;
-      isDown = true; dragging = false; startX = e.clientX; startScroll = track!.scrollLeft; pointerId = e.pointerId; userPaused = true;
+      isDown = true; dragging = false; moved = false; startX = e.clientX; startScroll = track!.scrollLeft; pointerId = e.pointerId; userPaused = true;
     });
 
     track.addEventListener('pointermove', (e: PointerEvent) => {
       if (!isDown) return;
       const dx = e.clientX - startX;
       if (!dragging && Math.abs(dx) > 6) {
-        dragging = true;
+        dragging = true; moved = true;
+        track!.classList.add('pf-dragging');
         if (pointerId !== null) { try { track!.setPointerCapture(pointerId); } catch {} }
         track.classList.add('cursor-grabbing'); track.classList.remove('cursor-grab');
       }
@@ -229,15 +234,16 @@ const projects = [
       if (!isDown) return;
       const wasDragging = dragging;
       isDown = false; dragging = false;
-      track!.classList.remove('cursor-grabbing'); track!.classList.add('cursor-grab');
+      track!.classList.remove('cursor-grabbing', 'pf-dragging'); track!.classList.add('cursor-grab');
       if (pointerId !== null) { try { track!.releasePointerCapture(pointerId); } catch {} pointerId = null; }
       if (wasDragging) scrollToIndex(currentIndex());
+      setTimeout(() => { moved = false; }, 60);
       setTimeout(() => { userPaused = false; }, 8000);
     }
 
     track.addEventListener('pointerup', endDrag);
     track.addEventListener('pointercancel', endDrag);
-    track.addEventListener('click', (e) => { if (dragging) { e.preventDefault(); e.stopPropagation(); } }, true);
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
 
     prevBtn?.addEventListener('click', () => { userPaused = true; scrollToIndex(currentIndex() - 1); setTimeout(() => { userPaused = false; }, 8000); });
     nextBtn?.addEventListener('click', () => { userPaused = true; scrollToIndex(currentIndex() + 1); setTimeout(() => { userPaused = false; }, 8000); });
