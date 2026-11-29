@@ -19,8 +19,41 @@
       <a href="#cotizador" class="hover:text-cyan-400 transition-colors">Precios</a>
     </nav>
 
-    <a href="#cotizador" class="px-5 py-2.5 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm shadow-lg shadow-violet-600/30 hover:shadow-cyan-500/40 hover:scale-105 transition-all">
-      Cotizar ahora
-    </a>
+    <div class="flex items-center gap-3">
+      <a href="#cotizador" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm shadow-lg shadow-violet-600/30 hover:shadow-cyan-500/40 hover:scale-105 transition-all">
+        Cotizar ahora
+      </a>
+      <button type="button" id="kd-menu-btn" class="md:hidden w-11 h-11 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-200 flex items-center justify-center" aria-label="Abrir menú" aria-expanded="false" aria-controls="kd-menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path class="kd-ic-open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/><path class="kd-ic-close hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
   </div>
+  <nav id="kd-menu" class="md:hidden hidden border-t border-slate-800/60 bg-kadmiel-bg/95 backdrop-blur-md" aria-label="Menú principal">
+    <div class="px-6 py-4 flex flex-col text-base font-semibold text-slate-200">
+      <a href="#ventajas" class="py-3 border-b border-slate-800/60 hover:text-cyan-400">Ventajas</a>
+      <a href="#comparativa" class="py-3 border-b border-slate-800/60 hover:text-cyan-400">vs WordPress</a>
+      <a href="#portafolio" class="py-3 border-b border-slate-800/60 hover:text-cyan-400">Portafolio</a>
+      <a href="#proceso" class="py-3 border-b border-slate-800/60 hover:text-cyan-400">Proceso</a>
+      <a href="#cotizador" class="py-3 hover:text-cyan-400">Precios</a>
+      <a href="#cotizador" class="mt-2 text-center px-5 py-3 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold">Cotizar ahora</a>
+    </div>
+  </nav>
 </header>
+<script>
+  const btn = document.getElementById('kd-menu-btn');
+  const menu = document.getElementById('kd-menu');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      menu.classList.toggle('hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      btn.querySelector('.kd-ic-open')?.classList.toggle('hidden', open);
+      btn.querySelector('.kd-ic-close')?.classList.toggle('hidden', !open);
+    };
+    btn.addEventListener('click', () => set(menu.classList.contains('hidden')));
+    menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    document.addEventListener('click', (e) => { if (!menu.classList.contains('hidden') && !(e.target as HTMLElement).closest('header')) set(false); });
+    matchMedia('(min-width:768px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  }
+</script>
