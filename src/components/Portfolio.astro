@@ -300,11 +300,12 @@ const projects = [
     nextBtn?.addEventListener('click', () => { pause(); recenter(); scrollToAbs(absIndex() + 1); });
     dots.forEach((d) => d.addEventListener('click', () => { pause(); recenter(); goToDot(parseInt(d.getAttribute('data-index') || '0', 10)); }));
 
+    const noAuto = matchMedia('(max-width: 767px), (pointer: coarse)');
     let autoTimer: ReturnType<typeof setInterval> | null = null;
     function startAuto() {
       if (autoTimer) clearInterval(autoTimer);
       autoTimer = setInterval(() => {
-        if (userPaused || isDown) return;
+        if (userPaused || isDown || noAuto.matches) return; // sin movimiento automático en móvil
         recenter();
         scrollToAbs(absIndex() + 1);
       }, 5000);
