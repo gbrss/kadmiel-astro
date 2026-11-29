@@ -176,8 +176,10 @@
 
     let width = 0, height = 0;
     const resize = () => {
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
+      // Primero se lee todo y después se escribe: evita reprocesamiento (layout) forzado
+      const w = canvas.offsetWidth, h = canvas.offsetHeight;
+      width = canvas.width = w;
+      height = canvas.height = h;
     };
     resize();
     let resizeRaf = 0;
