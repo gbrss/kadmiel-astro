@@ -205,7 +205,6 @@ const projects = [
     const makeClone = (el: HTMLElement) => {
       const c = el.cloneNode(true) as HTMLElement;
       c.setAttribute('aria-hidden', 'true');
-      c.setAttribute('inert', '');
       c.querySelectorAll('a, button').forEach((x) => x.setAttribute('tabindex', '-1'));
       return c;
     };
@@ -229,9 +228,10 @@ const projects = [
     };
     const recenter = () => {
       if (isDown) return;
+      // En reposo la vista siempre queda sobre las tarjetas originales: [sw, 2sw)
       const sw = setWidth(), x = track.scrollLeft;
-      if (x < sw * 0.5) jump(x + sw);
-      else if (x >= sw * 1.5) jump(x - sw);
+      if (x < sw - 1) jump(x + sw);
+      else if (x >= sw * 2 - 1) jump(x - sw);
     };
     jump(setWidth());
 
