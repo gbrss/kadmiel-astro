@@ -26,7 +26,7 @@ const projects = [
   {
     id: 2,
     title: 'Rhino SpA',
-    category: 'Tienda Web / Catálogo',
+    category: 'Sitio Corporativo / Combustibles',
     url: 'https://rhino-spa.cl',
     score: 100,
     description: 'Sitio de Rhino SpA, en Antofagasta: venta de combustibles y commodities, con foco en confianza y contacto directo.',
@@ -196,16 +196,63 @@ const projects = [
     const prevBtn = document.getElementById('pf-prev');
     const nextBtn = document.getElementById('pf-next');
     const dots = document.querySelectorAll('.pf-dot');
-    const cards = track.querySelectorAll('.pf-card');
-    const gap = 20;
+    const originals = Array.from(track.querySelectorAll<HTMLElement>('.pf-card'));
+    const n = originals.length;
+    if (!n) return;
 
-    function cardWidth(): number { const first = cards[0] as HTMLElement | undefined; return first ? first.offsetWidth + gap : 340; }
-    function currentIndex(): number { return Math.round(track!.scrollLeft / cardWidth()); }
+    // Carrusel infinito: [copia][originales][copia]; al quedar en reposo se salta un juego completo (invisible).
+    const makeClone = (el: HTMLElement) => {
+      const c = el.cloneNode(true) as HTMLElement;
+      c.setAttribute('aria-hidden', 'true');
+      c.setAttribute('inert', '');
+      c.querySelectorAll('a, button').forEach((x) => x.setAttribute('tabindex', '-1'));
+      return c;
+    };
+    const before = document.createDocumentFragment();
+    const after = document.createDocumentFragment();
+    originals.forEach((el) => { before.appendChild(makeClone(el)); after.appendChild(makeClone(el)); });
+    track.insertBefore(before, track.firstChild);
+    track.appendChild(after);
+
+    const gap = 20;
+    const cardWidth = () => originals[0].offsetWidth + gap;
+    const setWidth = () => cardWidth() * n;
+    const absIndex = () => Math.round(track.scrollLeft / cardWidth());
+    const currentIndex = () => ((absIndex() % n) + n) % n;
+
+    const jump = (left: number) => {
+      track.classList.add('pf-dragging'); // sin snap ni animación durante el salto
+      track.scrollLeft = left;
+      void track.offsetWidth;
+      track.classList.remove('pf-dragging');
+    };
+    const recenter = () => {
+      if (isDown) return;
+      const sw = setWidth(), x = track.scrollLeft;
+      if (x < sw * 0.5) jump(x + sw);
+      else if (x >= sw * 1.5) jump(x - sw);
+    };
+    jump(setWidth());
+
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const onIdle = () => { recenter(); updateDots(); };
+    track.addEventListener('scroll', () => {
+      requestAnimationFrame(updateDots);
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(onIdle, 140);
+    }, { passive: true });
+
     function updateDots() {
       const idx = currentIndex();
       dots.forEach((d, i) => { d.className = i === idx ? 'pf-dot h-2 rounded-full transition-all duration-300 bg-cyan-400 w-6' : 'pf-dot h-2 rounded-full transition-all duration-300 bg-slate-700 w-2'; });
     }
-    function scrollToIndex(i: number) { const clamped = Math.max(0, Math.min(cards.length - 1, i)); track!.scrollTo({ left: clamped * cardWidth(), behavior: 'smooth' }); }
+    function scrollToAbs(i: number) { track!.scrollTo({ left: i * cardWidth(), behavior: 'smooth' }); }
+    function goToDot(i: number) {
+      // camino más corto hacia la tarjeta i
+      let d = i - currentIndex();
+      if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
+      scrollToAbs(absIndex() + d);
+    }
 
     let moved = false;
     let isDown = false, dragging = false, startX = 0, startScroll = 0, pointerId: number | null = null, userPaused = false;
@@ -214,7 +261,8 @@ const projects = [
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('a, button')) return;
-      isDown = true; dragging = false; moved = false; startX = e.clientX; startScroll = track!.scrollLeft; pointerId = e.pointerId; userPaused = true;
+      recenter();
+      isDown = true; dragging = false; moved = false; startX = e.clientX; startScroll = track.scrollLeft; pointerId = e.pointerId; userPaused = true;
     });
 
     track.addEventListener('pointermove', (e: PointerEvent) => {
@@ -222,41 +270,42 @@ const projects = [
       const dx = e.clientX - startX;
       if (!dragging && Math.abs(dx) > 6) {
         dragging = true; moved = true;
-        track!.classList.add('pf-dragging');
-        if (pointerId !== null) { try { track!.setPointerCapture(pointerId); } catch {} }
+        track.classList.add('pf-dragging');
+        if (pointerId !== null) { try { track.setPointerCapture(pointerId); } catch {} }
         track.classList.add('cursor-grabbing'); track.classList.remove('cursor-grab');
       }
       if (!dragging) return;
       track.scrollLeft = startScroll - dx; e.preventDefault();
     });
 
-    function endDrag(e: PointerEvent) {
+    function endDrag() {
       if (!isDown) return;
       const wasDragging = dragging;
       isDown = false; dragging = false;
-      track!.classList.remove('cursor-grabbing', 'pf-dragging'); track!.classList.add('cursor-grab');
-      if (pointerId !== null) { try { track!.releasePointerCapture(pointerId); } catch {} pointerId = null; }
-      if (wasDragging) scrollToIndex(currentIndex());
+      track.classList.remove('cursor-grabbing', 'pf-dragging'); track.classList.add('cursor-grab');
+      if (pointerId !== null) { try { track.releasePointerCapture(pointerId); } catch {} pointerId = null; }
+      if (wasDragging) scrollToAbs(absIndex());
       setTimeout(() => { moved = false; }, 60);
-      setTimeout(() => { userPaused = false; }, 8000);
+      pause();
     }
 
     track.addEventListener('pointerup', endDrag);
     track.addEventListener('pointercancel', endDrag);
     track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-    prevBtn?.addEventListener('click', () => { userPaused = true; scrollToIndex(currentIndex() - 1); setTimeout(() => { userPaused = false; }, 8000); });
-    nextBtn?.addEventListener('click', () => { userPaused = true; scrollToIndex(currentIndex() + 1); setTimeout(() => { userPaused = false; }, 8000); });
-    dots.forEach((d) => d.addEventListener('click', () => { userPaused = true; scrollToIndex(parseInt(d.getAttribute('data-index') || '0', 10)); setTimeout(() => { userPaused = false; }, 8000); }));
-    track.addEventListener('scroll', () => requestAnimationFrame(updateDots), { passive: true });
+    let pauseTimer: ReturnType<typeof setTimeout> | null = null;
+    function pause() { userPaused = true; if (pauseTimer) clearTimeout(pauseTimer); pauseTimer = setTimeout(() => { userPaused = false; }, 8000); }
+    prevBtn?.addEventListener('click', () => { pause(); recenter(); scrollToAbs(absIndex() - 1); });
+    nextBtn?.addEventListener('click', () => { pause(); recenter(); scrollToAbs(absIndex() + 1); });
+    dots.forEach((d) => d.addEventListener('click', () => { pause(); recenter(); goToDot(parseInt(d.getAttribute('data-index') || '0', 10)); }));
 
     let autoTimer: ReturnType<typeof setInterval> | null = null;
     function startAuto() {
       if (autoTimer) clearInterval(autoTimer);
       autoTimer = setInterval(() => {
         if (userPaused || isDown) return;
-        const next = currentIndex() + 1;
-        scrollToIndex(next >= cards.length ? 0 : next);
+        recenter();
+        scrollToAbs(absIndex() + 1);
       }, 5000);
     }
     updateDots();
