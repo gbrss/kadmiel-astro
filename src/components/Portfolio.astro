@@ -191,8 +191,9 @@ const projects = [
 
 <script>
   const initPortfolio = () => {
-    const track = document.getElementById('pf-track') as HTMLElement | null;
-    if (!track) return;
+    const trackEl = document.getElementById('pf-track') as HTMLElement | null;
+    if (!trackEl) return;
+    const track: HTMLElement = trackEl;
     const prevBtn = document.getElementById('pf-prev');
     const nextBtn = document.getElementById('pf-next');
     const dots = document.querySelectorAll('.pf-dot');
