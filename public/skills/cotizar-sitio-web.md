@@ -19,7 +19,7 @@ Usa esta skill cuando una persona quiera un sitio web nuevo, rediseñar uno exis
 | Sistema de Reservas | $340.000 |
 | Catálogo / Tienda | $360.000 |
 
-Plazo típico: 7 a 15 días hábiles. Todos los sitios apuntan a 95–100 en PageSpeed.
+Plazo: Landing Page y Promoción Pyme listas en 1 día desde que se recibe el material del cliente (máximo 9 proyectos express por semana); sitios corporativos y tiendas, 7 a 15 días hábiles. Todos los sitios apuntan a 95–100 en PageSpeed.
 
 ## Cómo enviar la solicitud
 

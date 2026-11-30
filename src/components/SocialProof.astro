@@ -1,5 +1,5 @@
 ---
-const stats = [
+const stats: Array<Record<string, any>> = [
   {
     id: 'speed',
     type: 'count',
@@ -21,11 +21,10 @@ const stats = [
   },
   {
     id: 'days',
-    type: 'range',
-    from: 7,
-    to: 15,
-    suffix: 'días',
-    label: 'Plazo de entrega',
+    type: 'static',
+    display: '1',
+    suffix: ' día',
+    label: 'Entrega Express',
     icon: 'calendar',
     delay: 240,
   },

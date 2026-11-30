@@ -1,6 +1,6 @@
 # Kadmiel
 
-> Kadmiel (kadmiel.cl) es un estudio chileno de desarrollo web que construye sitios ultrarrápidos con Astro: landing pages, sitios corporativos, catálogos y tiendas, con 95–100 en PageSpeed, SEO técnico y entrega en 7–15 días hábiles. Precios: Promoción Pyme: $45.990 inicial + $25.000/mes (dominio 1 año y primer mes de hosting incluidos).
+> Kadmiel (kadmiel.cl) es un estudio chileno de desarrollo web que construye sitios ultrarrápidos con Astro: landing pages, sitios corporativos, catálogos y tiendas, con 95–100 en PageSpeed, landing pages y Plan Pyme listos en 1 día, SEO técnico; sitios corporativos y tiendas en 7–15 días hábiles. Precios: Promoción Pyme: $45.990 inicial + $25.000/mes (dominio 1 año y primer mes de hosting incluidos).
 
 ## Servicios y precios
 
