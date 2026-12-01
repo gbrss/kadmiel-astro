@@ -158,7 +158,7 @@ async function viaCloudApi(env: Env, to: string, l: Lead): Promise<boolean> {
 async function viaCallMeBot(env: Env, to: string, l: Lead): Promise<boolean> {
   if (!env.CALLMEBOT_APIKEY) return false;
   const url =
-    `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(to)}` +
+    `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent("+" + to)}` +
     `&text=${encodeURIComponent(buildText(l))}&apikey=${encodeURIComponent(env.CALLMEBOT_APIKEY)}`;
   try {
     return (await fetch(url)).ok;
