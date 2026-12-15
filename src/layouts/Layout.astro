@@ -6,9 +6,13 @@ interface Props {
 	title: string;
 	description?: string;
 	image?: string;
+	imageWidth?: number;
+	imageHeight?: number;
+	imageAlt?: string;
+	noindex?: boolean;
 }
 
-const { title, description = "Kadmiel - Páginas Web Ultrarrápidas con Astro JS.", image = '/og-logo.jpg' } = Astro.props;
+const { title, description = "Kadmiel - Páginas Web Ultrarrápidas con Astro JS.", image = '/og-logo.jpg', imageWidth = 600, imageHeight = 600, imageAlt = 'Logo de Kadmiel', noindex = false } = Astro.props;
 const site = 'https://kadmiel.cl';
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(image, site).href;
@@ -22,6 +26,7 @@ const ogImage = new URL(image, site).href;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#090d16" />
 		<link rel="canonical" href={canonical} />
+		{noindex && <meta name="robots" content="noindex, nofollow" />}
 
 		<!-- Íconos (PNG para WhatsApp/iOS/Android, SVG para navegadores modernos) -->
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -39,10 +44,10 @@ const ogImage = new URL(image, site).href;
 		<meta property="og:image" content={ogImage} />
 		<meta property="og:image:secure_url" content={ogImage} />
 		<meta property="og:image:type" content="image/jpeg" />
-		<meta property="og:image:width" content="600" />
-		<meta property="og:image:height" content="600" />
-		<meta property="og:image:alt" content="Logo de Kadmiel" />
-		<meta name="twitter:card" content="summary" />
+		<meta property="og:image:width" content={String(imageWidth)} />
+		<meta property="og:image:height" content={String(imageHeight)} />
+		<meta property="og:image:alt" content={imageAlt} />
+		<meta name="twitter:card" content={imageWidth > imageHeight ? "summary_large_image" : "summary"} />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={ogImage} />

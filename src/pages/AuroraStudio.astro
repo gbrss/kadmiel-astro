@@ -1,0 +1,190 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Enlace del grupo de Telegram. Mientras esté vacío el botón se muestra como "Próximamente".
+const TELEGRAM_URL = '';
+
+const features = [
+  { icon: '🔄', title: 'Actualizaciones dentro de la app', desc: 'Buscas, descargas e instalas la última versión desde el propio menú, sin pasar por ninguna tienda.' },
+  { icon: '🌎', title: '6 idiomas', desc: 'Español, inglés, francés, portugués, alemán y ruso, con tildes y alfabeto cirílico bien dibujados.' },
+  { icon: '🎨', title: '17 skins para descargar', desc: 'Cambia el aspecto de toda la interfaz con skins de la comunidad, descargables desde el menú Aurora.' },
+  { icon: '🎹', title: 'MIDI por USB y Bluetooth', desc: 'Conecta tu teclado o controlador con cable OTG o sin cables, vía Bluetooth MIDI.' },
+  { icon: '🖥️', title: 'Pantalla completa o clásica', desc: 'Elige entre la pantalla completa con marco de color o el diseño original centrado con franjas negras.' },
+  { icon: '💾', title: 'Respaldos y compartir', desc: 'Respaldo manual o diario automático de tus canciones, y compartir temas o exportaciones al instante.' },
+  { icon: '📂', title: 'Compatible con Caustic', desc: 'Abre tus archivos .caustic y .causticpack de siempre. Al guardar usa .aurora y .aurorapack.' },
+  { icon: '🔊', title: 'Cambio de salida de audio', desc: 'Cambia la API de audio y la app se reinicia sola, guardando tu canción para que nada se rompa.' },
+];
+
+const steps = [
+  { t: 'Descarga el APK', d: 'Toca el botón de descarga desde tu teléfono Android. El archivo pesa unos 50 MB.' },
+  { t: 'Permite la instalación', d: 'Si Android lo pide, autoriza a tu navegador o a tu gestor de archivos a instalar apps de orígenes desconocidos.' },
+  { t: 'Instálala', d: 'Abre el archivo descargado y pulsa Instalar. Si ya tenías una versión de AuroraStudio, se instala encima y conserva todo.' },
+  { t: 'Actualiza cuando quieras', d: 'En la app entra a Guía y pulsa "Buscar actualizaciones". Ahí recibes cada versión nueva.' },
+];
+
+const shots = ['Secuenciador', 'Rack de máquinas', 'Mezclador'];
+---
+
+<Layout
+  title="AuroraStudio — Producción musical para Android"
+  description="AuroraStudio: estudio de producción musical para Android, en español. Descárgalo y recibe las actualizaciones dentro de la app."
+  image="/aurorastudio-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="AuroraStudio, producción musical en tu bolsillo"
+  noindex={true}
+>
+  <header class="absolute top-0 inset-x-0 z-20">
+    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="/AuroraStudio" class="flex items-center gap-3 text-white font-extrabold tracking-tight">
+        <img src="/aurorastudio-icon.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl" />
+        AuroraStudio
+      </a>
+      <a href="#descargar" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-violet-600/90 hover:bg-violet-500 transition-colors">Descargar</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="relative pt-36 pb-24 overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true" style="background: radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,58,237,0.28), transparent 70%), radial-gradient(ellipse 50% 45% at 85% 30%, rgba(6,182,212,0.18), transparent 70%);"></div>
+      <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-14 items-center">
+        <div>
+          <p class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-4">Para Android · Gratis · En español</p>
+          <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">Tu estudio de producción musical, <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">en tu bolsillo</span></h1>
+          <p class="text-lg text-slate-400 leading-relaxed mb-8 max-w-xl">AuroraStudio es un estudio completo de sintetizadores, baterías, efectos y secuenciador para tu teléfono, con actualizaciones propias, nuevos idiomas, skins y conexión MIDI.</p>
+
+          <div id="descargar" class="scroll-mt-24">
+            <div class="flex flex-wrap items-center gap-3">
+              <a id="dl-btn" href="#" aria-disabled="true" class="inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:brightness-110 transition opacity-60 pointer-events-none">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+                <span id="dl-label">Descargar APK</span>
+              </a>
+              {TELEGRAM_URL ? (
+                <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-slate-700 text-slate-200 font-bold hover:border-cyan-400 hover:text-cyan-300 transition-colors">Unirme a la comunidad</a>
+              ) : (
+                <span class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-slate-800 text-slate-500 font-bold cursor-default" title="El grupo de Telegram se abrirá pronto">Comunidad en Telegram · próximamente</span>
+              )}
+            </div>
+            <p id="dl-meta" class="mt-4 text-sm text-slate-500">Buscando la última versión…</p>
+          </div>
+        </div>
+
+        <div class="flex justify-center lg:justify-end">
+          <div class="relative">
+            <div class="absolute -inset-8 rounded-[3rem] blur-3xl opacity-50" style="background: radial-gradient(circle, rgba(124,58,237,0.55), rgba(6,182,212,0.25) 60%, transparent 75%);" aria-hidden="true"></div>
+            <img src="/aurorastudio-icon.png" alt="Ícono de AuroraStudio" width="320" height="320" class="relative w-56 h-56 md:w-72 md:h-72 rounded-[2.4rem] shadow-2xl shadow-black/60" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Funciones -->
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Lo que trae</h2>
+          <p class="text-3xl md:text-4xl font-extrabold text-white">Todo Caustic, más lo que le faltaba</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {features.map((f) => (
+            <div class="bg-slate-900/60 border border-slate-800 p-7 rounded-2xl hover:border-violet-500/50 transition-colors">
+              <div class="text-3xl mb-4" aria-hidden="true">{f.icon}</div>
+              <h3 class="text-lg font-bold text-white mb-2">{f.title}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Ilustraciones (marcadores, se reemplazan por capturas reales) -->
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Así se ve</h2>
+          <p class="text-3xl md:text-4xl font-extrabold text-white">Pensada para tocar y crear</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+          {shots.map((name, i) => (
+            <figure class="flex flex-col items-center">
+              <div class="w-full max-w-sm aspect-[5/3] rounded-3xl border border-slate-700/70 overflow-hidden relative" style={`background: linear-gradient(${135 + i * 40}deg, #1e1b4b, #0f172a 55%, #083344);`}>
+                <svg class="absolute inset-0 w-full h-full opacity-70" viewBox="0 0 300 180" preserveAspectRatio="none" aria-hidden="true">
+                  <g stroke="rgba(167,139,250,0.35)" stroke-width="1">
+                    {[30, 60, 90, 120, 150].map((y) => <line x1="0" y1={y} x2="300" y2={y} />)}
+                  </g>
+                  <g fill="rgba(6,182,212,0.55)">
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <rect x={20 + k * 34} y={40 + ((k * 37 + i * 23) % 80)} width="26" height="14" rx="4" />)}
+                  </g>
+                </svg>
+                <div class="absolute inset-x-0 bottom-0 p-4 bg-linear-to-t from-black/60 to-transparent text-xs text-slate-300">Captura próximamente</div>
+              </div>
+              <figcaption class="mt-4 text-sm font-semibold text-slate-300">{name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Instalación -->
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-4xl mx-auto px-6">
+        <div class="text-center mb-14">
+          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Instalación</h2>
+          <p class="text-3xl md:text-4xl font-extrabold text-white">En cuatro pasos</p>
+        </div>
+        <ol class="space-y-5">
+          {steps.map((s, i) => (
+            <li class="flex gap-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+              <span class="shrink-0 w-10 h-10 rounded-xl bg-violet-600/20 text-violet-300 font-extrabold flex items-center justify-center">{i + 1}</span>
+              <div>
+                <h3 class="font-bold text-white mb-1">{s.t}</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">{s.d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-8 text-sm text-slate-500 leading-relaxed"><strong class="text-slate-300">Requisitos:</strong> teléfono Android con procesador de 64 bits (arm64). Algunas funciones propias, como el modo de pantalla clásico, la lectura de archivos .caustic y el desplazamiento automático de "Acerca de", están disponibles solo en esos teléfonos.</p>
+      </div>
+    </section>
+
+    <!-- Novedades -->
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-3xl mx-auto px-6 text-center">
+        <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Novedades</h2>
+        <p class="text-2xl md:text-3xl font-extrabold text-white mb-4">Última versión: <span id="v-name" class="text-violet-300">…</span></p>
+        <p id="v-notes" class="text-slate-400 leading-relaxed">Cargando notas de la versión…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-12">
+    <div class="max-w-4xl mx-auto px-6 text-center space-y-4">
+      <p class="text-sm text-slate-400">Hecho en Chile por <a href="/" class="text-slate-200 hover:text-cyan-400 transition-colors font-semibold">Kadmiel</a>.</p>
+      <p class="text-xs text-slate-500 leading-relaxed max-w-2xl mx-auto">AuroraStudio es un proyecto personal de uso comunitario, basado en Caustic 3, creado por Single Cell Software. No tiene afiliación ni respaldo de Single Cell Software. Gracias a Caustic y a su comunidad por el motor y los skins.</p>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('dl-btn') as HTMLAnchorElement;
+    const meta = document.getElementById('dl-meta')!;
+    const vName = document.getElementById('v-name')!;
+    const vNotes = document.getElementById('v-notes')!;
+    fetch('/api/aurora')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { versionName: string; url: string; notes: string }) => {
+        btn.href = j.url;
+        btn.removeAttribute('aria-disabled');
+        btn.classList.remove('opacity-60', 'pointer-events-none');
+        document.getElementById('dl-label')!.textContent = `Descargar versión ${j.versionName}`;
+        meta.textContent = 'Archivo APK para Android · se actualiza desde dentro de la app';
+        vName.textContent = j.versionName;
+        vNotes.textContent = j.notes || 'Mejoras generales y correcciones.';
+      })
+      .catch(() => {
+        meta.textContent = 'No pudimos consultar la última versión. Intenta de nuevo en unos minutos.';
+        vName.textContent = '—';
+        vNotes.textContent = '';
+      });
+  </script>
+</Layout>
