@@ -21,3 +21,7 @@
 
 /AuroraStudio*
   X-Robots-Tag: noindex, nofollow
+
+/suspendido
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
