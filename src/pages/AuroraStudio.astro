@@ -22,7 +22,11 @@ const steps = [
   { t: 'Actualiza cuando quieras', d: 'En la app entra a Guía y pulsa "Buscar actualizaciones". Ahí recibes cada versión nueva.' },
 ];
 
-const shots = ['Secuenciador', 'Rack de máquinas', 'Mezclador'];
+const shots = [
+  { name: 'Secuenciador', file: 'secuenciador', alt: 'Secuenciador de AuroraStudio con patrones por máquina', wide: true },
+  { name: 'Mezclador', file: 'mezclador', alt: 'Mezclador de AuroraStudio con ecualizador, reverb y delay por canal', wide: false },
+  { name: 'Selector de máquinas', file: 'maquinas', alt: 'Selector de máquinas de AuroraStudio', wide: false },
+];
 ---
 
 <Layout
@@ -98,28 +102,20 @@ const shots = ['Secuenciador', 'Rack de máquinas', 'Mezclador'];
       </div>
     </section>
 
-    <!-- Ilustraciones (marcadores, se reemplazan por capturas reales) -->
+    <!-- Capturas -->
     <section class="py-24 border-t border-slate-800/80">
       <div class="max-w-6xl mx-auto px-6">
         <div class="text-center max-w-2xl mx-auto mb-14">
           <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Así se ve</h2>
           <p class="text-3xl md:text-4xl font-extrabold text-white">Pensada para tocar y crear</p>
         </div>
-        <div class="grid md:grid-cols-3 gap-8">
-          {shots.map((name, i) => (
-            <figure class="flex flex-col items-center">
-              <div class="w-full max-w-sm aspect-[5/3] rounded-3xl border border-slate-700/70 overflow-hidden relative" style={`background: linear-gradient(${135 + i * 40}deg, #1e1b4b, #0f172a 55%, #083344);`}>
-                <svg class="absolute inset-0 w-full h-full opacity-70" viewBox="0 0 300 180" preserveAspectRatio="none" aria-hidden="true">
-                  <g stroke="rgba(167,139,250,0.35)" stroke-width="1">
-                    {[30, 60, 90, 120, 150].map((y) => <line x1="0" y1={y} x2="300" y2={y} />)}
-                  </g>
-                  <g fill="rgba(6,182,212,0.55)">
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => <rect x={20 + k * 34} y={40 + ((k * 37 + i * 23) % 80)} width="26" height="14" rx="4" />)}
-                  </g>
-                </svg>
-                <div class="absolute inset-x-0 bottom-0 p-4 bg-linear-to-t from-black/60 to-transparent text-xs text-slate-300">Captura próximamente</div>
-              </div>
-              <figcaption class="mt-4 text-sm font-semibold text-slate-300">{name}</figcaption>
+        <div class="grid md:grid-cols-2 gap-8">
+          {shots.map((sh) => (
+            <figure class={`flex flex-col items-center ${sh.wide ? 'md:col-span-2' : ''}`}>
+              <a href={`/aurorastudio/${sh.file}.webp`} target="_blank" rel="noopener" class={`block w-full ${sh.wide ? 'max-w-4xl' : ''} rounded-3xl border border-slate-700/70 overflow-hidden bg-black hover:border-violet-500/60 transition-colors`}>
+                <img src={`/aurorastudio/${sh.file}-1200.webp`} alt={sh.alt} width="1200" height="540" loading="lazy" decoding="async" class="w-full h-auto block" />
+              </a>
+              <figcaption class="mt-4 text-sm font-semibold text-slate-300">{sh.name}</figcaption>
             </figure>
           ))}
         </div>
