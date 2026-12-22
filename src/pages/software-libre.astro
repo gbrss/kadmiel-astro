@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const apps = [
+  {
+    name: 'AuroraStudio',
+    badge: 'Android · Gratis',
+    desc: 'Estudio de producción musical para tu teléfono: sintetizadores, baterías, efectos y secuenciador, en español, con MIDI por USB y Bluetooth y actualizaciones dentro de la app.',
+    href: '/AuroraStudio',
+    cta: 'Descargar',
+    repo: '',
+    icon: '/aurorastudio-icon.png',
+  },
+  {
+    name: 'MidiMagic',
+    badge: 'Web · Código abierto',
+    desc: 'Convierte audio a MIDI desde el navegador, sin instalar nada.',
+    href: 'https://midimagic.pages.dev',
+    cta: 'Abrir app',
+    repo: 'https://github.com/gbrss/MidiMagic',
+    icon: '',
+  },
+  {
+    name: 'Tone Generator',
+    badge: 'Web · Código abierto (MIT)',
+    desc: 'Generador de tonos y frecuencias en el navegador, con control preciso de frecuencia y volumen, hecho con Web Audio.',
+    href: '/tone-generator',
+    cta: 'Abrir app',
+    repo: 'https://github.com/gbrss/Tone-Generator',
+    icon: '',
+  },
+];
+---
+
+<Layout
+  title="Software libre | Kadmiel"
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: AuroraStudio, MidiMagic y Tone Generator."
+>
+  <header class="border-b border-slate-800/60">
+    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="/" class="text-2xl font-black tracking-wider text-white">KADMIEL<span class="text-cyan-400">.cl</span></a>
+      <a href="/" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors">← Volver al inicio</a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-16 md:py-24">
+    <p class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-4">Hecho en Chile · Gratis</p>
+    <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-5">Software <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">libre</span></h1>
+    <p class="text-lg text-slate-400 max-w-2xl mb-14">Herramientas que construimos para la comunidad. Úsalas sin costo, sin registro y sin anuncios.</p>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      {apps.map((a) => (
+        <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/50 p-7">
+          {a.icon
+            ? <img src={a.icon} alt="" width="48" height="48" class="w-12 h-12 rounded-xl mb-5" />
+            : <div class="w-12 h-12 rounded-xl mb-5 bg-linear-to-tr from-violet-600 to-cyan-400 flex items-center justify-center text-xl font-black text-white" aria-hidden="true">{a.name[0]}</div>}
+          <p class="text-xs font-bold text-cyan-400 tracking-wider uppercase mb-2">{a.badge}</p>
+          <h2 class="text-2xl font-extrabold text-white mb-3">{a.name}</h2>
+          <p class="text-slate-400 leading-relaxed mb-7 grow">{a.desc}</p>
+          <div class="flex flex-wrap gap-3">
+            <a href={a.href} class="px-5 py-3 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm">{a.cta}</a>
+            {a.repo && <a href={a.repo} target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl border border-slate-700 text-slate-300 font-semibold text-sm hover:border-cyan-400 hover:text-cyan-300 transition-colors">Código fuente</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </main>
+</Layout>
