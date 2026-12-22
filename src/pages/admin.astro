@@ -1,0 +1,85 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Panel | Kadmiel" description="Panel privado." noindex={true}>
+  <main class="max-w-5xl mx-auto px-5 py-10">
+    <div class="flex items-center justify-between mb-8">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-white">Panel de clientes</h1>
+      <span id="who" class="text-xs text-slate-500"></span>
+    </div>
+    <p id="msg" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
+
+    <form id="f" class="grid sm:grid-cols-5 gap-3 mb-8 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+      <input name="domain" required placeholder="dominio.cl" class="sm:col-span-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+      <input name="name" placeholder="Cliente" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+      <input name="whatsapp" placeholder="WhatsApp (569…)" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+      <input name="due_date" type="date" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+      <button class="rounded-lg bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm px-4 py-2">Guardar</button>
+    </form>
+
+    <div id="list" class="space-y-3"></div>
+
+    <div id="unreg" class="hidden mt-10">
+      <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Zonas de Cloudflare sin registrar</h2>
+      <div id="unregList" class="flex flex-wrap gap-2"></div>
+    </div>
+  </main>
+
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    const say = (t) => { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); };
+    const call = async (url, opt) => {
+      const r = await fetch(url, opt);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+      return j;
+    };
+    const days = (d) => d ? Math.ceil((new Date(d + 'T23:59:59') - Date.now()) / 864e5) : null;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+    async function load() {
+      try {
+        const j = await call('/api/admin/clients');
+        $('who').textContent = j.email;
+        const list = $('list'); list.replaceChildren();
+        if (!j.clients.length) list.append(el('p', 'text-slate-500 text-sm', 'Aún no hay clientes registrados.'));
+        for (const c of j.clients) {
+          const n = days(c.due_date);
+          const row = el('div', 'flex flex-wrap items-center gap-3 rounded-2xl border bg-slate-900/50 p-4 ' + (c.suspended ? 'border-red-500/50' : (n !== null && n < 0 ? 'border-amber-500/50' : 'border-slate-800')));
+          const info = el('div', 'grow min-w-48');
+          info.append(el('p', 'font-bold text-white', c.domain), el('p', 'text-xs text-slate-400', (c.name || 'Sin nombre') + (c.due_date ? ' · vence ' + c.due_date + (n !== null ? (n < 0 ? ' (vencido hace ' + (-n) + ' d)' : ' (en ' + n + ' d)') : '') : '')));
+          const badge = el('span', 'text-xs font-bold rounded-full px-3 py-1 ' + (c.suspended ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'), c.suspended ? 'Suspendido' : 'Activo');
+          const btn = el('button', 'rounded-lg px-4 py-2 text-sm font-bold ' + (c.suspended ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'), c.suspended ? 'Reactivar' : 'Suspender');
+          btn.onclick = async () => {
+            if (!c.suspended && !confirm('¿Suspender ' + c.domain + '? El sitio dejará de verse y redirigirá a kadmiel.cl/suspendido.')) return;
+            btn.disabled = true;
+            try { await call('/api/admin/suspend', { method: 'POST', body: JSON.stringify({ domain: c.domain, action: c.suspended ? 'off' : 'on' }) }); say(c.domain + (c.suspended ? ' reactivado.' : ' suspendido.')); }
+            catch (e) { say(e.message); }
+            load();
+          };
+          row.append(info, badge);
+          if (c.whatsapp) {
+            const a = el('a', 'rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200', 'Cobrar');
+            const txt = 'Estimado/a, le recordamos que el servicio del sitio ' + c.domain + ' se encuentra pendiente de renovación. ¿Desea que lo regularicemos? Quedo atento. Kadmiel';
+            a.href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener noreferrer';
+            row.append(a);
+          }
+          const edit = el('button', 'text-xs text-slate-500 underline', 'Editar');
+          edit.onclick = () => { const f = $('f'); f.domain.value = c.domain; f.name.value = c.name; f.whatsapp.value = c.whatsapp; f.due_date.value = c.due_date; f.scrollIntoView({ behavior: 'smooth' }); };
+          row.append(btn, edit);
+          list.append(row);
+        }
+        const u = $('unregList'); u.replaceChildren();
+        $('unreg').classList.toggle('hidden', !j.unregistered.length);
+        for (const z of j.unregistered) { const b = el('button', 'rounded-full border border-slate-700 px-3 py-1 text-xs text-slate-300', '+ ' + z); b.onclick = () => { $('f').domain.value = z; $('f').name.focus(); }; u.append(b); }
+      } catch (e) { say(e.message); }
+    }
+    $('f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(ev.target));
+      try { await call('/api/admin/clients', { method: 'POST', body: JSON.stringify(d) }); ev.target.reset(); say('Guardado.'); } catch (e) { say(e.message); }
+      load();
+    };
+    load();
+  </script>
+</Layout>
