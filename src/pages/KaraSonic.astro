@@ -1,0 +1,177 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPO = 'https://github.com/gbrss/KaraSonic';
+const EXE = `${REPO}/raw/main/release/KaraSonic.exe`;
+
+const features = [
+  { icon: '🎤', title: 'Quita la voz', desc: 'La inteligencia artificial separa la voz de la música, con tu tarjeta NVIDIA o con el procesador.' },
+  { icon: '📝', title: 'Letra sincronizada', desc: 'La busca en internet y, si no la encuentra, la transcribe escuchando la canción.' },
+  { icon: '⏱️', title: 'Sincronizar a mano', desc: 'Marca cada línea con la barra espaciadora mientras suena la canción.' },
+  { icon: '🎼', title: 'Cambio de tono', desc: 'Sube o baja hasta 6 semitonos sin cambiar la velocidad.' },
+  { icon: '🎨', title: 'A tu estilo', desc: 'Color, tamaño y posición de la letra, sobre el video original o sobre colores animados.' },
+  { icon: '👀', title: 'Vista previa', desc: 'Revisa unos segundos antes de crear el video completo.' },
+  { icon: '🗂️', title: 'Mis canciones', desc: 'Reabre lo que ya preparaste, sin volver a descargar ni separar la voz.' },
+  { icon: '📁', title: 'Tus propios archivos', desc: 'Además de enlaces de YouTube, acepta audio y video de tu PC.' },
+  { icon: '📋', title: 'Pegado automático', desc: 'Copias un enlace y aparece solo, con la miniatura y el título.' },
+  { icon: '⛔', title: 'Cancelar', desc: 'Detén un proceso largo sin cerrar la aplicación.' },
+  { icon: '🔄', title: 'Actualizaciones', desc: 'Instala cada versión nueva desde un botón dentro de la app.' },
+  { icon: '📦', title: 'Portátil', desc: 'Un solo .exe: todo lo demás queda dentro de su carpeta.' },
+];
+
+const shots = [
+  { name: 'Pantalla principal', file: 'interfaz', w: 1040, h: 734, wide: true },
+  { name: 'Sincronización a mano', file: 'sincronizar', w: 1040, h: 734, wide: false },
+  { name: 'Video terminado', file: 'video', w: 1280, h: 720, wide: false },
+];
+
+const steps = [
+  { t: 'Descarga KaraSonic.exe', d: 'Ponlo en su propia carpeta, por ejemplo C:\\KaraSonic.' },
+  { t: 'Ábrelo', d: 'Como no está firmado, Windows puede mostrar una advertencia: pulsa "Más información" y luego "Ejecutar de todas formas".' },
+  { t: 'Espera la primera instalación', d: 'Descarga sola las herramientas y los modelos de inteligencia artificial. Son varios GB, así que toma un rato.' },
+  { t: 'Crea tu karaoke', d: 'Copia un enlace o elige un archivo, pulsa "Preparar canción", revisa la letra y pulsa "Crear video".' },
+];
+---
+
+<Layout
+  title="KaraSonic — Crea videos karaoke en tu PC"
+  description="KaraSonic: aplicación gratuita y de código abierto para Windows que quita la voz, sincroniza la letra y crea tu video karaoke."
+  image="/karasonic-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="KaraSonic, tu karaoke hecho en tu PC"
+>
+  <header class="absolute top-0 inset-x-0 z-20">
+    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="/KaraSonic" class="flex items-center gap-3 text-white font-extrabold tracking-tight">
+        <img src="/karasonic-icon.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl" />
+        KaraSonic
+      </a>
+      <div class="flex items-center gap-4">
+        <a href="/software-libre" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors">Software libre</a>
+        <a href="#descargar" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-violet-600/90 hover:bg-violet-500 transition-colors">Descargar</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative pt-36 pb-24 overflow-hidden">
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true" style="background: radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,58,237,0.28), transparent 70%), radial-gradient(ellipse 50% 45% at 85% 30%, rgba(45,212,191,0.18), transparent 70%);"></div>
+      <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-14 items-center">
+        <div>
+          <p class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-4">Para Windows · Gratis · Código abierto</p>
+          <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">Tu karaoke, <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">hecho en tu PC</span></h1>
+          <p class="text-lg text-slate-400 leading-relaxed mb-8 max-w-xl">KaraSonic toma una canción, le quita la voz, sincroniza la letra y crea un video karaoke listo para cantar.</p>
+
+          <div id="descargar" class="scroll-mt-24">
+            <div class="flex flex-wrap items-center gap-3">
+              <a href={EXE} class="inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:brightness-110 transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+                <span id="dl-label">Descargar para Windows</span>
+              </a>
+              <a href={REPO} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-slate-700 text-slate-200 font-bold hover:border-cyan-400 hover:text-cyan-300 transition-colors">Código fuente</a>
+            </div>
+            <p class="mt-4 text-sm text-slate-500">Windows 10 u 11 de 64 bits · se actualiza desde dentro de la app</p>
+          </div>
+        </div>
+
+        <div class="flex justify-center lg:justify-end">
+          <div class="relative">
+            <div class="absolute -inset-8 rounded-[3rem] blur-3xl opacity-50" style="background: radial-gradient(circle, rgba(124,58,237,0.55), rgba(45,212,191,0.25) 60%, transparent 75%);" aria-hidden="true"></div>
+            <img src="/karasonic-icon.png" alt="Ícono de KaraSonic" width="320" height="320" class="relative w-56 h-56 md:w-72 md:h-72 rounded-[2.4rem] shadow-2xl shadow-black/60" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Lo que hace</h2>
+          <p class="text-3xl md:text-4xl font-extrabold text-white">De una canción a un video para cantar</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {features.map((f) => (
+            <div class="bg-slate-900/60 border border-slate-800 p-7 rounded-2xl hover:border-violet-500/50 transition-colors">
+              <div class="text-3xl mb-4" aria-hidden="true">{f.icon}</div>
+              <h3 class="text-lg font-bold text-white mb-2">{f.title}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Así se ve</h2>
+          <p class="text-3xl md:text-4xl font-extrabold text-white">Simple y directa</p>
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+          {shots.map((s) => (
+            <figure class={`flex flex-col items-center ${s.wide ? 'md:col-span-2' : ''}`}>
+              <div class={`w-full ${s.wide ? 'max-w-4xl' : ''} rounded-xl border border-slate-700/70 overflow-hidden bg-black`}>
+                <img src={`/karasonic/${s.file}.webp`} alt={`${s.name} de KaraSonic`} width={s.w} height={s.h} loading="lazy" decoding="async" class="w-full h-auto block" />
+              </div>
+              <figcaption class="mt-4 text-sm font-semibold text-slate-300">{s.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-4xl mx-auto px-6">
+        <div class="text-center mb-14">
+          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Instalación</h2>
+          <p class="text-3xl md:text-4xl font-extrabold text-white">En cuatro pasos</p>
+        </div>
+        <ol class="space-y-5">
+          {steps.map((s, i) => (
+            <li class="flex gap-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+              <span class="shrink-0 w-10 h-10 rounded-xl bg-violet-600/20 text-violet-300 font-extrabold flex items-center justify-center">{i + 1}</span>
+              <div>
+                <h3 class="font-bold text-white mb-1">{s.t}</h3>
+                <p class="text-sm text-slate-400 leading-relaxed">{s.d}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-8 text-sm text-slate-500 leading-relaxed"><strong class="text-slate-300">Requisitos:</strong> Windows 10 u 11 de 64 bits, varios GB libres e internet. La tarjeta NVIDIA es opcional: acelera la separación de la voz.</p>
+      </div>
+    </section>
+
+    <section class="py-24 border-t border-slate-800/80">
+      <div class="max-w-3xl mx-auto px-6 text-center">
+        <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Novedades</h2>
+        <p class="text-2xl md:text-3xl font-extrabold text-white mb-4">Última versión: <span id="v-name" class="text-violet-300">…</span></p>
+        <p id="v-notes" class="text-slate-400 leading-relaxed">Cargando notas de la versión…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-12">
+    <div class="max-w-4xl mx-auto px-6 text-center space-y-4">
+      <p class="text-sm text-slate-400">Hecho en Chile por <a href="/" class="text-slate-200 hover:text-cyan-400 transition-colors font-semibold">Kadmiel</a>.</p>
+      <p class="text-xs text-slate-500 leading-relaxed max-w-2xl mx-auto">KaraSonic es para uso personal. Las condiciones de YouTube no permiten descargar contenido, y las canciones, letras y videos pertenecen a sus titulares. No publiques ni vendas los videos sin autorización.</p>
+    </div>
+  </footer>
+
+  <script>
+    // La versión y sus notas salen del mismo archivo que usa la app para actualizarse
+    const vName = document.getElementById('v-name')!;
+    const vNotes = document.getElementById('v-notes')!;
+    fetch('https://raw.githubusercontent.com/gbrss/KaraSonic/main/release/version.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { version: string; notas: string }) => {
+        vName.textContent = j.version;
+        vNotes.textContent = j.notas;
+        document.getElementById('dl-label')!.textContent = `Descargar versión ${j.version}`;
+      })
+      .catch(() => {
+        vName.textContent = '—';
+        vNotes.textContent = '';
+      });
+  </script>
+</Layout>
