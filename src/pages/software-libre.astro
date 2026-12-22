@@ -29,12 +29,21 @@ const apps = [
     repo: 'https://github.com/gbrss/Tone-Generator',
     icon: '/tone-generator-icon.png',
   },
+  {
+    name: 'KaraSonic',
+    badge: 'Windows · Código abierto (MIT)',
+    desc: 'Convierte tus canciones en video karaoke: quita la voz, sincroniza la letra y permite cambiar el tono.',
+    href: 'https://github.com/gbrss/KaraSonic/raw/main/release/KaraSonic.exe',
+    cta: 'Descargar',
+    repo: 'https://github.com/gbrss/KaraSonic',
+    icon: '/karasonic-icon.png',
+  },
 ];
 ---
 
 <Layout
   title="Software libre | Kadmiel"
-  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: AuroraStudio, MidiMagic y Tone Generator."
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: AuroraStudio, MidiMagic, Tone Generator y KaraSonic."
 >
   <header class="border-b border-slate-800/60">
     <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -48,7 +57,7 @@ const apps = [
     <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-5">Software <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">libre</span></h1>
     <p class="text-lg text-slate-400 max-w-2xl mb-14">Herramientas que construimos para la comunidad. Úsalas sin costo, sin registro y sin anuncios.</p>
 
-    <div class="grid md:grid-cols-3 gap-6">
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
       {apps.map((a, i) => (
         <article class="sl-card group relative flex flex-col items-center text-center rounded-3xl border border-slate-800 bg-slate-900/50 p-8 overflow-hidden" style={`--d:${i * 120}ms`}>
           <span class="sl-glow" aria-hidden="true"></span>
