@@ -49,16 +49,20 @@ const apps = [
     <p class="text-lg text-slate-400 max-w-2xl mb-14">Herramientas que construimos para la comunidad. Úsalas sin costo, sin registro y sin anuncios.</p>
 
     <div class="grid md:grid-cols-3 gap-6">
-      {apps.map((a) => (
-        <article class="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/50 p-7">
-          {a.icon
-            ? <img src={a.icon} alt="" width="48" height="48" class="w-12 h-12 rounded-xl mb-5" />
-            : <div class="w-12 h-12 rounded-xl mb-5 bg-linear-to-tr from-violet-600 to-cyan-400 flex items-center justify-center text-xl font-black text-white" aria-hidden="true">{a.name[0]}</div>}
+      {apps.map((a, i) => (
+        <article class="sl-card group relative flex flex-col items-center text-center rounded-3xl border border-slate-800 bg-slate-900/50 p-8 overflow-hidden" style={`--d:${i * 120}ms`}>
+          <span class="sl-glow" aria-hidden="true"></span>
+          <div class="sl-icon relative mb-6">
+            <span class="sl-ring" aria-hidden="true"></span>
+            {a.icon
+              ? <img src={a.icon} alt="" width="112" height="112" class="relative w-28 h-28 rounded-3xl" />
+              : <div class="relative w-28 h-28 rounded-3xl bg-linear-to-tr from-violet-600 to-cyan-400 flex items-center justify-center text-4xl font-black text-white" aria-hidden="true">{a.name[0]}</div>}
+          </div>
           <p class="text-xs font-bold text-cyan-400 tracking-wider uppercase mb-2">{a.badge}</p>
           <h2 class="text-2xl font-extrabold text-white mb-3">{a.name}</h2>
-          <p class="text-slate-400 leading-relaxed mb-7 grow">{a.desc}</p>
-          <div class="flex flex-wrap gap-3">
-            <a href={a.href} class="px-5 py-3 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm">{a.cta}</a>
+          <p class="relative text-slate-400 leading-relaxed mb-7 grow">{a.desc}</p>
+          <div class="relative flex flex-wrap justify-center gap-3">
+            <a href={a.href} class="sl-btn px-5 py-3 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm">{a.cta}</a>
             {a.repo && <a href={a.repo} target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl border border-slate-700 text-slate-300 font-semibold text-sm hover:border-cyan-400 hover:text-cyan-300 transition-colors">Código fuente</a>}
           </div>
         </article>
@@ -66,3 +70,39 @@ const apps = [
     </div>
   </main>
 </Layout>
+
+<style>
+  .sl-card {
+    opacity: 0; transform: translateY(24px);
+    animation: sl-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--d) forwards;
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .sl-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(34, 211, 238, 0.55);
+    box-shadow: 0 22px 50px -12px rgba(124, 58, 237, 0.45), 0 0 0 1px rgba(34, 211, 238, 0.25);
+  }
+  .sl-glow {
+    position: absolute; inset: -40% -20% auto; height: 70%;
+    background: radial-gradient(closest-side, rgba(124, 58, 237, 0.28), transparent);
+    opacity: 0; transition: opacity 0.4s ease; pointer-events: none;
+  }
+  .sl-card:hover .sl-glow { opacity: 1; }
+  .sl-icon { animation: sl-float 4.5s ease-in-out infinite; animation-delay: var(--d); transition: transform 0.35s ease; }
+  .sl-card:hover .sl-icon { transform: scale(1.1) rotate(-3deg); animation-play-state: paused; }
+  .sl-ring {
+    position: absolute; inset: -10px; border-radius: 2rem;
+    background: conic-gradient(from 0deg, #7c3aed, #06b6d4, #7c3aed);
+    filter: blur(14px); opacity: 0.35; animation: sl-spin 8s linear infinite;
+  }
+  .sl-card:hover .sl-ring { opacity: 0.7; }
+  .sl-btn { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .sl-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45); }
+  @keyframes sl-in { to { opacity: 1; transform: none; } }
+  @keyframes sl-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+  @keyframes sl-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sl-card { opacity: 1; transform: none; animation: none; }
+    .sl-icon, .sl-ring { animation: none; }
+  }
+</style>
