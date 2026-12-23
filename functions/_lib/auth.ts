@@ -10,6 +10,7 @@ export interface AdminEnv {
   CF_ACCESS_TEAM?: string; // p. ej. "kadmiel" → kadmiel.cloudflareaccess.com
   CF_ACCESS_AUD?: string;  // AUD tag de la aplicación de Access
   ADMIN_EMAIL?: string;
+  KADMIEL_SIGNING_KEY?: string; // Ed25519 privada (PKCS8 en base64)
 }
 
 const b64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -19,6 +20,8 @@ export { json };
 
 export async function requireAdmin(request: Request, env: AdminEnv): Promise<string | Response> {
   if (!env.CF_ACCESS_TEAM || !env.CF_ACCESS_AUD || !env.ADMIN_EMAIL) return json({ error: 'Panel no configurado' }, 503);
+  // Las peticiones que modifican algo deben venir del propio panel (evita CSRF).
+  if (request.method !== 'GET' && request.headers.get('Origin') !== new URL(request.url).origin) return json({ error: 'Origen no permitido' }, 403);
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token) return json({ error: 'No autorizado' }, 401);
   try {

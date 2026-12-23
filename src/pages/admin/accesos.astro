@@ -1,0 +1,123 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+<Layout title="Accesos | Kadmiel" description="Panel privado." noindex={true}>
+  <main class="max-w-5xl mx-auto px-5 py-10">
+    <a href="/admin" class="text-xs text-slate-500 hover:text-slate-300">← Panel de clientes</a>
+    <div class="flex flex-wrap items-end justify-between gap-2 mt-3 mb-2">
+      <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight">Centro de <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">accesos</span></h1>
+      <span id="who" class="text-xs text-slate-500"></span>
+    </div>
+    <p class="text-sm text-slate-400 mb-6">Administra los usuarios de cada web. Aquí no se guarda ninguna contraseña.</p>
+    <p id="msg" role="status" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
+
+    <div id="share" class="hidden mb-6 rounded-2xl border border-cyan-500/40 bg-cyan-500/10 p-4">
+      <p class="text-sm font-bold text-white mb-2">Enlace para compartir</p>
+      <div class="flex gap-2">
+        <input id="shareUrl" readonly class="grow min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-200" />
+        <button id="copy" class="rounded-lg bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm px-4 py-2">Copiar</button>
+      </div>
+      <p class="text-xs text-slate-400 mt-2">Envíalo solo a la persona dueña de ese usuario.</p>
+    </div>
+
+    <input id="q" type="search" placeholder="Buscar cliente o dominio…" class="w-full mb-4 rounded-xl bg-slate-900/60 border border-slate-800 px-4 py-3 text-sm text-white" />
+    <div id="list" class="grid md:grid-cols-2 gap-4 items-start"></div>
+
+    <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mt-10 mb-3">Últimas acciones</h2>
+    <ul id="log" class="space-y-1 text-xs text-slate-500"></ul>
+  </main>
+
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const say = (t) => { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); };
+    const call = async (body) => {
+      const r = await fetch('/api/admin/access', body ? { method: 'POST', body: JSON.stringify(body) } : undefined);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+      return j;
+    };
+    const small = 'rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:border-cyan-500/60';
+    const field = 'grow min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white';
+    const button = (text, fn, cls = small) => {
+      const b = el('button', cls, text); b.type = 'button';
+      b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { say(e.message); } b.disabled = false; };
+      return b;
+    };
+    const share = (link) => { $('shareUrl').value = link; $('share').classList.remove('hidden'); $('share').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    $('copy').onclick = async () => { await navigator.clipboard.writeText($('shareUrl').value); say('Enlace copiado.'); };
+
+    async function enter(domain, sub) {
+      // La pestaña se abre antes de la petición para que el navegador no la bloquee.
+      const name = 'soporte' + Date.now();
+      const tab = window.open('', name);
+      try {
+        const { url, token } = await call({ domain, action: 'login', sub });
+        const f = el('form'); f.method = 'post'; f.action = url; f.target = name;
+        const i = el('input'); i.type = 'hidden'; i.name = 'token'; i.value = token;
+        f.append(i); document.body.append(f); f.submit(); f.remove();
+      } catch (e) { tab?.close(); throw e; }
+    }
+
+    async function showUsers(domain, box) {
+      const { users = [] } = await call({ domain, action: 'list' });
+      box.replaceChildren();
+      for (const u of users) {
+        const row = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3');
+        row.append(el('p', 'text-sm text-white break-all', (u.name ? u.name + ' · ' : '') + u.email),
+          el('p', 'text-xs mb-2 ' + (u.disabled ? 'text-red-300' : 'text-slate-500'), u.disabled ? 'Desactivado' : (u.lastLogin ? 'Último ingreso: ' + u.lastLogin : 'Activo')));
+        const acts = el('div', 'flex flex-wrap gap-2');
+        if (!u.disabled) acts.append(button('Entrar como soporte', () => enter(domain, u.id)));
+        acts.append(button('Restablecer clave', async () => share((await call({ domain, action: 'reset', sub: u.id })).link)));
+        acts.append(button(u.disabled ? 'Reactivar' : 'Desactivar', async () => {
+          if (!u.disabled && !confirm('¿Desactivar a ' + u.email + ' en ' + domain + '?')) return;
+          await call({ domain, action: u.disabled ? 'enable' : 'disable', sub: u.id });
+          await showUsers(domain, box);
+        }));
+        row.append(acts); box.append(row);
+      }
+      if (!users.length) box.append(el('p', 'text-xs text-slate-500', 'Esta web no tiene usuarios.'));
+      const invite = el('div', 'flex gap-2');
+      const mail = el('input', field); mail.type = 'email'; mail.placeholder = 'correo@cliente.cl';
+      invite.append(mail, button('Invitar', async () => { share((await call({ domain, action: 'invite', email: mail.value })).link); await showUsers(domain, box); }));
+      box.append(invite);
+    }
+
+    function card(s) {
+      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (s.connected ? 'border-violet-500/40' : 'border-slate-800'));
+      c.dataset.q = (s.domain + ' ' + s.name).toLowerCase();
+      const head = el('div', 'flex items-start justify-between gap-2 mb-3');
+      const info = el('div', 'min-w-0');
+      info.append(el('p', 'font-bold text-white break-all', s.domain), el('p', 'text-xs text-slate-400', s.name || 'Sin nombre'));
+      head.append(info, el('span', 'shrink-0 text-xs font-bold rounded-full px-3 py-1 ' + (s.connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/40 text-slate-400'), s.connected ? 'Conectada' : 'Sin conectar'));
+      const users = el('div', 'space-y-2 mt-3');
+      const acts = el('div', 'flex flex-wrap gap-2');
+      if (s.connected) acts.append(button('Ver usuarios', () => showUsers(s.domain, users)));
+      if (s.vault_url) { const a = el('a', small, 'Abrir en la bóveda ↗'); a.href = s.vault_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a); }
+
+      const cfg = el('div', 'hidden mt-3 space-y-2 border-t border-slate-800 pt-3');
+      const vault = el('input', field + ' w-full'); vault.value = s.vault_url; vault.placeholder = 'Enlace a la ficha en Bitwarden (https://…)';
+      const label = el('label', 'flex items-center gap-2 text-xs text-slate-300');
+      const check = el('input'); check.type = 'checkbox'; check.checked = !!s.connected;
+      label.append(check, 'Tiene instalado el módulo de acceso');
+      cfg.append(vault, label, button('Guardar', async () => { await call({ domain: s.domain, action: 'config', connected: check.checked, vault_url: vault.value }); say('Guardado.'); await load(); }));
+      acts.append(button('Configurar', async () => cfg.classList.toggle('hidden')));
+
+      c.append(head, acts, cfg, users);
+      return c;
+    }
+
+    async function load() {
+      try {
+        const j = await call();
+        $('who').textContent = j.email;
+        if (!j.ready) say('Falta configurar el secreto KADMIEL_SIGNING_KEY para enviar órdenes.');
+        $('list').replaceChildren(...j.sites.map(card));
+        if (!j.sites.length) $('list').append(el('p', 'text-sm text-slate-500', 'Registra clientes en el panel principal para verlos aquí.'));
+        $('log').replaceChildren(...j.log.map((l) => el('li', 'break-all', l.at + ' UTC · ' + l.domain + ' · ' + l.action.replace('acceso:', ''))));
+      } catch (e) { say(e.message); }
+    }
+    $('q').oninput = () => { for (const c of $('list').children) c.hidden = !(c.dataset.q || '').includes($('q').value.toLowerCase()); };
+    load();
+  </script>
+</Layout>
