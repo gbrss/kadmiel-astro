@@ -74,15 +74,17 @@ const steps = [
           <p class="text-lg text-slate-400 leading-relaxed mb-8 max-w-xl">KaraSonic toma una canción, le quita la voz, sincroniza la letra y crea un video karaoke listo para cantar.</p>
 
           <div id="descargar" class="scroll-mt-24">
-            <div class="flex flex-wrap items-center gap-3">
-              <a href={EXE} class="inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:brightness-110 transition">
+            <div class="flex flex-col gap-3 sm:w-fit">
+              <a href={EXE} class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:brightness-110 transition">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
                 <span id="dl-label">Descargar para Windows</span>
               </a>
-              <a href={APK} class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-cyan-500/60 text-cyan-200 font-bold hover:border-cyan-300 transition-colors">Descargar para Android</a>
-              <a href={REPO} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-slate-700 text-slate-200 font-bold hover:border-cyan-400 hover:text-cyan-300 transition-colors">Código fuente</a>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <a href={APK} class="inline-flex items-center justify-center px-6 py-4 rounded-2xl border border-cyan-500/60 text-cyan-200 font-bold hover:border-cyan-300 transition-colors">Descargar para Android</a>
+                <a href={REMOTO} class="inline-flex items-center justify-center px-6 py-4 rounded-2xl border border-violet-500/60 text-violet-200 font-bold hover:border-violet-300 transition-colors">KaraSonic Remoto</a>
+              </div>
             </div>
-            <p class="mt-4 text-sm text-slate-500">Windows 10 u 11 de 64 bits · se actualiza desde dentro de la app<br />Android 10 o superior · todo se hace en el teléfono<br />¿Tienes el PC encendido? <a href={REMOTO} class="text-cyan-300 underline">KaraSonic Remoto</a> lo controla desde el celular y es mucho más rápido</p>
+            <p class="mt-4 text-sm text-slate-500">Windows 10 u 11 de 64 bits · se actualiza desde dentro de la app<br />Android 10 o superior · todo se hace en el teléfono<br />KaraSonic Remoto controla tu PC desde el celular y es mucho más rápido<br /><a href={REPO} target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">Código fuente</a></p>
           </div>
         </div>
 
@@ -178,7 +180,7 @@ const steps = [
       .then((j: { version: string; notas: string }) => {
         vName.textContent = j.version;
         vNotes.textContent = j.notas;
-        document.getElementById('dl-label')!.textContent = `Descargar versión ${j.version}`;
+        document.getElementById('dl-label')!.textContent = `Descargar para Windows · ${j.version}`;
       })
       .catch(() => {
         vName.textContent = '—';
