@@ -2,3 +2,7 @@
 /aurorastudio/ /AuroraStudio 301
 /karasonic /KaraSonic 301
 /karasonic/ /KaraSonic 301
+
+/descargar/karasonic-android https://github.com/gbrss/KaraSonic/raw/apk/KaraSonic.apk 302
+/descargar/karasonic-windows https://github.com/gbrss/KaraSonic/raw/main/release/KaraSonic.exe 302
+/descargar/karasonic-remoto https://github.com/gbrss/KaraSonic/raw/main/release/KaraSonicRemoto.apk 302

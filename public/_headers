@@ -25,3 +25,6 @@
 /suspendido
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+
+/KaraSonic*
+  Cache-Control: no-cache
