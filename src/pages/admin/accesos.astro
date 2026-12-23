@@ -95,17 +95,22 @@ import Layout from '../../layouts/Layout.astro';
       }
     }
 
+    const days = (d) => d ? Math.ceil((new Date(d + 'T23:59:59') - Date.now()) / 864e5) : null;
+    const dueText = (d) => { const n = days(d); return n === null ? 'Sin fecha de renovación' : 'Vence ' + d + (n < 0 ? ' (vencido hace ' + (-n) + ' d)' : ' (en ' + n + ' d)'); };
+
     function card(s) {
-      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (s.connected ? 'border-violet-500/40' : 'border-slate-800'));
+      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (s.suspended ? 'border-red-500/50' : days(s.due_date) < 0 && s.due_date ? 'border-amber-500/50' : s.connected ? 'border-violet-500/40' : 'border-slate-800'));
       c.dataset.q = (s.domain + ' ' + s.name).toLowerCase();
       const head = el('div', 'flex items-start justify-between gap-2 mb-3');
       const info = el('div', 'min-w-0');
-      info.append(el('p', 'font-bold text-white break-all', s.domain), el('p', 'text-xs text-slate-400', s.name || 'Sin nombre'));
-      head.append(info, el('span', 'shrink-0 text-xs font-bold rounded-full px-3 py-1 ' + (s.connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/40 text-slate-400'), s.connected ? 'Conectada' : 'Sin conectar'));
+      info.append(el('p', 'font-bold text-white break-all', s.domain), el('p', 'text-xs text-slate-400', s.name || 'Sin nombre'),
+        el('p', 'text-xs mt-1 ' + (s.due_date && days(s.due_date) < 0 ? 'text-amber-300' : 'text-slate-500'), dueText(s.due_date)));
+      head.append(info, el('span', 'shrink-0 text-xs font-bold rounded-full px-3 py-1 ' + (s.suspended ? 'bg-red-500/20 text-red-300' : s.connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/40 text-slate-400'), s.suspended ? 'Suspendido' : s.connected ? 'Conectada' : 'Sin conectar'));
       const users = el('div', 'space-y-2 mt-3');
       users.dataset.users = '';
       const acts = el('div', 'flex flex-wrap gap-2');
-      if (s.connected) acts.append(button('Ver usuarios', () => { closeOthers(c); users.dataset.open = '1'; return showUsers(s.domain, users); }));
+      // Con el sitio suspendido todo redirige a kadmiel.cl, así que no hay usuarios que consultar.
+      if (s.connected && !s.suspended) acts.append(button('Ver usuarios', () => { closeOthers(c); users.dataset.open = '1'; return showUsers(s.domain, users); }));
       if (s.vault_url) { const a = el('a', small, 'Abrir en la bóveda ↗'); a.href = s.vault_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a); }
 
       const cfg = el('div', 'hidden mt-3 space-y-2 border-t border-slate-800 pt-3');
@@ -114,7 +119,25 @@ import Layout from '../../layouts/Layout.astro';
       const label = el('label', 'flex items-center gap-2 text-xs text-slate-300');
       const check = el('input'); check.type = 'checkbox'; check.checked = !!s.connected;
       label.append(check, 'Tiene instalado el módulo de acceso');
-      cfg.append(vault, label, button('Guardar', async () => { await call({ domain: s.domain, action: 'config', connected: check.checked, vault_url: vault.value }); say('Guardado.'); await load(); }));
+      const due = el('input', field + ' w-full'); due.type = 'date'; due.value = s.due_date || '';
+      const phone = el('input', field + ' w-full'); phone.value = s.whatsapp || ''; phone.placeholder = 'WhatsApp del cliente (569…)'; phone.inputMode = 'tel';
+      const dueLabel = el('label', 'block text-xs text-slate-300', 'Fecha de renovación'); dueLabel.append(due);
+      cfg.append(dueLabel, phone, vault, label, button('Guardar', async () => {
+        const r = await fetch('/api/admin/clients', { method: 'POST', body: JSON.stringify({ domain: s.domain, name: s.name, whatsapp: phone.value, due_date: due.value }) });
+        if (!r.ok) throw new Error('No se pudo guardar la renovación (error ' + r.status + ').');
+        await call({ domain: s.domain, action: 'config', connected: check.checked, vault_url: vault.value }); say('Guardado.'); await load();
+      }));
+      if (s.whatsapp) {
+        const a = el('a', small, 'Cobrar');
+        a.href = 'https://wa.me/' + s.whatsapp + '?text=' + encodeURIComponent('Estimado/a, le recordamos que el servicio del sitio ' + s.domain + ' se encuentra pendiente de renovación. ¿Desea que lo regularicemos? Quedo atento. Kadmiel');
+        a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a);
+      }
+      acts.append(button(s.suspended ? 'Reactivar' : 'Suspender', async () => {
+        if (!confirm(s.suspended ? '¿Reactivar ' + s.domain + '?' : '¿Suspender ' + s.domain + '? El sitio dejará de verse y redirigirá a kadmiel.cl/suspendido.')) return;
+        const r = await fetch('/api/admin/suspend', { method: 'POST', body: JSON.stringify({ domain: s.domain, action: s.suspended ? 'off' : 'on' }) });
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Error ' + r.status);
+        say(s.domain + (s.suspended ? ' reactivado.' : ' suspendido.')); await load();
+      }, 'rounded-lg border px-3 py-1.5 text-xs font-bold ' + (s.suspended ? 'border-emerald-500/50 text-emerald-300' : 'border-red-500/40 text-red-300')));
       acts.append(button('Configurar', async () => { closeOthers(c); cfg.classList.toggle('hidden'); }));
 
       c.append(head, acts, cfg, users);

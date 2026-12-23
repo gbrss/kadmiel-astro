@@ -12,7 +12,7 @@ export const onRequest = async ({ request, env }: Ctx) => {
 
   if (request.method === 'GET') {
     const sites = (await env.DB.prepare(
-      `SELECT c.domain, c.name, COALESCE(a.connected, 0) AS connected, COALESCE(a.vault_url, '') AS vault_url
+      `SELECT c.domain, c.name, c.whatsapp, c.due_date, c.suspended, COALESCE(a.connected, 0) AS connected, COALESCE(a.vault_url, '') AS vault_url
        FROM clients c LEFT JOIN access_sites a ON a.domain = c.domain ORDER BY connected DESC, c.domain`
     ).all()).results;
     const log = (await env.DB.prepare(`SELECT domain, action, at FROM log WHERE action LIKE 'acceso:%' ORDER BY id DESC LIMIT 20`).all()).results;
