@@ -132,6 +132,13 @@ import Layout from '../../layouts/Layout.astro';
         a.href = 'https://wa.me/' + s.whatsapp + '?text=' + encodeURIComponent('Estimado/a, le recordamos que el servicio del sitio ' + s.domain + ' se encuentra pendiente de renovación. ¿Desea que lo regularicemos? Quedo atento. Kadmiel');
         a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a);
       }
+      if (s.due_date) acts.append(button('Registrar pago', async () => {
+        if (!confirm('¿Registrar el pago mensual de ' + s.domain + '? El vencimiento avanzará un mes.')) return;
+        const r = await fetch('/api/admin/clients', { method: 'POST', body: JSON.stringify({ domain: s.domain, action: 'paid', from: s.due_date }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+        say(s.domain + ': próximo vencimiento ' + j.due_date + (s.suspended ? '. Sigue suspendido: reactívalo si corresponde.' : '.')); await load();
+      }));
       acts.append(button(s.suspended ? 'Reactivar' : 'Suspender', async () => {
         if (!confirm(s.suspended ? '¿Reactivar ' + s.domain + '?' : '¿Suspender ' + s.domain + '? El sitio dejará de verse y redirigirá a kadmiel.cl/suspendido.')) return;
         const r = await fetch('/api/admin/suspend', { method: 'POST', body: JSON.stringify({ domain: s.domain, action: s.suspended ? 'off' : 'on' }) });
