@@ -39,27 +39,57 @@ const apps = [
     icon: '/karasonic-icon.png',
   },
 ];
+
+const slides = ['/slibre/bg-1.webp', '/slibre/bg-2.webp', '/slibre/bg-3.webp', '/slibre/bg-4.webp'];
+const notes = [
+  { c: '♪', l: 6, d: 0, t: 19, s: 28 },
+  { c: '♫', l: 18, d: 6, t: 23, s: 36 },
+  { c: '♩', l: 31, d: 12, t: 21, s: 26 },
+  { c: '♬', l: 44, d: 3, t: 25, s: 40 },
+  { c: '♪', l: 57, d: 9, t: 20, s: 30 },
+  { c: '♫', l: 69, d: 15, t: 24, s: 34 },
+  { c: '♬', l: 81, d: 5, t: 22, s: 28 },
+  { c: '♩', l: 92, d: 11, t: 26, s: 38 },
+];
+const bars = Array.from({ length: 56 }, (_, i) => ({
+  h: 28 + Math.round(Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21)) * 72),
+  d: ((i * 37) % 17) / 10,
+  t: 0.9 + ((i * 13) % 9) / 10,
+}));
+const year = new Date().getFullYear();
 ---
 
 <Layout
   title="Software libre | Kadmiel"
   description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: AuroraStudio, MidiMagic, Tone Generator y KaraSonic."
 >
-  <header class="border-b border-slate-800/60">
+  <div class="sl-bg" aria-hidden="true">
+    {slides.map((src, i) => (
+      <img src={src} alt="" width="1600" height="900" class="sl-slide" style={`--i:${i};--tx:${i % 2 ? '-3%' : '3%'}`} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+    ))}
+    <span class="sl-blob sl-blob-a"></span>
+    <span class="sl-blob sl-blob-b"></span>
+    <div class="sl-shade"></div>
+    {notes.map((n) => (
+      <span class="sl-note" style={`left:${n.l}%;font-size:${n.s}px;animation-duration:${n.t}s;animation-delay:-${n.d}s`}>{n.c}</span>
+    ))}
+  </div>
+
+  <header class="relative z-10 border-b border-white/10 bg-[#070b14]/40 backdrop-blur-md">
     <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
       <a href="/" class="text-2xl font-black tracking-wider text-white">KADMIEL<span class="text-cyan-400">.cl</span></a>
       <a href="/" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors">← Volver al inicio</a>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-6 py-16 md:py-24">
+  <main class="relative z-10 max-w-6xl mx-auto px-6 py-16 md:py-24">
     <p class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-4">Hecho en Chile · Gratis</p>
     <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-5">Software <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">libre</span></h1>
     <p class="text-lg text-slate-400 max-w-2xl mb-14">Herramientas que construimos para la comunidad. Úsalas sin costo, sin registro y sin anuncios.</p>
 
     <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
       {apps.map((a, i) => (
-        <article class="sl-card group relative flex flex-col items-center text-center rounded-3xl border border-slate-800 bg-slate-900/50 p-8 overflow-hidden" style={`--d:${i * 120}ms`}>
+        <article class="sl-card group relative flex flex-col items-center text-center rounded-3xl border border-slate-700/60 bg-slate-900/60 backdrop-blur-md p-8 overflow-hidden" style={`--d:${i * 120}ms`}>
           <span class="sl-glow" aria-hidden="true"></span>
           <div class="sl-icon relative mb-6">
             <span class="sl-ring" aria-hidden="true"></span>
@@ -78,6 +108,41 @@ const apps = [
       ))}
     </div>
   </main>
+  <footer class="sl-footer relative z-10 mt-10 border-t border-white/10 bg-[#070b14]/75 backdrop-blur-md overflow-hidden">
+    <div class="sl-eq" aria-hidden="true">
+      {bars.map((b) => <i style={`--h:${b.h}%;--d:-${b.d}s;--t:${b.t}s`}></i>)}
+    </div>
+    <div class="max-w-6xl mx-auto px-6 pt-20 pb-10 grid gap-10 md:grid-cols-3">
+      <div>
+        <a href="/" class="inline-block text-2xl font-black tracking-wider text-white">KADMIEL<span class="text-cyan-400">.cl</span></a>
+        <p class="mt-3 text-sm text-slate-400 leading-relaxed max-w-xs">Herramientas gratuitas para músicos y creadores, hechas en Chile.</p>
+        <a href="https://github.com/gbrss" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-cyan-300 transition-colors">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          github.com/gbrss
+        </a>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold text-white uppercase tracking-widest mb-4">Aplicaciones</h3>
+        <ul class="space-y-3 text-sm">
+          {apps.map((a) => <li><a href={a.href} class="sl-flink text-slate-400 hover:text-cyan-300 transition-colors">{a.name}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xs font-bold text-white uppercase tracking-widest mb-4">¿Una idea o un error?</h3>
+        <p class="text-sm text-slate-400 leading-relaxed mb-4">Cuéntanos qué te gustaría que hagan estas herramientas.</p>
+        <a href="https://wa.me/56962206148?text=Hola!%20Te%20escribo%20por%20el%20software%20libre%20de%20Kadmiel." target="_blank" rel="noopener noreferrer" class="sl-btn inline-block px-5 py-3 rounded-xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm">Escribir por WhatsApp</a>
+      </div>
+    </div>
+    <div class="border-t border-white/10">
+      <div class="max-w-6xl mx-auto px-6 py-6 pb-28 md:pb-24 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <p>© {year} Kadmiel · Hecho con <span class="text-violet-400">♪</span> en Chile</p>
+        <p class="flex items-center gap-4">
+          <a href="/" class="hover:text-cyan-300 transition-colors">Volver a kadmiel.cl</a>
+          <a href="/admin" rel="nofollow" aria-label="Panel de administración" class="text-slate-600 hover:text-slate-300 transition-colors">⚙</a>
+        </p>
+      </div>
+    </div>
+  </footer>
 </Layout>
 
 <style>
@@ -107,11 +172,53 @@ const apps = [
   .sl-card:hover .sl-ring { opacity: 0.7; }
   .sl-btn { transition: transform 0.25s ease, box-shadow 0.25s ease; }
   .sl-btn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45); }
+
+  .sl-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: #070b14; pointer-events: none; }
+  .sl-slide {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0;
+    will-change: transform, opacity;
+    animation: sl-slide 28s linear infinite; animation-delay: calc(var(--i) * 7s);
+  }
+  .sl-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,11,20,0.55) 0%, rgba(7,11,20,0.62) 45%, rgba(7,11,20,0.9) 100%); }
+  .sl-blob { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: 0.28; will-change: transform; }
+  .sl-blob-a { left: -20vmax; top: -20vmax; background: #7c3aed; animation: sl-drift-a 22s ease-in-out infinite alternate; }
+  .sl-blob-b { right: -20vmax; bottom: -25vmax; background: #06b6d4; animation: sl-drift-b 26s ease-in-out infinite alternate; }
+  .sl-note { position: absolute; bottom: -60px; color: rgba(167, 139, 250, 0.35); text-shadow: 0 0 18px rgba(34, 211, 238, 0.5); opacity: 0; animation: sl-note linear infinite; will-change: transform, opacity; }
+  @keyframes sl-slide {
+    0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1.04); }
+    7% { opacity: 1; }
+    25% { opacity: 1; }
+    32% { opacity: 0; transform: translate3d(var(--tx), 0, 0) scale(1.16); }
+    100% { opacity: 0; transform: translate3d(var(--tx), 0, 0) scale(1.16); }
+  }
+  @keyframes sl-drift-a { to { transform: translate3d(22vmax, 14vmax, 0) scale(1.15); } }
+  @keyframes sl-drift-b { to { transform: translate3d(-20vmax, -12vmax, 0) scale(1.1); } }
+  @keyframes sl-note {
+    0% { transform: translate3d(0, 0, 0) rotate(-8deg); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translate3d(28px, -55vh, 0) rotate(8deg); }
+    90% { opacity: 1; }
+    100% { transform: translate3d(-20px, -115vh, 0) rotate(-6deg); opacity: 0; }
+  }
+  .sl-eq { position: absolute; left: 0; right: 0; top: 0; height: 64px; display: flex; align-items: flex-end; gap: 4px; padding: 0 2px; opacity: 0.85; }
+  .sl-eq i {
+    flex: 1; height: var(--h); border-radius: 3px 3px 0 0; transform-origin: bottom;
+    background: linear-gradient(180deg, #22d3ee, #7c3aed); box-shadow: 0 0 12px rgba(124, 58, 237, 0.55);
+    animation: sl-eq var(--t) ease-in-out infinite alternate; animation-delay: var(--d);
+  }
+  @keyframes sl-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+  .sl-flink { display: inline-block; transition: transform 0.25s ease, color 0.25s ease; }
+  .sl-flink:hover { transform: translateX(4px); }
+  @media (max-width: 640px) { .sl-note:nth-of-type(n+5) { display: none; } .sl-eq { height: 48px; gap: 2px; } }
   @keyframes sl-in { to { opacity: 1; transform: none; } }
   @keyframes sl-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
   @keyframes sl-spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) {
     .sl-card { opacity: 1; transform: none; animation: none; }
     .sl-icon, .sl-ring { animation: none; }
+    .sl-slide { animation: none; transform: none; }
+    .sl-slide:first-of-type { opacity: 1; }
+    .sl-blob, .sl-note, .sl-eq i { animation: none; }
+    .sl-note { display: none; }
   }
 </style>
