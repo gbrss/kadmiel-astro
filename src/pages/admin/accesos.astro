@@ -60,6 +60,7 @@ import Layout from '../../layouts/Layout.astro';
 
     async function showUsers(domain, box) {
       const { users = [], canInvite } = await call({ domain, action: 'list' });
+      if (!box.dataset.open) return; // Mientras cargaba se abrió otra web.
       box.replaceChildren();
       for (const u of users) {
         const row = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3');
@@ -84,6 +85,16 @@ import Layout from '../../layouts/Layout.astro';
       if (users.some((u) => !(u.can || []).includes('reset'))) box.append(el('p', 'text-xs text-slate-500', 'En esta web las claves se cambian donde siempre; desde aquí solo se ofrecen las acciones visibles.'));
     }
 
+    // Solo una web expandida a la vez.
+    function closeOthers(current) {
+      for (const c of $('list').children) {
+        if (c === current) continue;
+        const box = c.querySelector('[data-users]');
+        if (box) { delete box.dataset.open; box.replaceChildren(); }
+        c.querySelector('[data-config]')?.classList.add('hidden');
+      }
+    }
+
     function card(s) {
       const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (s.connected ? 'border-violet-500/40' : 'border-slate-800'));
       c.dataset.q = (s.domain + ' ' + s.name).toLowerCase();
@@ -92,17 +103,19 @@ import Layout from '../../layouts/Layout.astro';
       info.append(el('p', 'font-bold text-white break-all', s.domain), el('p', 'text-xs text-slate-400', s.name || 'Sin nombre'));
       head.append(info, el('span', 'shrink-0 text-xs font-bold rounded-full px-3 py-1 ' + (s.connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/40 text-slate-400'), s.connected ? 'Conectada' : 'Sin conectar'));
       const users = el('div', 'space-y-2 mt-3');
+      users.dataset.users = '';
       const acts = el('div', 'flex flex-wrap gap-2');
-      if (s.connected) acts.append(button('Ver usuarios', () => showUsers(s.domain, users)));
+      if (s.connected) acts.append(button('Ver usuarios', () => { closeOthers(c); users.dataset.open = '1'; return showUsers(s.domain, users); }));
       if (s.vault_url) { const a = el('a', small, 'Abrir en la bóveda ↗'); a.href = s.vault_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a); }
 
       const cfg = el('div', 'hidden mt-3 space-y-2 border-t border-slate-800 pt-3');
+      cfg.dataset.config = '';
       const vault = el('input', field + ' w-full'); vault.value = s.vault_url; vault.placeholder = 'Enlace a la ficha en Bitwarden (https://…)';
       const label = el('label', 'flex items-center gap-2 text-xs text-slate-300');
       const check = el('input'); check.type = 'checkbox'; check.checked = !!s.connected;
       label.append(check, 'Tiene instalado el módulo de acceso');
       cfg.append(vault, label, button('Guardar', async () => { await call({ domain: s.domain, action: 'config', connected: check.checked, vault_url: vault.value }); say('Guardado.'); await load(); }));
-      acts.append(button('Configurar', async () => cfg.classList.toggle('hidden')));
+      acts.append(button('Configurar', async () => { closeOthers(c); cfg.classList.toggle('hidden'); }));
 
       c.append(head, acts, cfg, users);
       return c;
