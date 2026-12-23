@@ -49,27 +49,27 @@ import Layout from '../../layouts/Layout.astro';
 
     async function enter(domain, sub) {
       // La pestaña se abre antes de la petición para que el navegador no la bloquee.
-      const name = 'soporte' + Date.now();
-      const tab = window.open('', name);
+      const tab = window.open('', '_blank');
       try {
         const { url, token } = await call({ domain, action: 'login', sub });
-        const f = el('form'); f.method = 'post'; f.action = url; f.target = name;
-        const i = el('input'); i.type = 'hidden'; i.name = 'token'; i.value = token;
-        f.append(i); document.body.append(f); f.submit(); f.remove();
+        if (!tab) throw new Error('El navegador bloqueó la pestaña. Permite las ventanas emergentes.');
+        tab.opener = null;
+        tab.location.replace(url + '#t=' + token);
       } catch (e) { tab?.close(); throw e; }
     }
 
     async function showUsers(domain, box) {
-      const { users = [] } = await call({ domain, action: 'list' });
+      const { users = [], canInvite } = await call({ domain, action: 'list' });
       box.replaceChildren();
       for (const u of users) {
         const row = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3');
         row.append(el('p', 'text-sm text-white break-all', (u.name ? u.name + ' · ' : '') + u.email),
           el('p', 'text-xs mb-2 ' + (u.disabled ? 'text-red-300' : 'text-slate-500'), u.disabled ? 'Desactivado' : (u.lastLogin ? 'Último ingreso: ' + u.lastLogin : 'Activo')));
         const acts = el('div', 'flex flex-wrap gap-2');
-        if (!u.disabled) acts.append(button('Entrar como soporte', () => enter(domain, u.id)));
-        acts.append(button('Restablecer clave', async () => share((await call({ domain, action: 'reset', sub: u.id })).link)));
-        acts.append(button(u.disabled ? 'Reactivar' : 'Desactivar', async () => {
+        const can = u.can || [];
+        if (!u.disabled && can.includes('login')) acts.append(button('Entrar como soporte', () => enter(domain, u.id)));
+        if (can.includes('reset')) acts.append(button('Restablecer clave', async () => share((await call({ domain, action: 'reset', sub: u.id })).link)));
+        if (can.includes('disable')) acts.append(button(u.disabled ? 'Reactivar' : 'Desactivar', async () => {
           if (!u.disabled && !confirm('¿Desactivar a ' + u.email + ' en ' + domain + '?')) return;
           await call({ domain, action: u.disabled ? 'enable' : 'disable', sub: u.id });
           await showUsers(domain, box);
@@ -80,7 +80,8 @@ import Layout from '../../layouts/Layout.astro';
       const invite = el('div', 'flex gap-2');
       const mail = el('input', field); mail.type = 'email'; mail.placeholder = 'correo@cliente.cl';
       invite.append(mail, button('Invitar', async () => { share((await call({ domain, action: 'invite', email: mail.value })).link); await showUsers(domain, box); }));
-      box.append(invite);
+      if (canInvite) box.append(invite);
+      if (users.some((u) => !(u.can || []).includes('reset'))) box.append(el('p', 'text-xs text-slate-500', 'En esta web las claves se cambian donde siempre; desde aquí solo se ofrecen las acciones visibles.'));
     }
 
     function card(s) {

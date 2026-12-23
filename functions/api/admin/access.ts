@@ -54,7 +54,7 @@ export const onRequest = async ({ request, env }: Ctx) => {
 
   try {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), redirect: 'manual' });
-    const j = (await r.json()) as { error?: string; link?: string; users?: unknown[] };
+    const j = (await r.json()) as { error?: string; link?: string; users?: unknown[]; canInvite?: boolean };
     if (!r.ok) return json({ error: `${domain}: ${clean(j.error, 200) || 'error ' + r.status}` }, 502);
     // Solo se aceptan enlaces del propio dominio del cliente.
     if (j.link) {
@@ -62,7 +62,7 @@ export const onRequest = async ({ request, env }: Ctx) => {
       if (h.protocol !== 'https:' || h.hostname.replace(/^www\./, '') !== domain) return json({ error: 'La web devolvió un enlace no válido' }, 502);
     }
     if (action !== 'list') await record();
-    return json({ link: j.link, users: j.users });
+    return json({ link: j.link, users: j.users, canInvite: j.canInvite });
   } catch {
     return json({ error: `${domain} no respondió. ¿Ya tiene instalado el módulo de acceso?` }, 502);
   }
