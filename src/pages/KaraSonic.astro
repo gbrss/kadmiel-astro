@@ -3,7 +3,8 @@ import Layout from '../layouts/Layout.astro';
 
 const REPO = 'https://github.com/gbrss/KaraSonic';
 const EXE = `${REPO}/raw/main/release/KaraSonic.exe`;
-const APK = `${REPO}/raw/main/release/KaraSonicRemoto.apk`;
+const APK = `${REPO}/raw/apk/KaraSonic.apk`;
+const REMOTO = `${REPO}/raw/main/release/KaraSonicRemoto.apk`;
 
 const features = [
   { icon: '🎤', title: 'Quita la voz', desc: 'La inteligencia artificial separa la voz de la música, con tu tarjeta NVIDIA o con el procesador.' },
@@ -17,7 +18,7 @@ const features = [
   { icon: '📋', title: 'Pegado automático', desc: 'Copias un enlace y aparece solo, con la miniatura y el título.' },
   { icon: '⛔', title: 'Cancelar', desc: 'Detén un proceso largo sin cerrar la aplicación.' },
   { icon: '🔄', title: 'Actualizaciones', desc: 'Instala cada versión nueva desde un botón dentro de la app.' },
-  { icon: '📱', title: 'Desde tu Android', desc: 'Manda enlaces y mira el video desde el celular, con el PC haciendo el trabajo en la misma red.' },
+  { icon: '📱', title: 'También en Android', desc: 'La app hace todo dentro del teléfono, sin PC. O usa KaraSonic Remoto para que trabaje tu PC.' },
   { icon: '🔁', title: 'Varias y listas', desc: 'Prepara varios enlaces o una lista de reproducción, uno tras otro.' },
   { icon: '🔢', title: 'Cuenta regresiva', desc: 'Tres puntos avisan cuándo entrar tras la introducción o un solo.' },
   { icon: '↩️', title: 'Deshacer', desc: 'Vuelve atrás si un cambio en la letra no te convence.' },
@@ -40,8 +41,8 @@ const steps = [
 ---
 
 <Layout
-  title="KaraSonic — Crea videos karaoke en tu PC"
-  description="KaraSonic: aplicación gratuita y de código abierto para Windows que quita la voz, sincroniza la letra y crea tu video karaoke."
+  title="KaraSonic — Crea videos karaoke en tu PC o Android"
+  description="KaraSonic: aplicación gratuita y de código abierto para Windows y Android que quita la voz, sincroniza la letra y crea tu video karaoke."
   image="/karasonic-og.jpg"
   imageWidth={1200}
   imageHeight={630}
@@ -75,10 +76,10 @@ const steps = [
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
                 <span id="dl-label">Descargar para Windows</span>
               </a>
-              <a href={APK} class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-cyan-500/60 text-cyan-200 font-bold hover:border-cyan-300 transition-colors">KaraSonic Remoto (Android)</a>
+              <a href={APK} class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-cyan-500/60 text-cyan-200 font-bold hover:border-cyan-300 transition-colors">Descargar para Android</a>
               <a href={REPO} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-4 rounded-2xl border border-slate-700 text-slate-200 font-bold hover:border-cyan-400 hover:text-cyan-300 transition-colors">Código fuente</a>
             </div>
-            <p class="mt-4 text-sm text-slate-500">Windows 10 u 11 de 64 bits · se actualiza desde dentro de la app<br />KaraSonic Remoto (Android 7 o superior) controla el programa del PC desde la misma red Wi-Fi</p>
+            <p class="mt-4 text-sm text-slate-500">Windows 10 u 11 de 64 bits · se actualiza desde dentro de la app<br />Android 10 o superior · todo se hace en el teléfono<br />¿Tienes el PC encendido? <a href={REMOTO} class="text-cyan-300 underline">KaraSonic Remoto</a> lo controla desde el celular y es mucho más rápido</p>
           </div>
         </div>
 
