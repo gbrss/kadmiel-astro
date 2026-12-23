@@ -1,0 +1,133 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white';
+---
+<Layout title="Desarrollo | Kadmiel" description="Panel privado." noindex={true}>
+  <main class="max-w-5xl mx-auto px-5 py-10">
+    <a href="/admin" class="text-xs text-slate-500 hover:text-slate-300">← Panel de clientes</a>
+    <div class="flex flex-wrap items-end justify-between gap-2 mt-3 mb-2">
+      <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight">Centro de <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">desarrollo</span></h1>
+      <span id="who" class="text-xs text-slate-500"></span>
+    </div>
+    <p class="text-sm text-slate-400 mb-6">Estado de cada proyecto, sus pruebas y lo que espera tu aprobación. Desde aquí solo se consulta: los cambios se aprueban en GitHub.</p>
+    <p id="msg" role="status" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
+
+    <div id="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
+    <div id="list" class="grid md:grid-cols-2 gap-4 items-start"><p class="text-sm text-slate-500">Consultando proyectos…</p></div>
+
+    <details class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+      <summary class="cursor-pointer text-sm font-bold text-slate-200">Agregar o editar un proyecto</summary>
+      <form id="f" class="grid sm:grid-cols-4 gap-3 mt-4">
+        <input name="repo" required placeholder="gbrss/repositorio" class={field} />
+        <input name="name" placeholder="Nombre" class={field} />
+        <input name="domain" placeholder="dominio.cl (opcional)" class={field} />
+        <button class="rounded-lg bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm px-4 py-2">Guardar</button>
+      </form>
+    </details>
+  </main>
+
+  <script is:inline>
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const say = (t) => { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); };
+    const call = async (url, opt) => {
+      const r = await fetch(url, opt);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+      return j;
+    };
+    const small = 'rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-200 hover:border-cyan-500/60';
+    const TESTS = { ok: ['Pruebas OK', 'bg-emerald-500/20 text-emerald-300'], falla: ['Pruebas fallan', 'bg-red-500/20 text-red-300'], corriendo: ['Probando…', 'bg-cyan-500/20 text-cyan-300'], sin: ['Sin pruebas', 'bg-slate-700/40 text-slate-400'] };
+    const chip = (text, cls) => el('span', 'text-xs font-bold rounded-full px-3 py-1 ' + cls, text);
+    const when = (d) => d ? new Date(d).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const link = (text, url, cls = small) => { const a = el('a', cls, text); if (/^https:\/\//.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+    const title = (t) => el('h3', 'text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-2', t);
+
+    function item(head, url, body, extra) {
+      const box = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3 mb-2');
+      box.append(link(head, url, 'block text-sm font-bold text-white hover:text-cyan-300 break-words'));
+      if (extra) box.append(extra);
+      if (body) box.append(el('p', 'text-xs text-slate-400 mt-1 whitespace-pre-line break-words', body));
+      return box;
+    }
+
+    // Atención primero: caído o pruebas fallando, luego lo que espera una decisión.
+    const rank = (p) => p.online === false || p.tests === 'falla' || p.error ? 0 : p.pulls.length || p.notes.length ? 1 : 2;
+
+    function card(p) {
+      const r = rank(p);
+      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (r === 0 ? 'border-red-500/50' : r === 1 ? 'border-violet-500/50' : 'border-slate-800'));
+      const head = el('div', 'flex items-start justify-between gap-2');
+      const info = el('div', 'min-w-0');
+      info.append(el('p', 'font-bold text-white break-all', p.name || p.repo), el('p', 'text-xs text-slate-500 break-all', p.domain || p.repo));
+      head.append(info, p.suspended ? chip('Suspendido', 'bg-amber-500/20 text-amber-300')
+        : p.online === null ? chip('Sin web', 'bg-slate-700/40 text-slate-400')
+        : chip(p.online ? 'En línea' : 'No responde', p.online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'));
+      const tags = el('div', 'flex flex-wrap gap-2 mt-3');
+      tags.append(chip(...TESTS[p.tests]));
+      if (p.pulls.length) tags.append(chip(p.pulls.length + ' por aprobar', 'bg-violet-500/20 text-violet-200'));
+      if (p.notes.length) tags.append(chip(p.notes.length + ' por decidir', 'bg-amber-500/20 text-amber-300'));
+
+      const more = el('div', 'hidden border-t border-slate-800 mt-3 pt-1');
+      more.dataset.more = '';
+      if (p.error) more.append(el('p', 'text-xs text-red-300 mt-3', p.error));
+      if (p.tests !== 'sin') more.append(el('p', 'text-xs text-slate-500 mt-3', 'Última prueba: ' + when(p.tested_at) + ' · rama ' + p.branch));
+      if (p.pulls.length) more.append(title('Por aprobar'), ...p.pulls.map((x) => item('#' + x.number + ' · ' + x.title, x.url, x.body, el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0]))));
+      if (p.notes.length) more.append(title('Informe del agente'), ...p.notes.map((x) => item(x.title, x.url, x.body)));
+      if (p.commits.length) {
+        const ul = el('ul', 'space-y-1');
+        for (const x of p.commits) { const li = el('li', 'text-xs'); li.append(link(x.title, x.url, 'text-slate-300 hover:text-cyan-300 break-words'), el('span', 'text-slate-600', ' · ' + when(x.at))); ul.append(li); }
+        more.append(title('Últimos cambios'), ul);
+      }
+      const foot = el('div', 'flex flex-wrap gap-2 mt-4');
+      foot.append(link('Ver en GitHub ↗', 'https://github.com/' + p.repo));
+      if (p.tests_url) foot.append(link('Ver pruebas ↗', p.tests_url));
+      if (p.domain) foot.append(link('Abrir sitio ↗', 'https://' + p.domain));
+      const del = el('button', 'text-xs text-slate-500 underline', 'Quitar'); del.type = 'button';
+      del.onclick = async () => {
+        if (!confirm('¿Quitar ' + p.repo + ' de este panel? El repositorio y el sitio no cambian.')) return;
+        try { await call('/api/admin/dev?repo=' + encodeURIComponent(p.repo), { method: 'DELETE' }); await load(); } catch (e) { say(e.message); }
+      };
+      foot.append(del); more.append(foot);
+
+      const toggle = el('button', small + ' mt-3', 'Ver detalle'); toggle.type = 'button'; toggle.dataset.toggle = ''; toggle.setAttribute('aria-expanded', 'false');
+      toggle.onclick = () => {
+        const open = more.classList.contains('hidden');
+        // Solo una ficha expandida a la vez.
+        for (const other of $('list').children) {
+          other.querySelector('[data-more]')?.classList.add('hidden');
+          const t = other.querySelector('[data-toggle]'); if (t) { t.textContent = 'Ver detalle'; t.setAttribute('aria-expanded', 'false'); }
+        }
+        if (open) { more.classList.remove('hidden'); toggle.textContent = 'Ocultar'; toggle.setAttribute('aria-expanded', 'true'); }
+      };
+      c.append(head, tags, toggle, more);
+      return c;
+    }
+
+    function stat(n, text, cls) {
+      const d = el('div', 'rounded-2xl border border-slate-800 bg-slate-900/50 p-4');
+      d.append(el('p', 'text-3xl font-black ' + cls, String(n)), el('p', 'text-xs text-slate-400', text));
+      return d;
+    }
+
+    async function load() {
+      try {
+        const j = await call('/api/admin/dev');
+        $('who').textContent = j.email;
+        if (!j.token) say('Falta el secreto GITHUB_TOKEN (solo lectura): los repositorios privados no se pueden consultar.');
+        const ps = j.projects.sort((a, b) => rank(a) - rank(b));
+        $('stats').replaceChildren(
+          stat(ps.filter((p) => rank(p) === 0).length, 'Con problemas', 'text-red-300'),
+          stat(ps.reduce((n, p) => n + p.pulls.length + p.notes.length, 0), 'Esperan tu decisión', 'text-violet-300'),
+          stat(ps.filter((p) => rank(p) === 2 && p.tests === 'ok').length, 'Al día', 'text-emerald-300'));
+        $('list').replaceChildren(...ps.map(card));
+        if (!ps.length) $('list').append(el('p', 'text-sm text-slate-500', 'Agrega tu primer proyecto abajo.'));
+      } catch (e) { $('list').replaceChildren(); say(e.message); }
+    }
+    $('f').onsubmit = async (ev) => {
+      ev.preventDefault();
+      try { await call('/api/admin/dev', { method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(ev.target))) }); ev.target.reset(); say('Guardado.'); await load(); } catch (e) { say(e.message); }
+    };
+    load();
+  </script>
+</Layout>

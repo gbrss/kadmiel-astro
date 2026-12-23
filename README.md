@@ -183,3 +183,12 @@ Observaciones detectadas al revisar el código, útiles como lista de tareas:
 ---
 
 © 2026 Kadmiel — Todos los derechos reservados.
+
+## Centro de desarrollo (`/admin/desarrollo`)
+
+Estado de cada proyecto: sitio en línea, pruebas, PR por aprobar, informes del agente (issues con la etiqueta `agente`) y últimos cambios. Es de solo lectura sobre GitHub.
+
+Para activarlo:
+
+1. Aplicar `migrations/0005_desarrollo.sql` en la base D1 del panel.
+2. Crear en GitHub un token *fine-grained* de solo lectura (Actions, Contents, Issues y Pull requests) y guardarlo en Cloudflare como secreto `GITHUB_TOKEN`.
