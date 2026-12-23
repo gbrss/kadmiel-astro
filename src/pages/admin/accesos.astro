@@ -98,13 +98,16 @@ import Layout from '../../layouts/Layout.astro';
     const days = (d) => d ? Math.ceil((new Date(d + 'T23:59:59') - Date.now()) / 864e5) : null;
     const dueText = (d) => { const n = days(d); return n === null ? 'Sin fecha de renovación' : 'Vence ' + d + (n < 0 ? ' (vencido hace ' + (-n) + ' d)' : ' (en ' + n + ' d)'); };
 
+    const PLANS = { mensual: 'Plan mensual', unico: 'Pago único', propio: 'Negocio propio' };
+
     function card(s) {
-      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (s.suspended ? 'border-red-500/50' : days(s.due_date) < 0 && s.due_date ? 'border-amber-500/50' : s.connected ? 'border-violet-500/40' : 'border-slate-800'));
+      const monthly = (s.plan || 'mensual') === 'mensual';
+      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (s.suspended ? 'border-red-500/50' : monthly && s.due_date && days(s.due_date) < 0 ? 'border-amber-500/50' : s.connected ? 'border-violet-500/40' : 'border-slate-800'));
       c.dataset.q = (s.domain + ' ' + s.name).toLowerCase();
       const head = el('div', 'flex items-start justify-between gap-2 mb-3');
       const info = el('div', 'min-w-0');
       info.append(el('p', 'font-bold text-white break-all', s.domain), el('p', 'text-xs text-slate-400', s.name || 'Sin nombre'),
-        el('p', 'text-xs mt-1 ' + (s.due_date && days(s.due_date) < 0 ? 'text-amber-300' : 'text-slate-500'), dueText(s.due_date)));
+        el('p', 'text-xs mt-1 ' + (monthly && s.due_date && days(s.due_date) < 0 ? 'text-amber-300' : 'text-slate-500'), monthly ? dueText(s.due_date) : PLANS[s.plan]));
       head.append(info, el('span', 'shrink-0 text-xs font-bold rounded-full px-3 py-1 ' + (s.suspended ? 'bg-red-500/20 text-red-300' : s.connected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/40 text-slate-400'), s.suspended ? 'Suspendido' : s.connected ? 'Conectada' : 'Sin conectar'));
       const users = el('div', 'space-y-2 mt-3');
       users.dataset.users = '';
@@ -122,24 +125,28 @@ import Layout from '../../layouts/Layout.astro';
       const due = el('input', field + ' w-full'); due.type = 'date'; due.value = s.due_date || '';
       const phone = el('input', field + ' w-full'); phone.value = s.whatsapp || ''; phone.placeholder = 'WhatsApp del cliente (569…)'; phone.inputMode = 'tel';
       const dueLabel = el('label', 'block text-xs text-slate-300', 'Fecha de renovación'); dueLabel.append(due);
-      cfg.append(dueLabel, phone, vault, label, button('Guardar', async () => {
-        const r = await fetch('/api/admin/clients', { method: 'POST', body: JSON.stringify({ domain: s.domain, name: s.name, whatsapp: phone.value, due_date: due.value }) });
+      const plan = el('select', field + ' w-full');
+      for (const [v, t] of Object.entries(PLANS)) { const o = el('option', '', t); o.value = v; plan.append(o); }
+      plan.value = s.plan || 'mensual';
+      const planLabel = el('label', 'block text-xs text-slate-300', 'Tipo de plan'); planLabel.append(plan);
+      cfg.append(planLabel, dueLabel, phone, vault, label, button('Guardar', async () => {
+        const r = await fetch('/api/admin/clients', { method: 'POST', body: JSON.stringify({ domain: s.domain, name: s.name, whatsapp: phone.value, due_date: due.value, plan: plan.value }) });
         if (!r.ok) throw new Error('No se pudo guardar la renovación (error ' + r.status + ').');
         await call({ domain: s.domain, action: 'config', connected: check.checked, vault_url: vault.value }); say('Guardado.'); await load();
       }));
-      if (s.whatsapp) {
+      if (monthly && s.whatsapp) {
         const a = el('a', small, 'Cobrar');
         a.href = 'https://wa.me/' + s.whatsapp + '?text=' + encodeURIComponent('Estimado/a, le recordamos que el servicio del sitio ' + s.domain + ' se encuentra pendiente de renovación. ¿Desea que lo regularicemos? Quedo atento. Kadmiel');
         a.target = '_blank'; a.rel = 'noopener noreferrer'; acts.append(a);
       }
-      if (s.due_date) acts.append(button('Registrar pago', async () => {
+      if (monthly && s.due_date) acts.append(button('Registrar pago', async () => {
         if (!confirm('¿Registrar el pago mensual de ' + s.domain + '? El vencimiento avanzará un mes.')) return;
         const r = await fetch('/api/admin/clients', { method: 'POST', body: JSON.stringify({ domain: s.domain, action: 'paid', from: s.due_date }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
         say(s.domain + ': próximo vencimiento ' + j.due_date + (s.suspended ? '. Sigue suspendido: reactívalo si corresponde.' : '.')); await load();
       }));
-      acts.append(button(s.suspended ? 'Reactivar' : 'Suspender', async () => {
+      if (monthly || s.suspended) acts.append(button(s.suspended ? 'Reactivar' : 'Suspender', async () => {
         if (!confirm(s.suspended ? '¿Reactivar ' + s.domain + '?' : '¿Suspender ' + s.domain + '? El sitio dejará de verse y redirigirá a kadmiel.cl/suspendido.')) return;
         const r = await fetch('/api/admin/suspend', { method: 'POST', body: JSON.stringify({ domain: s.domain, action: s.suspended ? 'off' : 'on' }) });
         if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Error ' + r.status);

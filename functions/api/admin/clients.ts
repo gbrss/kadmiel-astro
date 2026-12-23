@@ -26,6 +26,7 @@ export const onRequest = async ({ request, env }: Ctx) => {
       `INSERT INTO clients (domain, name, whatsapp, due_date) VALUES (?1, ?2, ?3, ?4)
        ON CONFLICT(domain) DO UPDATE SET name=?2, whatsapp=?3, billing_day=CASE WHEN due_date=?4 THEN billing_day ELSE 0 END, due_date=?4, updated_at=datetime('now')`
     ).bind(domain, String(b.name || '').slice(0, 120), String(b.whatsapp || '').replace(/\D/g, '').slice(0, 15), String(b.due_date || '').slice(0, 10)).run();
+    if (['mensual', 'unico', 'propio'].includes(b.plan)) await env.DB.prepare('UPDATE clients SET plan=? WHERE domain=?').bind(b.plan, domain).run();
     return json({ ok: true });
   }
   if (request.method === 'DELETE') {

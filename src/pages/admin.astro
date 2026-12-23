@@ -47,10 +47,11 @@ import Layout from '../layouts/Layout.astro';
         const list = $('list'); list.replaceChildren();
         if (!j.clients.length) list.append(el('p', 'text-slate-500 text-sm', 'Aún no hay clientes registrados.'));
         for (const c of j.clients) {
-          const n = days(c.due_date);
+          const monthly = (c.plan || 'mensual') === 'mensual';
+          const n = monthly ? days(c.due_date) : null;
           const row = el('div', 'flex flex-wrap items-center gap-3 rounded-2xl border bg-slate-900/50 p-4 ' + (c.suspended ? 'border-red-500/50' : (n !== null && n < 0 ? 'border-amber-500/50' : 'border-slate-800')));
           const info = el('div', 'grow min-w-48');
-          info.append(el('p', 'font-bold text-white', c.domain), el('p', 'text-xs text-slate-400', (c.name || 'Sin nombre') + (c.due_date ? ' · vence ' + c.due_date + (n !== null ? (n < 0 ? ' (vencido hace ' + (-n) + ' d)' : ' (en ' + n + ' d)') : '') : '')));
+          info.append(el('p', 'font-bold text-white', c.domain), el('p', 'text-xs text-slate-400', (c.name || 'Sin nombre') + (!monthly ? ' · ' + (c.plan === 'unico' ? 'Pago único' : 'Negocio propio') : '') + (monthly && c.due_date ? ' · vence ' + c.due_date + (n !== null ? (n < 0 ? ' (vencido hace ' + (-n) + ' d)' : ' (en ' + n + ' d)') : '') : '')));
           const badge = el('span', 'text-xs font-bold rounded-full px-3 py-1 ' + (c.suspended ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'), c.suspended ? 'Suspendido' : 'Activo');
           const btn = el('button', 'rounded-lg px-4 py-2 text-sm font-bold ' + (c.suspended ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'), c.suspended ? 'Reactivar' : 'Suspender');
           btn.onclick = async () => {
@@ -61,7 +62,7 @@ import Layout from '../layouts/Layout.astro';
             load();
           };
           row.append(info, badge);
-          if (c.whatsapp) {
+          if (monthly && c.whatsapp) {
             const a = el('a', 'rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-200', 'Cobrar');
             const txt = 'Estimado/a, le recordamos que el servicio del sitio ' + c.domain + ' se encuentra pendiente de renovación. ¿Desea que lo regularicemos? Quedo atento. Kadmiel';
             a.href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(txt); a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -69,7 +70,8 @@ import Layout from '../layouts/Layout.astro';
           }
           const edit = el('button', 'text-xs text-slate-500 underline', 'Editar');
           edit.onclick = () => { const f = $('f'); f.domain.value = c.domain; f.name.value = c.name; f.whatsapp.value = c.whatsapp; f.due_date.value = c.due_date; f.scrollIntoView({ behavior: 'smooth' }); };
-          row.append(btn, edit);
+          if (monthly || c.suspended) row.append(btn);
+          row.append(edit);
           list.append(row);
         }
         const u = $('unregList'); u.replaceChildren();
