@@ -1,7 +1,7 @@
 // Módulo "Kadmiel Acceso": se monta en /api/kadmiel en la web de un cliente.
 // No contiene secretos: solo verifica órdenes firmadas por Kadmiel con su llave pública.
 // Sin llave pública, todo queda cerrado.
-const PUBLIC_KEY = ''; // KADMIEL_PUBLIC_KEY (Ed25519 raw, base64)
+const PUBLIC_KEY = '3N066LZxmxBp6Wn8lZhLQ5sp+KxByObx+0dRGvNWPAA='; // KADMIEL_PUBLIC_KEY (Ed25519 raw, base64)
 
 export type Can = 'login' | 'reset' | 'disable';
 export interface KadmielUser { id: string; email: string; name?: string; disabled?: boolean; lastLogin?: string; can: Can[] }
