@@ -53,7 +53,13 @@ export const onRequest = async ({ request, env }: Ctx) => {
   if (action === 'login') { await record(); return json({ url, token }); }
 
   try {
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), redirect: 'manual' });
+    const send = (to: string) => fetch(to, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }), redirect: 'manual' });
+    let r = await send(url);
+    // Algunas webs agregan la barra final (308). Solo se sigue si apunta a la misma ruta del propio dominio.
+    if (r.status === 307 || r.status === 308) {
+      const next = new URL(r.headers.get('Location') || '', url);
+      if (next.origin === `https://${domain}` && next.pathname === '/api/kadmiel/') r = await send(next.href);
+    }
     const j = (await r.json()) as { error?: string; link?: string; users?: unknown[]; canInvite?: boolean };
     if (!r.ok) return json({ error: `${domain}: ${clean(j.error, 200) || 'error ' + r.status}` }, 502);
     // Solo se aceptan enlaces del propio dominio del cliente.
