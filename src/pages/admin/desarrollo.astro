@@ -14,7 +14,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
 
     <div id="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
     <div class="mb-3 flex items-center justify-end gap-3 text-xs text-slate-500">
-      <span id="ago"></span>
+      <span id="ago" data-version={String(Date.now())}></span>
       <button id="fresh" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-slate-300 hover:border-cyan-500 disabled:opacity-50">Actualizar</button>
     </div>
     <dialog id="visor" aria-label="Captura de la mejora" class="m-0 h-dvh max-h-none w-full max-w-none bg-slate-950 p-0 text-white backdrop:bg-black">
@@ -132,7 +132,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
             b.append(el('span', 'rounded-full px-2 py-0.5 text-[11px] font-bold ' + (side === 'after' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'), name), i);
             g.append(b);
           }
-          fig.append(g); if (s.label) fig.append(el('figcaption', 'mt-1 text-xs text-slate-500 first-letter:uppercase', s.label));
+          if (s.label) fig.append(el('figcaption', 'mb-2 mt-3 text-center text-sm font-bold text-slate-300 first-letter:uppercase', s.label)); fig.append(g);
           card.append(fig);
         }
       }
@@ -298,6 +298,11 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       if (busy) return; busy = true; $('fresh').disabled = true; $('ago').textContent = 'Actualizando…';
       await each(ps.map((p) => p.repo));
       last = Date.now(); busy = false; $('fresh').disabled = false; ago();
+      // Si se publicó una versión nueva del panel, se recarga solo (nunca mientras se escribe o se mira una captura).
+      try {
+        const v = (await (await fetch(location.pathname, { cache: 'no-store' })).text()).match(/data-version="(\d+)"/)?.[1];
+        if (v && Number(v) > Number($('ago').dataset.version) && !box && !$('visor').open && sessionStorage.getItem('panel-v') !== v) { sessionStorage.setItem('panel-v', v); location.reload(); }
+      } catch { /* sin red: se verá en el próximo refresco */ }
     }
     function ago() {
       if (busy || !last) return;
