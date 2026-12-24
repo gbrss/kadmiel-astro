@@ -1,0 +1,102 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const PUBLICAS = ['/', '/software-libre', '/KaraSonic', '/AuroraStudio', '/suspendido'];
+const COMPARTIBLES = ['/', '/software-libre', '/KaraSonic', '/AuroraStudio'];
+
+// Nada sale de la copia local: ni servicios externos ni las funciones /api (no existen en la
+// vista previa y así ninguna prueba puede enviar un formulario).
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    const local = url.origin === new URL(baseURL!).origin;
+    if (local && !url.pathname.startsWith('/api/')) return route.continue();
+    return route.fulfill({ status: 204, body: '' });
+  });
+});
+
+// Baja por toda la página para que se dibujen las secciones diferidas.
+async function recorrer(page: Page) {
+  await page.evaluate(async () => {
+    for (let y = 0; y <= document.body.scrollHeight; y += 400) {
+      window.scrollTo({ top: y, behavior: 'instant' });
+      await new Promise((r) => setTimeout(r, 30));
+    }
+  });
+}
+
+test('la portada carga sin errores', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+  page.on('response', (r) => { if (r.status() >= 400) errores.push(`${r.status()} ${r.url()}`); });
+
+  const res = await page.goto('/');
+  expect(res?.status()).toBe(200);
+  await expect(page.locator('h1')).toBeVisible();
+  await recorrer(page);
+  await page.waitForLoadState('networkidle');
+  expect(errores).toEqual([]);
+});
+
+for (const ruta of PUBLICAS) {
+  test(`todas las imágenes cargan: ${ruta}`, async ({ page }) => {
+    await page.goto(ruta);
+    await recorrer(page);
+    const rotas = await page.evaluate(async () => {
+      const imagenes = [...document.images].filter((i) => i.getAttribute('src'));
+      // Las del carrusel fuera de vista son diferidas: se fuerzan para comprobarlas.
+      await Promise.all(imagenes.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
+      return imagenes.filter((i) => !i.naturalWidth).map((i) => i.currentSrc || i.src);
+    });
+    expect(rotas).toEqual([]);
+  });
+
+  for (const ancho of [320, 390]) {
+    test(`celular de ${ancho}px sin scroll horizontal: ${ruta}`, async ({ browser, baseURL }) => {
+      const context = await browser.newContext({ viewport: { width: ancho, height: 700 }, isMobile: true, hasTouch: true, baseURL });
+      const page = await context.newPage();
+      await page.route(/\/api\//, (r) => r.fulfill({ status: 204, body: '' }));
+      await page.goto(ruta);
+      await recorrer(page);
+      const anchoReal = await page.evaluate(() => Math.max(window.innerWidth, document.documentElement.scrollWidth));
+      expect(anchoReal).toBeLessThanOrEqual(ancho);
+      await context.close();
+    });
+  }
+}
+
+for (const ruta of COMPARTIBLES) {
+  test(`vista previa de WhatsApp: ${ruta}`, async ({ page, request }) => {
+    await page.goto(ruta);
+    const meta = (p: string) => page.locator(`meta[property="${p}"]`).getAttribute('content');
+    expect(await meta('og:title')).toBeTruthy();
+    expect(await meta('og:description')).toBeTruthy();
+
+    // La etiqueta apunta a kadmiel.cl; el archivo se comprueba en la copia local.
+    const imagen = new URL((await meta('og:image'))!);
+    expect(imagen.origin).toBe('https://kadmiel.cl');
+    const res = await request.get(imagen.pathname);
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('image/jpeg');
+    // WhatsApp suele omitir la vista previa si la imagen pesa demasiado.
+    expect((await res.body()).length).toBeLessThan(300 * 1024);
+
+    const medidas = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }, imagen.pathname);
+    expect(medidas).toEqual([Number(await meta('og:image:width')), Number(await meta('og:image:height'))]);
+  });
+}
+
+for (const ruta of ['/', '/software-libre']) {
+  test(`el engranaje del pie lleva al panel: ${ruta}`, async ({ page }) => {
+    await page.goto(ruta);
+    const engranaje = page.locator('footer').getByRole('link', { name: 'Panel de administración' });
+    await engranaje.scrollIntoViewIfNeeded();
+    await engranaje.click();
+    await expect(page).toHaveURL(/\/admin\/?$/);
+  });
+}

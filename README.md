@@ -110,6 +110,15 @@ npm run preview   # sirve el contenido de /dist
 | `npm run preview` | Sirve localmente el build de producción. |
 | `npm run astro` | Acceso directo a la CLI de Astro (`astro add`, `astro check`, etc.). |
 
+## Pruebas
+
+```bash
+npm run build
+npm test
+```
+
+Revisan la copia local: portada sin errores, imágenes, celular sin scroll horizontal, vista previa de WhatsApp y el engranaje del panel. No llaman a `/api` ni a servicios externos. La primera vez puede hacer falta `npx playwright install chromium`. GitHub Actions las ejecuta en cada PR y en cada push a `main`.
+
 ## Secciones de la página
 
 El orden de render está definido en `src/pages/index.astro`:
