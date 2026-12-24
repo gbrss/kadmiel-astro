@@ -120,7 +120,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       if (isPull) card.append(el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0] + (x.bot ? ' · Actualización automática' : '') + (x.external ? ' · Viene de otra cuenta' : '')));
       if (x.body) card.append(el('p', 'text-sm leading-relaxed text-slate-300 mt-2 whitespace-pre-line wrap-anywhere', x.body));
       if (x.shots?.length) {
-        card.append(el('p', 'text-xs font-bold text-slate-500 mt-3 mb-1', x.shots.some((s) => s.before) ? 'Antes y después' : 'Así queda'));
+        card.append(el('p', 'text-xs font-bold text-slate-500 mt-3 mb-1', (x.shots.some((s) => s.before) ? 'Antes y después' : 'Así queda') + (isPull ? '' : ' (muestra, aún no está hecho)')));
         for (const s of x.shots) {
           const fig = el('figure', 'mb-3'), g = el('div', 'grid grid-cols-2 gap-2');
           for (const [side, name] of [['before', 'Antes'], ['after', 'Después']]) {

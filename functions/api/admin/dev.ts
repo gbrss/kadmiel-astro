@@ -44,7 +44,9 @@ const plain = (s: unknown) => String(s || '').replace(/<!--[\s\S]*?-->/g, '')
 /** El agente escribe primero para el dueño y, bajo uno de estos títulos, lo técnico (en las sugerencias, la instrucción editable). */
 function parts(body: unknown) {
   const [user, ...tech] = String(body || '').split(/^## (?:Detalle técnico|Instrucción)\s*$/m);
-  return { body: plain(user).slice(0, 3000), tech: plain(tech.join('\n\n')).slice(0, 8000) };
+  // Las capturas se muestran como imágenes: en el texto para el dueño sobran sus enlaces.
+  const text = user.split('\n').filter((l) => !/agente\/capturas-/.test(l) && !/^[\s*#_-]*capturas?\b/i.test(l)).join('\n');
+  return { body: plain(text).slice(0, 3000), tech: plain(tech.join('\n\n')).slice(0, 8000) };
 }
 
 /** Los PR de Dependabot vienen en inglés y sin contexto: se explican a partir de su título. */
@@ -134,7 +136,7 @@ async function status(env: Env, p: Row) {
           tests: tests(all.find((r) => r.head_sha === x.head.sha)),
         };
       }),
-      notes: issues.filter((x: any) => !x.pull_request && !solved.has(x.number)).map((x: any) => ({ number: x.number, title: x.title, url: x.html_url, ...parts(x.body) })),
+      notes: issues.filter((x: any) => !x.pull_request && !solved.has(x.number)).map((x: any) => ({ number: x.number, title: x.title, url: x.html_url, ...parts(x.body), shots: shots(p.repo, x.body, x.updated_at.replace(/\D/g, '')) })),
       commits: commits.map((c: any) => ({ title: String(c.commit.message).split('\n')[0], url: c.html_url, at: c.commit.committer.date })),
     };
   } catch (e) {
