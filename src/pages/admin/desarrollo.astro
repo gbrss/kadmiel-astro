@@ -83,8 +83,13 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     function item(p, x, isPull) {
       const card = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3 mb-2');
       card.append(link((isPull ? '#' + x.number + ' · ' : '') + x.title, x.url, 'block text-sm font-bold text-white hover:text-cyan-300 wrap-anywhere'));
-      if (isPull) card.append(el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0] + (x.bot ? ' · Actualización automática de una librería' : '') + (x.external ? ' · Viene de otra cuenta' : '')));
-      if (x.body) card.append(el('p', 'text-xs text-slate-400 mt-1 whitespace-pre-line wrap-anywhere', x.body));
+      if (isPull) card.append(el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0] + (x.bot ? ' · Actualización automática' : '') + (x.external ? ' · Viene de otra cuenta' : '')));
+      if (x.body) card.append(el('p', 'text-sm leading-relaxed text-slate-300 mt-2 whitespace-pre-line wrap-anywhere', x.body));
+      if (x.tech) {
+        const t = el('div', 'max-h-40 overflow-y-auto overscroll-contain rounded-lg border border-slate-800 bg-slate-900 p-3 text-xs text-slate-400 whitespace-pre-line wrap-anywhere', x.tech);
+        t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Detalle técnico');
+        card.append(el('p', 'text-xs font-bold text-slate-500 mt-3 mb-1', 'Detalle técnico'), t);
+      }
       const j = job(p, null, x.number);
       if (j) { card.append(working(j, isPull ? 'El agente está cambiando esta mejora' : 'El agente está haciendo esta mejora')); return card; }
 
@@ -98,12 +103,12 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
           if (confirm(warn + '¿Aprobar «' + x.title + '»? Pasa a la rama principal y se publica en ' + (p.domain || p.repo) + '.')) act(b, p, { action: 'aprobar', number: x.number, sha: x.sha }, 'Aprobada. Si la web se publica desde GitHub, el cambio se verá en unos minutos.');
         }));
         if (!x.external) row.append(btn('Editar', small, () => openBox(row, {
-          p, label: '¿Qué quieres cambiar de esta mejora?', hint: 'Ej.: deja el botón en azul y acorta el título',
+          p, label: '¿Qué quieres cambiar de esta mejora?', hint: 'Ej.: deja el botón en azul y acorta el título', value: x.bot ? 'Comprueba que la web se ve y funciona igual con esta versión. Corrige lo que falle y explícame el resultado en simple.' : '',
           send: 'Enviar al agente', ok: SENT, data: { action: 'editar', number: x.number } })));
       } else {
-        row.append(btn('Hacer esta mejora', main, (b) => act(b, p, { action: 'hacer', number: x.number, text: x.prompt || x.title }, SENT)),
+        row.append(btn('Hacer esta mejora', main, (b) => act(b, p, { action: 'hacer', number: x.number, text: x.tech || x.body || x.title }, SENT)),
           btn('Editar', small, () => openBox(row, {
-            p, label: 'Ajusta la instrucción antes de enviarla', hint: 'Qué debe hacer el agente', value: x.prompt || x.title,
+            p, label: 'Ajusta la instrucción antes de enviarla', hint: 'Qué debe hacer el agente', value: x.tech || x.body || x.title,
             send: 'Enviar al agente', ok: SENT, data: { action: 'hacer', number: x.number } })));
       }
       row.append(discard); card.append(row);
