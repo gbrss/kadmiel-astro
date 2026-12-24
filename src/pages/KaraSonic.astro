@@ -7,34 +7,65 @@ const APK = '/descargar/karasonic-android';
 const REMOTO = '/descargar/karasonic-remoto';
 const LINUX = 'curl -fsSL https://raw.githubusercontent.com/gbrss/KaraSonic/main/linux/instalar.sh | bash';
 
-const features = [
-  { icon: '🎤', title: 'Quita la voz', desc: 'La inteligencia artificial separa la voz de la música, con tu tarjeta NVIDIA o con el procesador.' },
-  { icon: '📝', title: 'Letra sincronizada', desc: 'Usa los subtítulos del canal, LRCLIB o la transcribe. También puedes pegar la tuya.' },
-  { icon: '⏱️', title: 'Sincronizar a mano', desc: 'Marca cada línea con la barra espaciadora y añade las frases que falten.' },
-  { icon: '🎼', title: 'Cambio de tono', desc: 'Sube o baja hasta 6 semitonos sin cambiar la velocidad, y guarda la pista en MP3.' },
-  { icon: '🎨', title: 'Pantallas y efectos', desc: 'Ocho pantallas animadas o tu propia imagen, con confeti, nieve, notas y más. Elige color, tamaño y posición de la letra.' },
-  { icon: '👥', title: 'Hasta 4 voces', desc: 'Ponle nombre y color a cada cantante y marca quién canta cada línea, o todos juntos.' },
-  { icon: '👀', title: 'Vista previa en vivo', desc: 'Escucha la pista sin voz con la letra encima, y ve cada cambio al instante.' },
-  { icon: '🗂️', title: 'Mis canciones', desc: 'Todos tus temas con miniatura y buscador, listos para cantar o editar.' },
-  { icon: '🎙️', title: 'Pantalla para cantar', desc: 'A pantalla completa y con cola, en el segundo monitor o televisor si hay uno.' },
-  { icon: '📁', title: 'Tus propios archivos', desc: 'Además de enlaces de YouTube, acepta audio y video de tu PC. Basta con arrastrarlos.' },
-  { icon: '📋', title: 'Pegado automático', desc: 'Copias un enlace y aparece solo, con la miniatura y el título.' },
-  { icon: '⛔', title: 'Cancelar', desc: 'Detén un proceso largo sin cerrar la aplicación.' },
-  { icon: '🔄', title: 'Actualizaciones', desc: 'Instala cada versión nueva desde un botón dentro de la app.' },
-  { icon: '📱', title: 'También en Android', desc: 'La app hace todo dentro del teléfono, sin PC. O usa KaraSonic Remoto para que trabaje tu PC.' },
-  { icon: '🔁', title: 'Cola de canciones', desc: 'Prepara varios enlaces o una playlist mientras editas otra canción.' },
-  { icon: '🔢', title: 'Cuenta regresiva', desc: 'Tres puntos avisan cuándo entrar tras la introducción o un solo.' },
-  { icon: '↩️', title: 'Deshacer', desc: 'Vuelve atrás si un cambio en la letra no te convence.' },
-  { icon: '💾', title: 'Archivos .lrc', desc: 'Guarda la letra sincronizada o carga una que ya tengas.' },
-  { icon: '📦', title: 'Portátil', desc: 'Un solo .exe: todo lo demás queda dentro de su carpeta.' },
+const flujo = [
+  { n: '1', icon: '🔗', t: 'Pega o busca', d: 'Un enlace de YouTube, el nombre de la canción o un archivo de tu PC.' },
+  { n: '2', icon: '🧠', t: 'La IA quita la voz', d: 'Separa la voz de la música y busca la letra sincronizada.' },
+  { n: '3', icon: '✨', t: 'Hazlo tuyo', d: 'Elige pantalla, efectos, colores y quién canta cada línea.' },
+  { n: '4', icon: '🎤', t: 'A cantar', d: 'Pantalla completa en tu monitor o televisor, con cola de canciones.' },
 ];
 
-const shots = [
-  { name: 'Editor con vista previa en vivo', file: 'interfaz', w: 1440, h: 900, wide: true },
-  { name: 'Mis canciones', file: 'canciones', w: 1440, h: 900, wide: false },
-  { name: 'Crear', file: 'crear', w: 1440, h: 900, wide: false },
-  { name: 'Sincronización a mano', file: 'sincronizar', w: 1440, h: 900, wide: false },
-  { name: 'Video terminado', file: 'video', w: 1280, h: 720, wide: false },
+const pantallas = [
+  { id: 'synthwave', n: 'Synthwave', fx: 'con notas musicales' },
+  { id: 'escenario', n: 'Escenario', fx: 'con confeti' },
+  { id: 'neon', n: 'Túnel de neón', fx: 'con corazones' },
+  { id: 'oceano', n: 'Mar profundo', fx: 'con burbujas' },
+  { id: 'ciudad', n: 'Luces de ciudad', fx: 'con lluvia' },
+  { id: 'estrellas', n: 'Noche estrellada', fx: 'con luciérnagas' },
+  { id: 'aurora', n: 'Aurora', fx: 'con destellos' },
+  { id: 'brasas', n: 'Brasas', fx: 'con destellos' },
+];
+const efectos = ['✨ Destellos', '🎊 Confeti', '❄️ Nieve', '🌧️ Lluvia', '🫧 Burbujas', '💜 Corazones', '🎵 Notas', '🟡 Luciérnagas'];
+
+const voces = [
+  { n: 'Ana', c: '#4d8dff', t: 'Voz 1' },
+  { n: 'Pedro', c: '#ff69b4', t: 'Voz 2' },
+  { n: 'Sofía', c: '#4ae666', t: 'Voz 3' },
+  { n: 'Luis', c: '#8b5cf6', t: 'Voz 4' },
+];
+
+const vistas = [
+  { id: 'editor', n: 'Editor', d: 'Video, letra y estilo a la vista, con hasta 4 voces.' },
+  { id: 'pantallas', n: 'Pantallas', d: 'Arma tu fondo y míralo antes de crear el video.' },
+  { id: 'canciones', n: 'Mis canciones', d: 'Todos tus temas, con miniatura y buscador.' },
+  { id: 'crear', n: 'Crear', d: 'Pega un enlace o busca por nombre.' },
+  { id: 'sinc', n: 'Sincronizar', d: 'Marca cada línea con la barra espaciadora.' },
+];
+
+const grupos = [
+  { t: 'Antes de cantar', items: [
+    ['🔍', 'Buscar en YouTube', 'Escribe el nombre, escucha los resultados en un mini reproductor y elige.'],
+    ['📋', 'Pegado automático', 'Copias un enlace y aparece solo, con miniatura y título.'],
+    ['📁', 'Tus archivos', 'Audio y video de tu PC: basta con arrastrarlos.'],
+    ['🔁', 'Cola y playlists', 'Prepara varias canciones mientras editas otra. Si cierras, continúa después.'],
+    ['🎤', 'Quita la voz', 'Con inteligencia artificial, usando tu NVIDIA o el procesador.'],
+    ['📊', 'Avance real', 'Paso actual y porcentaje, con aviso al terminar. Puedes cancelar.'],
+  ] },
+  { t: 'La letra, como la quieras', items: [
+    ['📝', 'Varias fuentes', 'Subtítulos del canal, LRCLIB, transcripción, automáticos o tu propia letra.'],
+    ['⏱️', 'Sincronizar a mano', 'Con la barra espaciadora, y añade las frases que falten.'],
+    ['👥', 'Hasta 4 voces', 'Nombre y color para cada cantante, y líneas que cantan todos.'],
+    ['🎨', 'Estilo', 'Color, tamaño y posición, con vista previa al instante.'],
+    ['↩️', 'Deshacer', 'Vuelve atrás si un cambio no te convence.'],
+    ['💾', 'Archivos .lrc', 'Guarda tu letra sincronizada o carga una que ya tengas.'],
+  ] },
+  { t: 'El video y la fiesta', items: [
+    ['🌈', 'Pantallas y efectos', '8 pantallas animadas o tu imagen, hasta 4 efectos y el dibujo de la música.'],
+    ['🎼', 'Cambio de tono', 'Hasta 6 semitonos arriba o abajo, sin cambiar la velocidad.'],
+    ['📲', 'Horizontal o vertical', 'En 720p o 1080p, listo también para el celular.'],
+    ['🎧', 'Pista en MP3', 'La canción sin voz, en el tono que elegiste.'],
+    ['🎙️', 'Pantalla para cantar', 'Con cola, cuenta regresiva y segundo monitor o televisor.'],
+    ['⌨️', 'Todo con el teclado', 'Flechas para elegir, Espacio para cantar y Enter para editar.'],
+  ] },
 ];
 
 const steps = [
@@ -47,8 +78,8 @@ const steps = [
 
 <Layout
   title="KaraSonic — Crea videos karaoke en tu PC o Android"
-  description="KaraSonic: aplicación gratuita y de código abierto para Windows y Android que quita la voz, sincroniza la letra y crea tu video karaoke."
-  image="/karasonic-og.jpg"
+  description="Gratis y de código abierto: quita la voz, sincroniza la letra, canta a 4 voces y crea videos karaoke con pantallas animadas. Para Windows, Linux y Android."
+  image="/karasonic-og.jpg?v=2"
   imageWidth={1200}
   imageHeight={630}
   imageAlt="KaraSonic, tu karaoke hecho en tu PC"
@@ -59,22 +90,25 @@ const steps = [
         <img src="/karasonic-icon.png" alt="" width="36" height="36" class="w-9 h-9 rounded-xl" />
         KaraSonic
       </a>
-      <div class="flex items-center gap-4">
-        <a href="/software-libre" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors">Software libre</a>
-        <a href="#descargar" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-violet-600/90 hover:bg-violet-500 transition-colors">Descargar</a>
-      </div>
+      <nav class="flex items-center gap-5 text-sm font-semibold text-slate-300">
+        <a href="#pantallas" class="hidden md:inline hover:text-cyan-400 transition-colors">Pantallas</a>
+        <a href="#voces" class="hidden md:inline hover:text-cyan-400 transition-colors">Voces</a>
+        <a href="#funciones" class="hidden md:inline hover:text-cyan-400 transition-colors">Funciones</a>
+        <a href="/software-libre" class="hover:text-cyan-400 transition-colors">Software libre</a>
+        <a href="#descargar" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl font-bold text-white bg-violet-600/90 hover:bg-violet-500 transition-colors">Descargar</a>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <section class="relative pt-36 pb-24 overflow-hidden">
-      <div class="absolute inset-0 pointer-events-none" aria-hidden="true" style="background: radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,58,237,0.28), transparent 70%), radial-gradient(ellipse 50% 45% at 85% 30%, rgba(45,212,191,0.18), transparent 70%);"></div>
-      <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-14 items-center lg:items-start">
+  <main class="ks">
+    <section class="relative pt-32 pb-24 overflow-hidden">
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="notas" aria-hidden="true">{['♪','♫','♩','♬','♪','♫','♩','♬','♪','♫'].map((n, i) => <span style={`--i:${i}`}>{n}</span>)}</div>
+      <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-14 items-start">
         <div>
-          <p class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-4">Para Windows y Linux · Gratis · Código abierto</p>
-          <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-6">Tu karaoke, <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">hecho en tu PC</span></h1>
-          <p class="text-lg text-slate-400 leading-relaxed mb-8 max-w-xl">KaraSonic toma una canción, le quita la voz, sincroniza la letra y crea un video karaoke listo para cantar.</p>
-
+          <p class="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-bold text-cyan-300 tracking-widest uppercase mb-6"><span class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b></span>Gratis · Código abierto</p>
+          <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-[1.05] mb-6">Tu karaoke,<br /><span class="cantando">hecho en tu PC</span></h1>
+          <p class="text-lg text-slate-300 leading-relaxed mb-8 max-w-xl">Pega un enlace y KaraSonic le quita la voz, sincroniza la letra y crea un video con pantallas animadas, efectos y hasta 4 cantantes. Para Windows, Linux y Android.</p>
           <div id="descargar" class="scroll-mt-24">
             <div class="flex flex-col gap-3 sm:w-[32rem] max-w-full">
               <a href={EXE} class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:brightness-110 transition">
@@ -98,65 +132,170 @@ const steps = [
             </div>
             <p class="mt-4 text-sm text-slate-500">Windows 10 u 11 de 64 bits · se actualiza desde dentro de la app<br />Android 10 o superior · todo se hace en el teléfono<br />KaraSonic Remoto controla tu PC desde el celular y es mucho más rápido<br /><a href={REPO} target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">Código fuente</a></p>
           </div>
+
         </div>
 
         <!-- Margen fijo: así la imagen no se mueve al abrir «Instalar en Linux» -->
-        <div class="flex justify-center lg:justify-end lg:mt-38">
-          <div class="relative">
-            <div class="absolute -inset-8 rounded-[3rem] blur-3xl opacity-50" style="background: radial-gradient(circle, rgba(124,58,237,0.55), rgba(45,212,191,0.25) 60%, transparent 75%);" aria-hidden="true"></div>
-            <img src="/karasonic-icon.png" alt="Ícono de KaraSonic" width="320" height="320" class="relative w-56 h-56 md:w-72 md:h-72 rounded-[2.4rem] shadow-2xl shadow-black/60" />
+        <div class="lg:mt-14">
+          <div class="relative" id="escena-hero">
+            <div class="marco">
+              <video data-auto muted loop playsinline preload="metadata" poster="/karasonic/hero.jpg" width="960" height="540" aria-label="Video karaoke hecho con KaraSonic"><source src="/karasonic/hero.mp4" type="video/mp4" /></video>
+            </div>
+            <span class="chip" style="top:-1.1rem;left:6%">🎤 Sin voz</span>
+            <span class="chip" style="top:38%;right:-.6rem;animation-delay:-2s">👥 4 voces</span>
+            <span class="chip" style="bottom:-1.1rem;left:18%;animation-delay:-4s">✨ 1080p</span>
           </div>
+          <p class="mt-8 text-center text-sm text-slate-500">Video creado con el propio KaraSonic · letra de ejemplo</p>
         </div>
       </div>
     </section>
 
-    <section class="py-24 border-t border-slate-800/80">
+    <div class="cinta" aria-hidden="true">
+      <div>{[0, 1].map(() => ['Quita la voz con IA', 'Letra palabra por palabra', '8 pantallas animadas', 'Hasta 4 voces', 'Cambio de tono', 'Video vertical', 'Control desde el celular', 'Pista en MP3', 'Sin anuncios'].map((t) => <span>{t}<em>✦</em></span>))}</div>
+    </div>
+
+    <section class="py-24">
       <div class="max-w-6xl mx-auto px-6">
         <div class="text-center max-w-2xl mx-auto mb-14">
-          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Lo que hace</h2>
-          <p class="text-3xl md:text-4xl font-extrabold text-white">De una canción a un video para cantar</p>
+          <h2 class="rotulo">Así de fácil</h2>
+          <p class="titulo">De una canción a la fiesta en cuatro pasos</p>
         </div>
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((f) => (
-            <div class="bg-slate-900/60 border border-slate-800 p-7 rounded-2xl hover:border-violet-500/50 transition-colors">
-              <div class="text-3xl mb-4" aria-hidden="true">{f.icon}</div>
-              <h3 class="text-lg font-bold text-white mb-2">{f.title}</h3>
-              <p class="text-sm text-slate-400 leading-relaxed">{f.desc}</p>
+        <ol class="flujo grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {flujo.map((p) => (
+            <li class="tarjeta relative p-7 text-center">
+              <span class="orbe" aria-hidden="true">{p.icon}</span>
+              <h3 class="text-lg font-bold text-white mb-2"><span class="text-violet-400 mr-1">{p.n}.</span>{p.t}</h3>
+              <p class="text-sm text-slate-400 leading-relaxed">{p.d}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="pantallas" class="py-24 scroll-mt-6">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="rotulo">Pantallas y efectos</h2>
+          <p class="titulo">Ocho escenarios que se mueven</p>
+          <p class="mt-4 text-slate-400">Toca una para verla en grande. También puedes usar el video original o tu propia foto.</p>
+        </div>
+        <div class="marco max-w-4xl mx-auto">
+          <video id="grande" data-auto muted loop playsinline preload="none" poster="/karasonic/p-synthwave.jpg" width="480" height="270" src="/karasonic/p-synthwave.mp4" aria-label="Pantalla animada elegida"></video>
+          <p class="placa"><strong id="p-nombre">Synthwave</strong> <span id="p-fx">con notas musicales</span></p>
+        </div>
+        <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {pantallas.map((p, i) => (
+            <button type="button" class={`mosaico ${i === 0 ? 'si' : ''}`} data-id={p.id} data-nombre={p.n} data-fx={p.fx}>
+              <video data-auto muted loop playsinline preload="none" poster={`/karasonic/p-${p.id}.jpg`} src={`/karasonic/p-${p.id}.mp4`} width="480" height="270" aria-hidden="true"></video>
+              <span>{p.n}</span>
+            </button>
+          ))}
+        </div>
+        <ul class="mt-8 flex flex-wrap justify-center gap-3">
+          {efectos.map((e, i) => <li class="pastilla" style={`--i:${i}`}>{e}</li>)}
+        </ul>
+        <p class="mt-6 text-center text-xs text-slate-500">Las pantallas y efectos están en la versión de PC (Windows y Linux).</p>
+      </div>
+    </section>
+
+    <section id="voces" class="py-24 scroll-mt-6 relative overflow-hidden">
+      <div class="aurora suave" aria-hidden="true"><i></i><i></i></div>
+      <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-12 items-center">
+        <div>
+          <h2 class="rotulo">Nuevo · Hasta 4 voces</h2>
+          <p class="titulo mb-4">Cada quien sabe cuándo le toca</p>
+          <p class="text-slate-400 leading-relaxed mb-8">Ponle nombre y color a cada cantante y marca quién canta cada línea. Cuando es el coro, «Todos».</p>
+          <ul class="grid grid-cols-2 gap-3">
+            {voces.map((v, i) => (
+              <li class="voz" style={`--c:${v.c};--i:${i}`}>
+                <span class="punto">{v.n[0]}</span>
+                <span><strong class="block text-white">{v.n}</strong><small class="text-slate-500">{v.t}</small></span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="marco">
+          <video data-auto muted loop playsinline preload="none" poster="/karasonic/voces.jpg" width="960" height="540" src="/karasonic/voces.mp4" aria-label="Video karaoke a cuatro voces"></video>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="rotulo">Así se ve</h2>
+          <p class="titulo">Potente por dentro, simple por fuera</p>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2 mb-8" role="tablist">
+          {vistas.map((v, i) => <button type="button" role="tab" class="pestana" aria-selected={i === 0 ? 'true' : 'false'} data-vista={v.id}>{v.n}</button>)}
+        </div>
+        <div class="ventana" id="ventana">
+          {vistas.map((v, i) => <img class={i === 0 ? 'si' : ''} data-vista={v.id} src={`/karasonic/s-${v.id}.webp`} alt={`${v.n} en KaraSonic`} width="1440" height="900" loading="lazy" decoding="async" />)}
+        </div>
+        <p id="v-desc" class="mt-5 text-center text-slate-400" data-textos={JSON.stringify(Object.fromEntries(vistas.map((v) => [v.id, v.d])))}>{vistas[0].d}</p>
+      </div>
+    </section>
+
+    <section class="py-24">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="rotulo">Donde quieras</h2>
+          <p class="titulo">Tres formas de usarlo</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <article class="tarjeta p-8 text-center">
+            <span class="orbe" aria-hidden="true">🖥️</span>
+            <h3 class="text-xl font-bold text-white mb-2">Windows y Linux</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-6">La versión completa: pantallas, efectos, 4 voces y pantalla para cantar.</p>
+            <a href="#descargar" class="enlace">Descargar →</a>
+          </article>
+          <article class="tarjeta p-8 text-center">
+            <span class="orbe" aria-hidden="true">📱</span>
+            <h3 class="text-xl font-bold text-white mb-2">Android</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-6">Hace el karaoke dentro del teléfono, sin PC, con aviso de avance.</p>
+            <a href={APK} class="enlace">Descargar APK →</a>
+          </article>
+          <article class="tarjeta p-8 text-center">
+            <span class="orbe" aria-hidden="true">🎮</span>
+            <h3 class="text-xl font-bold text-white mb-2">KaraSonic Remoto</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-6">El PC trabaja y el celular manda: enlaces, cola, pausa, volumen y estilo.</p>
+            <a href={REMOTO} class="enlace">Descargar APK →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="funciones" class="py-24 scroll-mt-6">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="rotulo">Todo lo que hace</h2>
+          <p class="titulo">Sin anuncios, sin cuentas, sin pagos</p>
+        </div>
+        <div class="grid lg:grid-cols-3 gap-6">
+          {grupos.map((g) => (
+            <div class="tarjeta p-7">
+              <h3 class="text-lg font-extrabold text-white mb-6">{g.t}</h3>
+              <ul class="space-y-5">
+                {g.items.map(([icon, t, d]) => (
+                  <li class="funcion"><span aria-hidden="true">{icon}</span><div><strong>{t}</strong><p>{d}</p></div></li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="py-24 border-t border-slate-800/80">
-      <div class="max-w-6xl mx-auto px-6">
-        <div class="text-center max-w-2xl mx-auto mb-14">
-          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Así se ve</h2>
-          <p class="text-3xl md:text-4xl font-extrabold text-white">Simple y directa</p>
-        </div>
-        <div class="grid md:grid-cols-2 gap-8">
-          {shots.map((s) => (
-            <figure class={`flex flex-col items-center ${s.wide ? 'md:col-span-2' : ''}`}>
-              <div class={`w-full ${s.wide ? 'max-w-4xl' : ''} rounded-xl border border-slate-700/70 overflow-hidden bg-black`}>
-                <img src={`/karasonic/${s.file}.webp?v=2`} alt={`${s.name} de KaraSonic`} width={s.w} height={s.h} loading="lazy" decoding="async" class="w-full h-auto block" />
-              </div>
-              <figcaption class="mt-4 text-sm font-semibold text-slate-300">{s.name}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="py-24 border-t border-slate-800/80">
+    <section class="py-24">
       <div class="max-w-4xl mx-auto px-6">
         <div class="text-center mb-14">
-          <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Instalación</h2>
-          <p class="text-3xl md:text-4xl font-extrabold text-white">En cuatro pasos</p>
+          <h2 class="rotulo">Instalación en Windows</h2>
+          <p class="titulo">En cuatro pasos</p>
         </div>
         <ol class="space-y-5">
           {steps.map((s, i) => (
-            <li class="flex gap-5 bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
-              <span class="shrink-0 w-10 h-10 rounded-xl bg-violet-600/20 text-violet-300 font-extrabold flex items-center justify-center">{i + 1}</span>
+            <li class="tarjeta flex gap-5 p-6">
+              <span class="shrink-0 w-10 h-10 rounded-xl bg-linear-to-br from-violet-600 to-cyan-500 text-white font-extrabold flex items-center justify-center">{i + 1}</span>
               <div>
                 <h3 class="font-bold text-white mb-1">{s.t}</h3>
                 <p class="text-sm text-slate-400 leading-relaxed">{s.d}</p>
@@ -168,15 +307,17 @@ const steps = [
       </div>
     </section>
 
-    <section class="py-24 border-t border-slate-800/80">
-      <div class="max-w-3xl mx-auto px-6 text-center">
-        <h2 class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-3">Novedades</h2>
-        <p class="text-2xl md:text-3xl font-extrabold text-white mb-4">Última versión: <span id="v-name" class="text-violet-300">…</span></p>
-        <p id="v-notes" class="text-slate-400 leading-relaxed">Cargando notas de la versión…</p>
+    <section class="py-24">
+      <div class="max-w-3xl mx-auto px-6">
+        <div class="final">
+          <h2 class="rotulo">Novedades · versión <span id="v-name">…</span></h2>
+          <p id="v-notes" class="text-slate-300 leading-relaxed mb-8">Cargando notas de la versión…</p>
+          <p class="titulo mb-6">¿Cantamos?</p>
+          <a href="#descargar" class="inline-flex px-9 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:scale-105 transition">Descargar gratis</a>
+        </div>
       </div>
     </section>
   </main>
-
   <footer class="border-t border-slate-800/80 py-12">
     <div class="max-w-4xl mx-auto px-6 text-center space-y-4">
       <p class="text-sm text-slate-400">Hecho en Chile por <a href="/" class="text-slate-200 hover:text-cyan-400 transition-colors font-semibold">Kadmiel</a>.</p>
@@ -206,5 +347,139 @@ const steps = [
         vName.textContent = '—';
         vNotes.textContent = '';
       });
+
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Los videos solo corren mientras se ven: ahorra datos y batería
+    const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-auto]')];
+    const ojo = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting && !quieto) v.play().catch(() => {});
+      else v.pause();
+    }), { threshold: 0.2 });
+    videos.forEach((v) => ojo.observe(v));
+
+    const grande = document.getElementById('grande') as HTMLVideoElement;
+    const mosaicos = document.querySelectorAll<HTMLButtonElement>('.mosaico');
+    mosaicos.forEach((m) => m.addEventListener('click', () => {
+      mosaicos.forEach((x) => x.classList.toggle('si', x === m));
+      grande.poster = `/karasonic/p-${m.dataset.id}.jpg`;
+      grande.src = `/karasonic/p-${m.dataset.id}.mp4`;
+      grande.play().catch(() => {});
+      document.getElementById('p-nombre')!.textContent = m.dataset.nombre!;
+      document.getElementById('p-fx')!.textContent = m.dataset.fx!;
+    }));
+
+    const pestanas = [...document.querySelectorAll<HTMLButtonElement>('.pestana')];
+    const desc = document.getElementById('v-desc')!;
+    const textos = JSON.parse(desc.dataset.textos!);
+    let actual = 0, reloj = 0;
+    const ver = (i: number) => {
+      actual = i;
+      const id = pestanas[i].dataset.vista!;
+      pestanas.forEach((p, n) => p.setAttribute('aria-selected', String(n === i)));
+      document.querySelectorAll<HTMLImageElement>('#ventana img').forEach((img) => img.classList.toggle('si', img.dataset.vista === id));
+      desc.textContent = textos[id];
+    };
+    pestanas.forEach((p, i) => p.addEventListener('click', () => { clearInterval(reloj); reloj = -1; ver(i); }));
+    new IntersectionObserver(([e]) => {
+      if (reloj === -1 || quieto) return;  // si ya elegiste una, no se cambia sola
+      clearInterval(reloj);
+      if (e.isIntersecting) reloj = window.setInterval(() => ver((actual + 1) % pestanas.length), 4500);
+    }).observe(document.getElementById('ventana')!);
+
+    // La pantalla principal se inclina siguiendo al mouse, y las tarjetas se iluminan
+    const escena = document.getElementById('escena-hero')!;
+    if (!quieto && matchMedia('(pointer: fine)').matches) {
+      addEventListener('mousemove', (e) => {
+        if (scrollY > innerHeight) return;
+        const r = escena.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width / 2) / innerWidth, y = (e.clientY - r.top - r.height / 2) / innerHeight;
+        escena.style.transform = `perspective(1200px) rotateY(${x * 9}deg) rotateX(${-y * 9}deg)`;
+      }, { passive: true });
+    }
+    document.querySelectorAll<HTMLElement>('.tarjeta').forEach((t) => t.addEventListener('pointermove', (e) => {
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--x', `${e.clientX - r.left}px`);
+      t.style.setProperty('--y', `${e.clientY - r.top}px`);
+    }));
   </script>
 </Layout>
+
+<style>
+  .rotulo { font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #22d3ee; margin-bottom: .75rem; }
+  .titulo { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; font-weight: 800; color: #fff; }
+
+  .aurora { position: absolute; inset: 0; pointer-events: none; filter: blur(70px); }
+  .aurora i { position: absolute; width: 44vmax; height: 44vmax; border-radius: 50%; opacity: .28; animation: deriva 18s ease-in-out infinite alternate; }
+  .aurora i:nth-child(1) { left: -12vmax; top: -18vmax; background: #7c3aed; }
+  .aurora i:nth-child(2) { right: -14vmax; top: 0; background: #0891b2; animation-delay: -7s; }
+  .aurora i:nth-child(3) { left: 30%; bottom: -30vmax; background: #db2777; animation-delay: -12s; opacity: .18; }
+  .aurora.suave { opacity: .6; }
+  @keyframes deriva { to { transform: translate(8vmax, 6vmax) scale(1.18); } }
+
+  .notas span { position: absolute; bottom: -3rem; left: calc(var(--i) * 10% + 3%); font-size: calc(1rem + var(--i) * 1.3px); color: #a78bfa; opacity: 0; pointer-events: none; animation: sube 11s linear infinite; animation-delay: calc(var(--i) * -1.9s); }
+  .notas span:nth-child(even) { color: #2dd4bf; animation-duration: 14s; }
+  @keyframes sube { 10% { opacity: .55; } 85% { opacity: .25; } 100% { transform: translateY(-820px) rotate(35deg); opacity: 0; } }
+
+  /* El titular se va coloreando, como la letra de un karaoke */
+  .cantando { background: linear-gradient(90deg, #a78bfa, #22d3ee) left / 0% 100% no-repeat, linear-gradient(#fff, #fff); -webkit-background-clip: text; background-clip: text; color: transparent; animation: canta 5s linear infinite; }
+  @keyframes canta { 0% { background-size: 0% 100%, 100% 100%; } 60%, 92% { background-size: 100% 100%, 100% 100%; } 100% { background-size: 0% 100%, 100% 100%; } }
+
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .eq b { width: 3px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: bottom; animation: salta .9s ease-in-out infinite alternate; }
+  .eq b:nth-child(2) { animation-delay: -.6s; } .eq b:nth-child(3) { animation-delay: -.3s; } .eq b:nth-child(4) { animation-delay: -.75s; }
+  @keyframes salta { from { transform: scaleY(.25); } }
+
+  @property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .marco { position: relative; padding: 2px; border-radius: 1.4rem; background: conic-gradient(from var(--giro), #7c3aed, #22d3ee, #db2777, #7c3aed); animation: gira 7s linear infinite; box-shadow: 0 30px 80px -20px rgba(124,58,237,.55); }
+  .marco video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: calc(1.4rem - 2px); background: #05070d; }
+  @keyframes gira { to { --giro: 360deg; } }
+  #escena-hero { transition: transform .25s ease-out; }
+  .chip { position: absolute; padding: .5rem .9rem; border-radius: 999px; background: rgba(13,17,28,.82); border: 1px solid rgba(148,163,184,.25); backdrop-filter: blur(10px); color: #fff; font-size: .8rem; font-weight: 700; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: flota 6s ease-in-out infinite; }
+  @keyframes flota { 50% { transform: translateY(-10px); } }
+
+  .cinta { overflow: hidden; border-block: 1px solid rgba(148,163,184,.14); padding: 1.1rem 0; background: linear-gradient(90deg, rgba(124,58,237,.12), rgba(34,211,238,.08)); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .cinta div { display: flex; width: max-content; animation: corre 40s linear infinite; }
+  .cinta span { white-space: nowrap; font-weight: 700; color: #cbd5e1; }
+  .cinta em { font-style: normal; color: #a78bfa; margin: 0 1.6rem; }
+  @keyframes corre { to { transform: translateX(-50%); } }
+
+  .tarjeta { border-radius: 1.25rem; border: 1px solid rgba(148,163,184,.14); background: radial-gradient(420px circle at var(--x, 50%) var(--y, -40%), rgba(124,58,237,.16), transparent 45%), rgba(15,23,42,.6); transition: transform .3s, border-color .3s, box-shadow .3s; }
+  .tarjeta:hover { transform: translateY(-4px); border-color: rgba(167,139,250,.55); box-shadow: 0 20px 50px -24px rgba(124,58,237,.8); }
+  .orbe { display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; margin-bottom: 1.1rem; border-radius: 1.25rem; font-size: 1.8rem; background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(34,211,238,.2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 12px 30px -10px rgba(124,58,237,.7); animation: flota 5s ease-in-out infinite; }
+  li:nth-child(2) .orbe { animation-delay: -1.2s; } li:nth-child(3) .orbe { animation-delay: -2.4s; } li:nth-child(4) .orbe { animation-delay: -3.6s; }
+  .enlace { font-weight: 700; color: #67e8f9; }
+
+  .placa { position: absolute; left: 1rem; top: 1rem; padding: .4rem .85rem; border-radius: .75rem; background: rgba(5,7,13,.72); backdrop-filter: blur(8px); font-size: .85rem; color: #94a3b8; }
+  .placa strong { color: #fff; }
+  .mosaico { position: relative; overflow: hidden; border-radius: .9rem; border: 2px solid transparent; cursor: pointer; transition: transform .3s, border-color .3s, box-shadow .3s; }
+  .mosaico video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .mosaico span { position: absolute; inset: auto 0 0; padding: 1.4rem .5rem .4rem; background: linear-gradient(transparent, rgba(0,0,0,.85)); font-size: .8rem; font-weight: 700; color: #fff; }
+  .mosaico:hover { transform: translateY(-4px) scale(1.03); }
+  .mosaico.si { border-color: #a78bfa; box-shadow: 0 0 28px rgba(167,139,250,.55); }
+  .pastilla { padding: .55rem 1rem; border-radius: 999px; border: 1px solid rgba(148,163,184,.2); background: rgba(15,23,42,.7); font-size: .85rem; font-weight: 600; color: #e2e8f0; animation: flota 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); }
+
+  .voz { display: flex; align-items: center; gap: .75rem; padding: .8rem; border-radius: 1rem; border: 1px solid rgba(148,163,184,.14); background: rgba(15,23,42,.65); animation: turno 8s ease-in-out infinite; animation-delay: calc(var(--i) * 2s); }
+  .punto { display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--c); color: #0b0a12; font-weight: 800; }
+  @keyframes turno { 4%, 22% { border-color: var(--c); box-shadow: 0 0 30px -6px var(--c); transform: scale(1.04); } 27% { box-shadow: none; transform: none; } }
+
+  .pestana { padding: .6rem 1.15rem; border-radius: 999px; border: 1px solid rgba(148,163,184,.2); color: #94a3b8; font-size: .875rem; font-weight: 700; cursor: pointer; transition: .25s; }
+  .pestana:hover { color: #fff; }
+  .pestana[aria-selected="true"] { color: #fff; border-color: transparent; background: linear-gradient(90deg, #7c3aed, #0891b2); box-shadow: 0 8px 24px -8px rgba(124,58,237,.9); }
+  .ventana { position: relative; max-width: 60rem; margin: 0 auto; aspect-ratio: 16 / 10; border-radius: 1.1rem; overflow: hidden; border: 1px solid rgba(148,163,184,.22); background: #05070d; box-shadow: 0 40px 90px -30px rgba(34,211,238,.35), 0 20px 60px -20px rgba(124,58,237,.6); }
+  .ventana img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.035); transition: opacity .6s, transform .9s; }
+  .ventana img.si { opacity: 1; transform: none; }
+
+  .funcion { display: flex; gap: .9rem; }
+  .funcion > span { flex: none; display: flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: .8rem; background: rgba(124,58,237,.16); font-size: 1.15rem; transition: transform .3s; }
+  .funcion:hover > span { transform: scale(1.18) rotate(-8deg); }
+  .funcion strong { display: block; color: #fff; font-size: .95rem; }
+  .funcion p { color: #94a3b8; font-size: .84rem; line-height: 1.55; }
+
+  .final { text-align: center; padding: 3rem 1.5rem; border-radius: 1.75rem; border: 1px solid rgba(167,139,250,.3); background: radial-gradient(ellipse at top, rgba(124,58,237,.3), transparent 65%), rgba(15,23,42,.7); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora i, .notas span, .cantando, .eq b, .marco, .chip, .cinta div, .orbe, .pastilla, .voz { animation: none; }
+    .cantando { background-size: 100% 100%, 100% 100%; }
+  }
+</style>
