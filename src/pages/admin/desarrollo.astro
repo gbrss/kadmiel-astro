@@ -9,11 +9,11 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight">Centro de <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">desarrollo</span></h1>
       <span id="who" class="text-xs text-slate-500"></span>
     </div>
-    <p class="text-sm text-slate-400 mb-6">Estado de cada proyecto, sus pruebas y lo que espera tu aprobación. Desde aquí solo se consulta: los cambios se aprueban en GitHub.</p>
+    <p class="text-sm text-slate-400 mb-6">Estado de cada proyecto y lo que espera tu decisión. Pide un análisis, ajusta las mejoras y apruébalas cuando estén listas.</p>
     <p id="msg" role="status" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
 
     <div id="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
-    <div id="list" class="grid md:grid-cols-2 gap-4 items-start"><p class="text-sm text-slate-500">Consultando proyectos…</p></div>
+    <div id="list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"><p class="text-sm text-slate-500">Consultando proyectos…</p></div>
 
     <details class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
       <summary class="cursor-pointer text-sm font-bold text-slate-200">Agregar o editar un proyecto</summary>
@@ -43,23 +43,82 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     const link = (text, url, cls = small) => { const a = el('a', cls, text); if (/^https:\/\//.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
     const title = (t) => el('h3', 'text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-2', t);
 
-    function item(head, url, body, extra) {
-      const box = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3 mb-2');
-      box.append(link(head, url, 'block text-sm font-bold text-white hover:text-cyan-300 break-words'));
-      if (extra) box.append(extra);
-      if (body) box.append(el('p', 'text-xs text-slate-400 mt-1 whitespace-pre-line break-words', body));
-      return box;
+    const main = 'rounded-lg bg-linear-to-r from-violet-600 to-cyan-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-50';
+    const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => fn(b); return b; };
+
+    /** Envía una acción y vuelve a consultar solo ese proyecto. */
+    async function act(b, p, data, ok) {
+      b.disabled = true; const before = b.textContent; b.textContent = 'Enviando…';
+      try {
+        await call('/api/admin/dev-accion', { method: 'POST', body: JSON.stringify({ repo: p.repo, ...data }) });
+        say(ok); closeBox(); await refresh(p.repo);
+      } catch (e) { say(e.message); b.disabled = false; b.textContent = before; }
+    }
+
+    // Cuadro para escribir (uno a la vez). Mientras está abierto no se redibuja la lista, para no perder el texto.
+    let box = null;
+    function closeBox() { box?.remove(); box = null; }
+    function openBox(after, { label, hint, value = '', send, ok, data, p, optional }) {
+      closeBox();
+      box = el('div', 'mt-3 rounded-xl border border-cyan-500/40 bg-slate-950 p-3');
+      const l = el('label', 'block text-xs font-bold text-slate-200 mb-2', label);
+      const t = el('textarea', 'block w-full min-h-28 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-base text-white');
+      t.id = 'texto'; l.htmlFor = 'texto'; t.placeholder = hint; t.value = value; t.maxLength = 6000;
+      const row = el('div', 'flex flex-wrap gap-2 mt-3');
+      row.append(btn(send, main, (b) => {
+        if (!optional && !t.value.trim()) { t.focus(); return; }
+        act(b, p, { ...data, text: t.value }, ok);
+      }), btn('Cancelar', small, () => { closeBox(); draw(); }));
+      box.append(l, t, row); after.after(box); t.focus();
+    }
+    const SENT = 'Enviado. El agente ya está trabajando: te llegará un aviso al celular cuando esté listo.';
+    const job = (p, kind, number) => p.jobs.find((j) => j.number === number && (!kind || j.kind === kind) && !j.late);
+    function working(j, text) {
+      const d = el('div', 'flex flex-wrap items-center gap-2 mt-3 text-xs text-cyan-200');
+      d.append(el('span', 'size-2 rounded-full bg-cyan-400 motion-safe:animate-pulse'), el('span', '', text));
+      if (j.session_url) d.append(link('Ver avance ↗', j.session_url, 'underline'));
+      return d;
+    }
+
+    function item(p, x, isPull) {
+      const card = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3 mb-2');
+      card.append(link((isPull ? '#' + x.number + ' · ' : '') + x.title, x.url, 'block text-sm font-bold text-white hover:text-cyan-300 wrap-anywhere'));
+      if (isPull) card.append(el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0] + (x.bot ? ' · Actualización automática de una librería' : '') + (x.external ? ' · Viene de otra cuenta' : '')));
+      if (x.body) card.append(el('p', 'text-xs text-slate-400 mt-1 whitespace-pre-line wrap-anywhere', x.body));
+      const j = job(p, null, x.number);
+      if (j) { card.append(working(j, isPull ? 'El agente está cambiando esta mejora' : 'El agente está haciendo esta mejora')); return card; }
+
+      const row = el('div', 'flex flex-wrap gap-2 mt-3');
+      const discard = btn('Descartar', small, () => openBox(row, {
+        p, label: '¿Por qué la descartas? (opcional)', hint: 'El agente lo tendrá en cuenta para las próximas', optional: true,
+        send: 'Descartar', ok: 'Descartada.', data: { action: 'descartar', number: x.number } }));
+      if (isPull) {
+        if (!x.external && !x.draft) row.append(btn('Aprobar', main, (b) => {
+          const warn = x.tests === 'falla' ? 'OJO: sus pruebas fallan. ' : x.tests === 'corriendo' ? 'OJO: sus pruebas aún no terminan. ' : x.tests === 'sin' ? 'OJO: no tiene pruebas. ' : '';
+          if (confirm(warn + '¿Aprobar «' + x.title + '»? Pasa a la rama principal y se publica en ' + (p.domain || p.repo) + '.')) act(b, p, { action: 'aprobar', number: x.number, sha: x.sha }, 'Aprobada. Si la web se publica desde GitHub, el cambio se verá en unos minutos.');
+        }));
+        if (!x.external) row.append(btn('Editar', small, () => openBox(row, {
+          p, label: '¿Qué quieres cambiar de esta mejora?', hint: 'Ej.: deja el botón en azul y acorta el título',
+          send: 'Enviar al agente', ok: SENT, data: { action: 'editar', number: x.number } })));
+      } else {
+        row.append(btn('Hacer esta mejora', main, (b) => act(b, p, { action: 'hacer', number: x.number, text: x.prompt || x.title }, SENT)),
+          btn('Editar', small, () => openBox(row, {
+            p, label: 'Ajusta la instrucción antes de enviarla', hint: 'Qué debe hacer el agente', value: x.prompt || x.title,
+            send: 'Enviar al agente', ok: SENT, data: { action: 'hacer', number: x.number } })));
+      }
+      row.append(discard); card.append(row);
+      return card;
     }
 
     // Atención primero: caído o pruebas fallando, luego lo que espera una decisión.
-    const rank = (p) => p.loading ? 3 : p.online === false || p.tests === 'falla' || p.error ? 0 : p.pulls.length || p.notes.length ? 1 : 2;
+    const rank = (p) => p.loading ? 3 : p.online === false || p.tests === 'falla' || p.error ? 0 : p.pulls.length || p.notes.length || p.jobs.length ? 1 : 2;
 
     function card(p) {
       const r = rank(p);
-      const c = el('article', 'rounded-2xl border bg-slate-900/50 p-4 ' + (r === 0 ? 'border-red-500/50' : r === 1 ? 'border-violet-500/50' : 'border-slate-800'));
+      const c = el('article', 'min-w-0 rounded-2xl border bg-slate-900/50 p-4 ' + (r === 0 ? 'border-red-500/50' : r === 1 ? 'border-violet-500/50' : 'border-slate-800'));
       const head = el('div', 'flex items-start justify-between gap-2');
       const info = el('div', 'min-w-0');
-      info.append(el('p', 'font-bold text-white break-all', p.name || p.repo), el('p', 'text-xs text-slate-500 break-all', p.domain || p.repo));
+      info.append(el('p', 'font-bold text-white wrap-anywhere', p.name || p.repo), el('p', 'text-xs text-slate-500 wrap-anywhere', p.domain || p.repo));
       head.append(info, p.suspended ? chip('Suspendido', 'bg-amber-500/20 text-amber-300')
         : p.loading ? chip('Consultando…', 'bg-slate-700/40 text-slate-400')
         : p.online === null ? chip(p.domain ? 'Web sin verificar' : 'Sin web', 'bg-slate-700/40 text-slate-400')
@@ -69,15 +128,17 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       if (p.pulls.length) tags.append(chip(p.pulls.length + ' por aprobar', 'bg-violet-500/20 text-violet-200'));
       if (p.notes.length) tags.append(chip(p.notes.length + ' por decidir', 'bg-amber-500/20 text-amber-300'));
 
+      if (p.jobs.some((j) => !j.late)) tags.append(chip('Agente trabajando', 'bg-cyan-500/20 text-cyan-300'));
+
       const more = el('div', 'hidden border-t border-slate-800 mt-3 pt-1');
       more.dataset.more = '';
       if (p.error) more.append(el('p', 'text-xs text-red-300 mt-3', p.error));
       if (p.tests !== 'sin') more.append(el('p', 'text-xs text-slate-500 mt-3', 'Última prueba: ' + when(p.tested_at) + ' · rama ' + p.branch));
-      if (p.pulls.length) more.append(title('Por aprobar'), ...p.pulls.map((x) => item('#' + x.number + ' · ' + x.title, x.url, x.body, el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0]))));
-      if (p.notes.length) more.append(title('Informe del agente'), ...p.notes.map((x) => item(x.title, x.url, x.body)));
+      if (p.pulls.length) more.append(title('Por aprobar'), ...p.pulls.map((x) => item(p, x, true)));
+      if (p.notes.length) more.append(title('Sugerencias e informes'), ...p.notes.map((x) => item(p, x, false)));
       if (p.commits.length) {
         const ul = el('ul', 'space-y-1');
-        for (const x of p.commits) { const li = el('li', 'text-xs'); li.append(link(x.title, x.url, 'text-slate-300 hover:text-cyan-300 break-words'), el('span', 'text-slate-600', ' · ' + when(x.at))); ul.append(li); }
+        for (const x of p.commits) { const li = el('li', 'text-xs'); li.append(link(x.title, x.url, 'text-slate-300 hover:text-cyan-300 wrap-anywhere'), el('span', 'text-slate-600', ' · ' + when(x.at))); ul.append(li); }
         more.append(title('Últimos cambios'), ul);
       }
       const foot = el('div', 'flex flex-wrap gap-2 mt-4');
@@ -91,8 +152,10 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       };
       foot.append(del); more.append(foot);
 
-      const toggle = el('button', small + ' mt-3', 'Ver detalle'); toggle.type = 'button'; toggle.dataset.toggle = ''; toggle.setAttribute('aria-expanded', 'false');
+      const actions = el('div', 'flex flex-wrap gap-2 mt-3');
+      const toggle = el('button', small, 'Ver detalle'); toggle.type = 'button'; toggle.dataset.toggle = ''; toggle.setAttribute('aria-expanded', 'false');
       toggle.onclick = () => {
+        closeBox();
         const open = more.classList.contains('hidden');
         // Solo una ficha expandida a la vez.
         for (const other of $('list').children) {
@@ -101,7 +164,15 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
         }
         if (open) { more.classList.remove('hidden'); toggle.textContent = 'Ocultar'; toggle.setAttribute('aria-expanded', 'true'); }
       };
-      c.append(head, tags, toggle, more);
+      actions.append(toggle);
+      const an = job(p, 'analizar', 0);
+      if (!p.loading && !p.error && !p.suspended && !an) actions.append(btn('✨ Analizar y sugerir mejoras', small, () => openBox(actions, {
+        p, label: '¿Quieres que mire algo en particular? (opcional)', hint: 'Ej.: que se vendan más productos desde el celular', optional: true,
+        send: 'Analizar', ok: SENT, data: { action: 'analizar' } })));
+      c.append(head, tags);
+      if (an) c.append(working(an, 'Analizando la web'));
+      for (const j of p.jobs.filter((j) => j.late)) { const w = working(j, 'Un encargo lleva más de 3 horas sin respuesta'); w.className = w.className.replace('text-cyan-200', 'text-amber-300'); c.append(w); }
+      c.append(actions, more);
       return c;
     }
 
@@ -113,6 +184,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
 
     let ps = [];
     function draw() {
+      if (box) return;
       const open = $('list').querySelector('[data-toggle][aria-expanded="true"]')?.closest('article')?.dataset.repo;
       $('stats').replaceChildren(
         stat(ps.filter((p) => rank(p) === 0).length, 'Con problemas', 'text-red-300'),
@@ -126,23 +198,37 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       if (open) { const c = [...$('list').children].find((x) => x.dataset.repo === open); c?.querySelector('[data-toggle]').click(); }
       if (!ps.length) $('list').append(el('p', 'text-sm text-slate-500', 'Agrega tu primer proyecto abajo.'));
     }
-    const empty = { online: null, tests: 'sin', pulls: [], notes: [], commits: [] };
+    const empty = { online: null, tests: 'sin', jobs: [], pulls: [], notes: [], commits: [] };
+
+    async function refresh(repo) {
+      const i = ps.findIndex((p) => p.repo === repo);
+      try { ps[i] = (await call('/api/admin/dev?repo=' + encodeURIComponent(repo))).project; }
+      catch (e) { ps[i] = { ...ps[i], loading: false, error: e.message }; }
+      draw();
+    }
+    // Con encargos en curso, vuelve a mirar cada minuto y avisa cuando terminan.
+    setInterval(async () => {
+      if (document.hidden) return;
+      for (const p of ps.filter((p) => p.jobs.some((j) => !j.late))) {
+        const n = p.jobs.length; await refresh(p.repo);
+        const now = ps.find((x) => x.repo === p.repo);
+        if (now && !now.error && now.jobs.length < n) say('Listo en ' + (p.name || p.repo) + ': ya puedes revisarlo.');
+      }
+    }, 60000);
 
     async function load() {
       try {
         const j = await call('/api/admin/dev');
         $('who').textContent = j.email;
         if (!j.token) say('Falta el secreto GITHUB_TOKEN (solo lectura): los repositorios privados no se pueden consultar.');
+        else if (!j.agent) say('Falta conectar el agente (secreto AGENTE_TOKEN): puedes aprobar y descartar, pero no enviarle encargos.');
         ps = j.projects.map((p) => ({ ...p, ...empty, loading: true }));
         draw();
         // De a cinco, para no saturar GitHub.
         const queue = [...ps.keys()];
         await Promise.all(Array.from({ length: 5 }, async () => {
           while (queue.length) {
-            const i = queue.shift();
-            try { ps[i] = (await call('/api/admin/dev?repo=' + encodeURIComponent(ps[i].repo))).project; }
-            catch (e) { ps[i] = { ...ps[i], loading: false, error: e.message }; }
-            draw();
+            await refresh(ps[queue.shift()].repo);
           }
         }));
       } catch (e) { $('list').replaceChildren(); say(e.message); }

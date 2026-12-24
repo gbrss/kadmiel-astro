@@ -186,9 +186,16 @@ Observaciones detectadas al revisar el código, útiles como lista de tareas:
 
 ## Centro de desarrollo (`/admin/desarrollo`)
 
-Estado de cada proyecto: sitio en línea, pruebas, PR por aprobar, informes del agente (issues con la etiqueta `agente`) y últimos cambios. Es de solo lectura sobre GitHub.
+Estado de cada proyecto (sitio en línea, pruebas, últimos cambios) y lo que espera una decisión:
+
+- **Analizar y sugerir mejoras**: el agente deja sugerencias (issues con la etiqueta `agente`).
+- **Hacer esta mejora / Editar**: envía la sugerencia al agente, con la instrucción ajustada si hace falta. El resultado llega como PR.
+- **Aprobar / Editar / Descartar** un PR: mezclarlo, pedir un cambio en la misma rama o cerrarlo con un motivo.
+
+Un encargo termina cuando la línea `Encargo: <código>` aparece en el PR o issue. Consulta: `functions/api/admin/dev.ts`. Acciones: `functions/api/admin/dev-accion.ts`.
 
 Para activarlo:
 
-1. Aplicar `migrations/0005_desarrollo.sql` en la base D1 del panel.
-2. Crear en GitHub un token *fine-grained* de solo lectura (Actions, Contents, Issues y Pull requests) y guardarlo en Cloudflare como secreto `GITHUB_TOKEN`.
+1. Aplicar `migrations/0005_desarrollo.sql` y `migrations/0006_encargos.sql` en la base D1 del panel.
+2. `GITHUB_TOKEN` (secreto en Cloudflare): token *fine-grained* con lectura de Actions y lectura/escritura de Contents, Issues, Pull requests y Workflows.
+3. `AGENTE_TOKEN` (secreto en Cloudflare): token del disparador **API** de la tarea "Encargos del panel" en claude.ai/code/routines.
