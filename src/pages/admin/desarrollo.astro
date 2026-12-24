@@ -10,7 +10,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       <span id="who" class="text-xs text-slate-500"></span>
     </div>
     <p class="text-sm text-slate-400 mb-6">Estado de cada proyecto y lo que espera tu decisión. Pide un análisis, ajusta las mejoras y apruébalas cuando estén listas.</p>
-    <p id="msg" role="status" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
+    <p id="msg" role="status" class="hidden fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg rounded-xl border border-cyan-500/50 bg-slate-900 px-4 py-3 text-sm text-slate-100 shadow-2xl shadow-black"></p>
 
     <div id="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
     <div id="list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"><p class="text-sm text-slate-500">Consultando proyectos…</p></div>
@@ -29,7 +29,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
   <script is:inline>
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-    const say = (t) => { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); };
+    let hide; const say = (t) => { const m = $('msg'); m.textContent = t; m.classList.remove('hidden'); clearTimeout(hide); hide = setTimeout(() => m.classList.add('hidden'), 9000); };
     const call = async (url, opt) => {
       const r = await fetch(url, opt);
       const j = await r.json().catch(() => ({}));
