@@ -113,6 +113,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       show(); d.showModal();
     }
 
+    const openTech = new Set();
     function item(p, x, isPull) {
       const card = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3 mb-2');
       card.append(link((isPull ? '#' + x.number + ' · ' : '') + x.title, x.url, 'block text-sm font-bold text-white hover:text-cyan-300 wrap-anywhere'));
@@ -138,7 +139,12 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       if (x.tech) {
         const t = el('div', 'max-h-40 overflow-y-auto overscroll-contain rounded-lg border border-slate-800 bg-slate-900 p-3 text-xs text-slate-400 whitespace-pre-line wrap-anywhere', x.tech);
         t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Detalle técnico');
-        card.append(el('p', 'text-xs font-bold text-slate-500 mt-3 mb-1', 'Detalle técnico'), t);
+        const d = el('details', 'group mt-3'), sum = el('summary', 'flex min-h-11 cursor-pointer list-none items-center justify-between rounded-lg border border-slate-800 px-3 text-xs font-bold text-slate-400 hover:border-cyan-500 [&::-webkit-details-marker]:hidden', 'Detalle técnico');
+        const arrow = el('span', 'transition-transform group-open:rotate-180', '▾'); arrow.setAttribute('aria-hidden', 'true');
+        // Si el refresco automático redibuja la ficha, sigue como estaba.
+        const key = p.repo + '#' + x.number;
+        d.open = openTech.has(key); d.ontoggle = () => openTech[d.open ? 'add' : 'delete'](key);
+        t.classList.add('mt-2'); sum.append(arrow); d.append(sum, t); card.append(d);
       }
       const j = job(p, null, x.number);
       if (j) { card.append(working(j, isPull ? 'El agente está cambiando esta mejora' : 'El agente está haciendo esta mejora')); return card; }
