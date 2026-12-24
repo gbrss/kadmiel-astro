@@ -3,11 +3,11 @@ import { requireAdmin, json, type Ctx, type AdminEnv } from '../../_lib/auth';
 // Acciones del Centro de desarrollo. POST { action, repo, number, sha, text }
 //   aprobar   → mezcla el PR (GITHUB_TOKEN con escritura en Contents, Pull requests y Workflows)
 //   descartar → cierra el PR o la sugerencia, con el motivo como comentario
-//   analizar | hacer | editar → encargo al agente (AGENTE_TOKEN: token de la tarea "Encargos del panel")
+//   analizar | hacer | editar → encargo al agente (AGENTE_TOKEN: token de la tarea "Encargos del panel (API)")
 type Env = AdminEnv & { GITHUB_TOKEN?: string; AGENTE_TOKEN?: string };
 
 // Identificador de la tarea, no es secreto: sin AGENTE_TOKEN no sirve para nada.
-const AGENTE_URL = 'https://api.anthropic.com/v1/claude_code/routines/trig_015rxLvMpsVUiSxxbQPgjrFo/fire';
+const AGENTE_URL = 'https://api.anthropic.com/v1/claude_code/routines/trig_01KMbVvgnHCuGyeJ7TYvRAFf/fire';
 /** Pasado este plazo un encargo sin respuesta deja de bloquear otro igual. */
 export const PLAZO_MS = 3 * 3600e3;
 

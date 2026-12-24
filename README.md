@@ -198,4 +198,4 @@ Para activarlo:
 
 1. Aplicar `migrations/0005_desarrollo.sql` y `migrations/0006_encargos.sql` en la base D1 del panel.
 2. `GITHUB_TOKEN` (secreto en Cloudflare): token *fine-grained* con lectura de Actions y lectura/escritura de Contents, Issues, Pull requests y Workflows.
-3. `AGENTE_TOKEN` (secreto en Cloudflare): token del disparador **API** de la tarea "Encargos del panel" en claude.ai/code/routines.
+3. `AGENTE_TOKEN` (secreto en Cloudflare): token del disparador **API** de la tarea "Encargos del panel (API)" en claude.ai/code/routines.
