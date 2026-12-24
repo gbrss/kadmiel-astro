@@ -125,11 +125,11 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
           const fig = el('figure', 'mb-3'), g = el('div', 'grid grid-cols-2 gap-2');
           for (const [side, name] of [['before', 'Antes'], ['after', 'Después']]) {
             if (!s[side]) continue;
-            const b = btn('', 'relative block h-64 overflow-hidden rounded-lg border bg-slate-900 ' + (side === 'after' ? 'border-emerald-500/50' : 'border-slate-700') + (s.before ? '' : ' col-span-2'), () => view(s, side));
+            const b = btn('', 'flex min-w-0 flex-col items-start gap-2 self-start overflow-hidden rounded-lg border bg-slate-900 p-2 ' + (side === 'after' ? 'border-emerald-500/50' : 'border-slate-700') + (s.before ? '' : ' col-span-2'), () => view(s, side));
             b.setAttribute('aria-label', 'Ampliar: ' + name + (s.label ? ', ' + s.label : ''));
-            const i = el('img', 'size-full object-contain object-top'); i.loading = 'lazy'; i.decoding = 'async'; i.src = s[side]; i.alt = '';
-            i.onerror = () => i.replaceWith(el('span', 'grid size-full place-items-center p-2 text-xs text-slate-500', 'No se pudo cargar'));
-            b.append(i, el('span', 'absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold ' + (side === 'after' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'), name));
+            const i = el('img', 'mx-auto min-h-16 max-h-72 w-full rounded object-contain object-top'); i.loading = 'lazy'; i.decoding = 'async'; i.src = s[side]; i.alt = '';
+            i.onerror = () => i.replaceWith(el('span', 'grid h-16 w-full place-items-center text-xs text-slate-500', 'No se pudo cargar'));
+            b.append(el('span', 'rounded-full px-2 py-0.5 text-[11px] font-bold ' + (side === 'after' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'), name), i);
             g.append(b);
           }
           fig.append(g); if (s.label) fig.append(el('figcaption', 'mt-1 text-xs text-slate-500 first-letter:uppercase', s.label));
