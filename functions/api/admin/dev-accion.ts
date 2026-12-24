@@ -17,6 +17,7 @@ const FORMATO = `Formato obligatorio de los issues y PR (lo fija el panel):
 - Título: el resultado en una frase corta, sin tecnicismos.
 - Primera parte: detallada y en lenguaje de usuario, para alguien que no programa, con las líneas "Qué pasa hoy:", "Qué cambia:" (qué se verá distinto y en qué página), "Qué ganas:" y "Riesgo:". Sin nombres de archivos, código, siglas, tablas ni palabras en inglés; si un término es inevitable, explícalo.
 - Después, una línea exacta de título y debajo lo técnico: "## Instrucción" en los issues (la instrucción completa para quien la haga, con archivos y criterios) y "## Detalle técnico" en los PR (archivos, decisiones, pruebas, capturas y "Closes #n").
+- Capturas: si el cambio se ve en la página, son obligatorias, porque el panel las muestra como antes y después. "Antes" es siempre la rama principal (lo que está publicado hoy), nunca una versión anterior del PR; "después" es como queda. Mismo lugar, tamaño y datos en las dos. Entre 1 y 3 pares, mostrando justo la parte que cambia (sin página completa), con datos de prueba. Súbelas a una rama "agente/capturas-<descripcion>" como "antes-celular-<que-se-ve>.png" y "despues-celular-<que-se-ve>.png" (o "computador") y enlaza cada archivo con su dirección completa en "## Detalle técnico". Al editar un PR, reemplaza las capturas anteriores.
 - Si editas un PR de Dependabot, deja además un comentario en ese PR con el resultado en lenguaje de usuario.`;
 
 class Fallo extends Error { constructor(message: string, readonly status = 400) { super(message); } }

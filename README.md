@@ -200,6 +200,8 @@ Estado de cada proyecto (sitio en línea, pruebas, últimos cambios) y lo que es
 - **Analizar y sugerir mejoras**: el agente deja sugerencias (issues con la etiqueta `agente`).
 - **Hacer esta mejora / Editar**: envía la sugerencia al agente, con la instrucción ajustada si hace falta. El resultado llega como PR.
 - **Aprobar / Editar / Descartar** un PR: mezclarlo, pedir un cambio en la misma rama o cerrarlo con un motivo.
+- **Antes y después**: muestra las capturas del PR (rama `agente/capturas-*`, archivos `antes-…` y `despues-…`) a través de `functions/api/admin/dev-captura.ts`.
+- **Refresco automático**: cada 30 s lo que tiene al agente trabajando, cada minuto la ficha abierta, cada 10 minutos todo y al volver a la pestaña.
 
 Un encargo termina cuando la línea `Encargo: <código>` aparece en el PR o issue. Consulta: `functions/api/admin/dev.ts`. Acciones: `functions/api/admin/dev-accion.ts`.
 

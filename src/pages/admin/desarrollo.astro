@@ -13,6 +13,21 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     <p id="msg" role="status" class="hidden fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg rounded-xl border border-cyan-500/50 bg-slate-900 px-4 py-3 text-sm text-slate-100 shadow-2xl shadow-black"></p>
 
     <div id="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
+    <div class="mb-3 flex items-center justify-end gap-3 text-xs text-slate-500">
+      <span id="ago"></span>
+      <button id="fresh" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-slate-300 hover:border-cyan-500 disabled:opacity-50">Actualizar</button>
+    </div>
+    <dialog id="visor" aria-label="Captura de la mejora" class="m-0 h-dvh max-h-none w-full max-w-none bg-slate-950 p-0 text-white backdrop:bg-black">
+      <div class="flex h-full flex-col">
+        <div class="flex items-center gap-2 p-3">
+          <button id="visor-antes" type="button" class="rounded-full border border-slate-600 px-4 py-2 text-sm font-bold aria-pressed:bg-slate-200 aria-pressed:text-slate-950">Antes</button>
+          <button id="visor-despues" type="button" class="rounded-full border border-slate-600 px-4 py-2 text-sm font-bold aria-pressed:bg-emerald-400 aria-pressed:text-slate-950">Después</button>
+          <form method="dialog" class="ml-auto"><button class="grid size-11 place-items-center rounded-full border border-slate-600 text-xl" aria-label="Cerrar">×</button></form>
+        </div>
+        <div class="min-h-0 flex-1 px-3"><img id="visor-img" alt="" class="size-full object-contain" /></div>
+        <p id="visor-tip" class="p-3 text-center text-xs text-slate-400"></p>
+      </div>
+    </dialog>
     <div id="list" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"><p class="text-sm text-slate-500">Consultando proyectos…</p></div>
 
     <details class="mt-10 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
@@ -52,7 +67,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       b.disabled = true; const before = b.textContent; b.textContent = 'Enviando…';
       try {
         await call('/api/admin/dev-accion', { method: 'POST', body: JSON.stringify({ repo: p.repo, ...data }) });
-        say(ok); closeBox(); await refresh(p.repo);
+        say(ok); closeBox(); await refresh(p.repo); dirty = true; flush();
       } catch (e) { say(e.message); b.disabled = false; b.textContent = before; }
     }
 
@@ -81,11 +96,45 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       return d;
     }
 
+    // Captura en grande: un toque en la imagen cambia entre antes y después.
+    function view(s, side) {
+      const d = $('visor'); let now = side;
+      const both = s.before && s.after;
+      const show = () => {
+        $('visor-img').src = s[now]; $('visor-img').alt = (now === 'before' ? 'Antes' : 'Después') + (s.label ? ': ' + s.label : '');
+        for (const [id, k] of [['visor-antes', 'before'], ['visor-despues', 'after']]) {
+          $(id).hidden = !s[k]; $(id).setAttribute('aria-pressed', String(now === k));
+        }
+      };
+      $('visor-antes').onclick = () => { now = 'before'; show(); };
+      $('visor-despues').onclick = () => { now = 'after'; show(); };
+      $('visor-img').onclick = () => { if (both) { now = now === 'before' ? 'after' : 'before'; show(); } };
+      $('visor-tip').textContent = both ? 'Toca la imagen para comparar' : '';
+      show(); d.showModal();
+    }
+
     function item(p, x, isPull) {
       const card = el('div', 'rounded-xl border border-slate-800 bg-slate-950/60 p-3 mb-2');
       card.append(link((isPull ? '#' + x.number + ' · ' : '') + x.title, x.url, 'block text-sm font-bold text-white hover:text-cyan-300 wrap-anywhere'));
       if (isPull) card.append(el('p', 'text-xs text-slate-500 mt-1', TESTS[x.tests][0] + (x.bot ? ' · Actualización automática' : '') + (x.external ? ' · Viene de otra cuenta' : '')));
       if (x.body) card.append(el('p', 'text-sm leading-relaxed text-slate-300 mt-2 whitespace-pre-line wrap-anywhere', x.body));
+      if (x.shots?.length) {
+        card.append(el('p', 'text-xs font-bold text-slate-500 mt-3 mb-1', x.shots.some((s) => s.before) ? 'Antes y después' : 'Así queda'));
+        for (const s of x.shots) {
+          const fig = el('figure', 'mb-3'), g = el('div', 'grid grid-cols-2 gap-2');
+          for (const [side, name] of [['before', 'Antes'], ['after', 'Después']]) {
+            if (!s[side]) continue;
+            const b = btn('', 'relative block h-64 overflow-hidden rounded-lg border bg-slate-900 ' + (side === 'after' ? 'border-emerald-500/50' : 'border-slate-700') + (s.before ? '' : ' col-span-2'), () => view(s, side));
+            b.setAttribute('aria-label', 'Ampliar: ' + name + (s.label ? ', ' + s.label : ''));
+            const i = el('img', 'size-full object-contain object-top'); i.loading = 'lazy'; i.decoding = 'async'; i.src = s[side]; i.alt = '';
+            i.onerror = () => i.replaceWith(el('span', 'grid size-full place-items-center p-2 text-xs text-slate-500', 'No se pudo cargar'));
+            b.append(i, el('span', 'absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold ' + (side === 'after' ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-white'), name));
+            g.append(b);
+          }
+          fig.append(g); if (s.label) fig.append(el('figcaption', 'mt-1 text-xs text-slate-500 first-letter:uppercase', s.label));
+          card.append(fig);
+        }
+      }
       if (x.tech) {
         const t = el('div', 'max-h-40 overflow-y-auto overscroll-contain rounded-lg border border-slate-800 bg-slate-900 p-3 text-xs text-slate-400 whitespace-pre-line wrap-anywhere', x.tech);
         t.tabIndex = 0; t.setAttribute('role', 'region'); t.setAttribute('aria-label', 'Detalle técnico');
@@ -206,21 +255,63 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     }
     const empty = { online: null, tests: 'sin', jobs: [], pulls: [], notes: [], commits: [] };
 
+    // Solo se redibuja si algo cambió, para no mover lo que se está leyendo.
+    let dirty = false, last = 0;
     async function refresh(repo) {
-      const i = ps.findIndex((p) => p.repo === repo);
-      try { ps[i] = (await call('/api/admin/dev?repo=' + encodeURIComponent(repo))).project; }
-      catch (e) { ps[i] = { ...ps[i], loading: false, error: e.message }; }
-      draw();
-    }
-    // Con encargos en curso, vuelve a mirar cada minuto y avisa cuando terminan.
-    setInterval(async () => {
-      if (document.hidden) return;
-      for (const p of ps.filter((p) => p.jobs.some((j) => !j.late))) {
-        const n = p.jobs.length; await refresh(p.repo);
-        const now = ps.find((x) => x.repo === p.repo);
-        if (now && !now.error && now.jobs.length < n) say('Listo en ' + (p.name || p.repo) + ': ya puedes revisarlo.');
+      const i = ps.findIndex((p) => p.repo === repo); if (i < 0) return;
+      const old = ps[i]; let now;
+      try { now = (await call('/api/admin/dev?repo=' + encodeURIComponent(repo))).project; }
+      catch (e) { if (!old.loading) return; now = { ...old, loading: false, error: e.message }; }
+      // Un corte pasajero no borra lo que ya se veía.
+      if (now.error && !old.loading && !old.error) return;
+      if (JSON.stringify(now) === JSON.stringify(old)) return;
+      ps[ps.findIndex((p) => p.repo === repo)] = now; dirty = true;
+      if (!old.loading) {
+        const name = now.name || repo, seen = new Set(old.pulls.map((x) => x.number)), ideas = new Set(old.notes.map((x) => x.number));
+        const fresh = now.pulls.filter((x) => !seen.has(x.number)).length, more = now.notes.filter((x) => !ideas.has(x.number)).length;
+        if (old.jobs.length > now.jobs.length) say('Listo en ' + name + ': ya puedes revisarlo.');
+        else if (fresh || more) say('Novedades en ' + name + '.');
       }
-    }, 60000);
+      flush();
+    }
+    function flush() {
+      if (!dirty || box) return;
+      dirty = false;
+      const at = () => $('list').querySelector('[data-toggle][aria-expanded="true"]')?.closest('article')?.getBoundingClientRect().top;
+      const before = at(); draw(); const after = at();
+      if (before !== undefined && after !== undefined && last) scrollBy({ top: after - before, behavior: 'instant' });
+    }
+    // De a cinco, para no saturar GitHub.
+    async function each(repos) {
+      const queue = [...repos];
+      await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await refresh(queue.shift()); }));
+    }
+
+    let busy = false, tick = 0;
+    async function all() {
+      if (busy) return; busy = true; $('fresh').disabled = true; $('ago').textContent = 'Actualizando…';
+      await each(ps.map((p) => p.repo));
+      last = Date.now(); busy = false; $('fresh').disabled = false; ago();
+    }
+    function ago() {
+      if (busy || !last) return;
+      const m = Math.floor((Date.now() - last) / 60000);
+      $('ago').textContent = m < 1 ? 'Actualizado recién' : 'Actualizado hace ' + m + ' min';
+    }
+    $('fresh').onclick = all;
+    // Refresco automático mientras la pestaña está a la vista. Cada 30 s lo que tiene al agente trabajando,
+    // cada minuto la ficha abierta y cada 10 minutos todo: GitHub admite 5.000 consultas por hora y cada ficha usa 5.
+    setInterval(async () => {
+      if (document.hidden || !last) return;
+      tick++; flush(); ago();
+      if (busy) return;
+      if (Date.now() - last > 600000) return all();
+      const open = $('list').querySelector('[data-toggle][aria-expanded="true"]')?.closest('article')?.dataset.repo;
+      const now = ps.filter((p) => p.jobs.some((j) => !j.late) || (tick % 2 === 0 && p.repo === open)).map((p) => p.repo);
+      if (now.length) { busy = true; await each(now); busy = false; }
+    }, 30000);
+    // Al volver a la pestaña (por ejemplo, desde el aviso del celular) se pone al día de inmediato.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && last && Date.now() - last > 60000) all(); });
 
     async function load() {
       try {
@@ -229,14 +320,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
         if (!j.token) say('Falta el secreto GITHUB_TOKEN (solo lectura): los repositorios privados no se pueden consultar.');
         else if (!j.agent) say('Falta conectar el agente (secreto AGENTE_TOKEN): puedes aprobar y descartar, pero no enviarle encargos.');
         ps = j.projects.map((p) => ({ ...p, ...empty, loading: true }));
-        draw();
-        // De a cinco, para no saturar GitHub.
-        const queue = [...ps.keys()];
-        await Promise.all(Array.from({ length: 5 }, async () => {
-          while (queue.length) {
-            await refresh(ps[queue.shift()].repo);
-          }
-        }));
+        last = 0; draw(); await all();
       } catch (e) { $('list').replaceChildren(); say(e.message); }
     }
     $('f').onsubmit = async (ev) => {

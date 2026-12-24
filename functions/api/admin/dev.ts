@@ -84,6 +84,27 @@ async function jobs(env: Env, repo: string, bodies: string[]) {
 /** Sugerencias que un PR propio ya resuelve ("Closes #n"): no se muestran dos veces. */
 export const closes = (body: unknown) => [...String(body || '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map((m) => Number(m[1]));
 
+/** Capturas enlazadas en el PR (rama agente/capturas-*), en pares "antes-X" y "despues-X". */
+export function shots(repo: string, body: unknown, v: string) {
+  const pairs = new Map<string, { label: string; before?: string; after?: string }>();
+  const re = /https:\/\/(?:raw\.githubusercontent\.com|github\.com)\/([\w.-]+\/[\w.-]+)\/(?:(?:blob|raw)\/)?(?:refs\/heads\/)?(agente\/capturas-[\w.-]+)\/([\w./-]+\.(?:png|jpe?g|webp))/gi;
+  for (const [, r, ref, path] of String(body || '').matchAll(re)) {
+    if (r.toLowerCase() !== repo.toLowerCase()) continue;
+    const name = path.split('/').pop()!.replace(/\.\w+$/, '').toLowerCase();
+    const side = /(^|[-_.])antes([-_.]|$)/.test(name) ? 'before' : /(^|[-_.])despu[eé]s([-_.]|$)/.test(name) ? 'after' : null;
+    if (!side) continue;
+    const key = name.replace(/(^|[-_.])(antes|despu[eé]s)(?=[-_.]|$)/, '').replace(/^[-_.]+/, '');
+    const width = Number(key.match(/(\d{3,4})(?:x\d+|px)?/)?.[1] || 0);
+    const where = /escritorio|computador|desktop/.test(key) || width >= 900 ? 'Computador' : /celular|movil|mobile/.test(key) || width ? 'Celular' : '';
+    const what = key.replace(/\d{3,4}(x\d+|px)?|escritorio|computador|desktop|celular|movil|mobile/g, '').replace(/[-_.]+/g, ' ').trim();
+    const pair = pairs.get(key) || { label: [where, what].filter(Boolean).join(' · ') };
+    pair[side] = '/api/admin/dev-captura?' + new URLSearchParams({ repo, ref, path, v });
+    pairs.set(key, pair);
+  }
+  // Primero los pares completos.
+  return [...pairs.values()].filter((x) => x.after).sort((a, b) => Number(!!b.before) - Number(!!a.before)).slice(0, 6);
+}
+
 async function status(env: Env, p: Row) {
   const base = { repo: p.repo, name: p.name, domain: p.domain, suspended: !!p.suspended, due_date: p.due_date || '' };
   const up = p.domain && !p.suspended ? online(p.domain) : Promise.resolve(null);
@@ -108,6 +129,7 @@ async function status(env: Env, p: Row) {
         const text = bot ? { ...explain(x.title), tech: `${x.title}\n\n${plain(noHtml(x.body))}`.slice(0, 8000) } : { title: x.title, ...parts(x.body) };
         return {
           number: x.number, url: x.html_url, sha: x.head.sha, ...text,
+          shots: bot ? [] : shots(p.repo, x.body, x.head.sha + x.updated_at.replace(/\D/g, '')),
           bot, external: x.head.repo?.full_name !== info.full_name, draft: !!x.draft,
           tests: tests(all.find((r) => r.head_sha === x.head.sha)),
         };
