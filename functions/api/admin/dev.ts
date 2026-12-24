@@ -81,6 +81,9 @@ async function jobs(env: Env, repo: string, bodies: string[]) {
   return open.filter((j) => !done.includes(j)).map((j) => ({ ...j, late: Date.parse(j.created_at) < Date.now() - PLAZO_MS }));
 }
 
+/** Sugerencias que un PR propio ya resuelve ("Closes #n"): no se muestran dos veces. */
+export const closes = (body: unknown) => [...String(body || '').matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi)].map((m) => Number(m[1]));
+
 async function status(env: Env, p: Row) {
   const base = { repo: p.repo, name: p.name, domain: p.domain, suspended: !!p.suspended, due_date: p.due_date || '' };
   const up = p.domain && !p.suspended ? online(p.domain) : Promise.resolve(null);
@@ -95,6 +98,7 @@ async function status(env: Env, p: Row) {
     const all: any[] = (runs.workflow_runs || []).filter((r: any) => r.name === 'Pruebas');
     // Primero la rama principal; si las pruebas aún no llegan ahí, se muestra la última ejecución y su rama.
     const run = all.find((r) => r.head_branch === info.default_branch) || all[0];
+    const solved = new Set(pulls.filter((x: any) => x.head.repo?.full_name === info.full_name).flatMap((x: any) => closes(x.body)));
     return {
       ...base, online: await up,
       tests: tests(run), branch: run?.head_branch || '', tests_url: run?.html_url || '', tested_at: run?.updated_at || '',
@@ -108,7 +112,7 @@ async function status(env: Env, p: Row) {
           tests: tests(all.find((r) => r.head_sha === x.head.sha)),
         };
       }),
-      notes: issues.filter((x: any) => !x.pull_request).map((x: any) => ({ number: x.number, title: x.title, url: x.html_url, ...parts(x.body) })),
+      notes: issues.filter((x: any) => !x.pull_request && !solved.has(x.number)).map((x: any) => ({ number: x.number, title: x.title, url: x.html_url, ...parts(x.body) })),
       commits: commits.map((c: any) => ({ title: String(c.commit.message).split('\n')[0], url: c.html_url, at: c.commit.committer.date })),
     };
   } catch (e) {

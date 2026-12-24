@@ -42,6 +42,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     const when = (d) => d ? new Date(d).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) : '';
     const link = (text, url, cls = small) => { const a = el('a', cls, text); if (/^https:\/\//.test(url)) a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
     const title = (t) => el('h3', 'text-xs font-bold text-slate-400 uppercase tracking-wider mt-4 mb-2', t);
+    const hint = (t) => el('p', 'text-xs text-slate-500 -mt-1 mb-2', t);
 
     const main = 'rounded-lg bg-linear-to-r from-violet-600 to-cyan-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-50';
     const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => fn(b); return b; };
@@ -98,7 +99,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
         p, label: '¿Por qué la descartas? (opcional)', hint: 'El agente lo tendrá en cuenta para las próximas', optional: true,
         send: 'Descartar', ok: 'Descartada.', data: { action: 'descartar', number: x.number } }));
       if (isPull) {
-        if (!x.external && !x.draft) row.append(btn('Aprobar', main, (b) => {
+        if (!x.external && !x.draft) row.append(btn(p.domain ? 'Aprobar y publicar' : 'Aprobar', main, (b) => {
           const warn = x.tests === 'falla' ? 'OJO: sus pruebas fallan. ' : x.tests === 'corriendo' ? 'OJO: sus pruebas aún no terminan. ' : x.tests === 'sin' ? 'OJO: no tiene pruebas. ' : '';
           if (confirm(warn + '¿Aprobar «' + x.title + '»? Pasa a la rama principal y se publica en ' + (p.domain || p.repo) + '.')) act(b, p, { action: 'aprobar', number: x.number, sha: x.sha }, 'Aprobada. Si la web se publica desde GitHub, el cambio se verá en unos minutos.');
         }));
@@ -130,8 +131,8 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
         : chip(p.online ? 'En línea' : 'No responde', p.online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'));
       const tags = el('div', 'flex flex-wrap gap-2 mt-3');
       if (!p.loading) tags.append(chip(...TESTS[p.tests]));
-      if (p.pulls.length) tags.append(chip(p.pulls.length + ' por aprobar', 'bg-violet-500/20 text-violet-200'));
-      if (p.notes.length) tags.append(chip(p.notes.length + ' por decidir', 'bg-amber-500/20 text-amber-300'));
+      if (p.pulls.length) tags.append(chip(p.pulls.length + (p.pulls.length === 1 ? ' lista para aprobar' : ' listas para aprobar'), 'bg-violet-500/20 text-violet-200'));
+      if (p.notes.length) tags.append(chip(p.notes.length + (p.notes.length === 1 ? ' idea' : ' ideas'), 'bg-amber-500/20 text-amber-300'));
 
       if (p.jobs.some((j) => !j.late)) tags.append(chip('Agente trabajando', 'bg-cyan-500/20 text-cyan-300'));
 
@@ -139,8 +140,8 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       more.dataset.more = '';
       if (p.error) more.append(el('p', 'text-xs text-red-300 mt-3', p.error));
       if (p.tests !== 'sin') more.append(el('p', 'text-xs text-slate-500 mt-3', 'Última prueba: ' + when(p.tested_at) + ' · rama ' + p.branch));
-      if (p.pulls.length) more.append(title('Por aprobar'), ...p.pulls.map((x) => item(p, x, true)));
-      if (p.notes.length) more.append(title('Sugerencias e informes'), ...p.notes.map((x) => item(p, x, false)));
+      if (p.pulls.length) more.append(title('Listas para aprobar'), hint('Ya están hechas. Al aprobarlas pasan a la web.'), ...p.pulls.map((x) => item(p, x, true)));
+      if (p.notes.length) more.append(title('Ideas'), hint('Todavía no están hechas. Elige cuáles quieres que haga el agente.'), ...p.notes.map((x) => item(p, x, false)));
       if (p.commits.length) {
         const ul = el('ul', 'space-y-1');
         for (const x of p.commits) { const li = el('li', 'text-xs'); li.append(link(x.title, x.url, 'text-slate-300 hover:text-cyan-300 wrap-anywhere'), el('span', 'text-slate-600', ' · ' + when(x.at))); ul.append(li); }

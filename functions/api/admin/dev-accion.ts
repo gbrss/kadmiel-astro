@@ -1,4 +1,5 @@
 import { requireAdmin, json, type Ctx, type AdminEnv } from '../../_lib/auth';
+import { closes } from './dev';
 
 // Acciones del Centro de desarrollo. POST { action, repo, number, sha, text }
 //   aprobar   → mezcla el PR (GITHUB_TOKEN con escritura en Contents, Pull requests y Workflows)
@@ -104,7 +105,14 @@ export const onRequestPost = async ({ request, env: e }: Ctx) => {
     if (action === 'descartar') {
       if (text) await gh(env, `${repo}/issues/${number}/comments`, 'POST', { body: text });
       // Un PR también es un issue: cerrarlo así no mezcla nada.
-      await gh(env, `${repo}/issues/${number}`, 'PATCH', { state: 'closed' });
+      const x = await gh(env, `${repo}/issues/${number}`, 'PATCH', { state: 'closed' });
+      // Al descartar una mejora hecha se cierra también la idea de la que salió, para que no vuelva a aparecer.
+      if (x.pull_request && x.author_association === 'OWNER') {
+        for (const n of closes(x.body).slice(0, 5)) {
+          const idea = await gh(env, `${repo}/issues/${n}`);
+          if (idea.state === 'open' && !idea.pull_request && idea.labels.some((l: any) => l.name === 'agente')) await gh(env, `${repo}/issues/${n}`, 'PATCH', { state: 'closed' });
+        }
+      }
       return json({ ok: true });
     }
     throw new Fallo('Acción desconocida');
