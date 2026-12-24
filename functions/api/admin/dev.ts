@@ -20,6 +20,8 @@ async function gh(env: Env, path: string): Promise<any> {
 const tests = (run: any) => !run ? 'sin' : run.status !== 'completed' ? 'corriendo' : run.conclusion === 'success' ? 'ok' : 'falla';
 
 async function online(domain: string) {
+  // Desde un Worker de la misma cuenta no se puede consultar otro *.workers.dev: queda sin verificar.
+  if (domain.endsWith('.workers.dev')) return null;
   try {
     const r = await fetch(`https://${domain}/`, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) });
     return r.ok;
@@ -52,7 +54,8 @@ async function status(env: Env, p: Row) {
   }
 }
 
-// GET: estado de cada proyecto. POST { repo, name, domain }: agrega o edita. DELETE ?repo=
+// GET: lista de proyectos. GET ?repo=: estado de uno (cada petición tiene un límite de consultas externas).
+// POST { repo, name, domain }: agrega o edita. DELETE ?repo=
 export const onRequest = async ({ request, env }: Ctx) => {
   const who = await requireAdmin(request, env);
   if (who instanceof Response) return who;
@@ -79,6 +82,11 @@ export const onRequest = async ({ request, env }: Ctx) => {
     `SELECT p.repo, p.name, p.domain, c.suspended, c.due_date
      FROM dev_projects p LEFT JOIN clients c ON c.domain = p.domain ORDER BY p.name, p.repo`
   ).all()).results as Row[];
-  const projects = await Promise.all(rows.map((p) => status(env as Env, p)));
+  const repo = new URL(request.url).searchParams.get('repo');
+  if (repo) {
+    const row = rows.find((p) => p.repo === repo);
+    return row ? json({ project: await status(env as Env, row) }) : json({ error: 'No está en el panel' }, 404);
+  }
+  const projects = rows.map((p) => ({ repo: p.repo, name: p.name, domain: p.domain, suspended: !!p.suspended }));
   return json({ projects, email: who, token: Boolean((env as Env).GITHUB_TOKEN) });
 };

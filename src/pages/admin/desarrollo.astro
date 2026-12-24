@@ -52,7 +52,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     }
 
     // Atención primero: caído o pruebas fallando, luego lo que espera una decisión.
-    const rank = (p) => p.online === false || p.tests === 'falla' || p.error ? 0 : p.pulls.length || p.notes.length ? 1 : 2;
+    const rank = (p) => p.loading ? 3 : p.online === false || p.tests === 'falla' || p.error ? 0 : p.pulls.length || p.notes.length ? 1 : 2;
 
     function card(p) {
       const r = rank(p);
@@ -61,10 +61,11 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       const info = el('div', 'min-w-0');
       info.append(el('p', 'font-bold text-white break-all', p.name || p.repo), el('p', 'text-xs text-slate-500 break-all', p.domain || p.repo));
       head.append(info, p.suspended ? chip('Suspendido', 'bg-amber-500/20 text-amber-300')
-        : p.online === null ? chip('Sin web', 'bg-slate-700/40 text-slate-400')
+        : p.loading ? chip('Consultando…', 'bg-slate-700/40 text-slate-400')
+        : p.online === null ? chip(p.domain ? 'Web sin verificar' : 'Sin web', 'bg-slate-700/40 text-slate-400')
         : chip(p.online ? 'En línea' : 'No responde', p.online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'));
       const tags = el('div', 'flex flex-wrap gap-2 mt-3');
-      tags.append(chip(...TESTS[p.tests]));
+      if (!p.loading) tags.append(chip(...TESTS[p.tests]));
       if (p.pulls.length) tags.append(chip(p.pulls.length + ' por aprobar', 'bg-violet-500/20 text-violet-200'));
       if (p.notes.length) tags.append(chip(p.notes.length + ' por decidir', 'bg-amber-500/20 text-amber-300'));
 
@@ -110,18 +111,40 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       return d;
     }
 
+    let ps = [];
+    function draw() {
+      const open = $('list').querySelector('[data-toggle][aria-expanded="true"]')?.closest('article')?.dataset.repo;
+      $('stats').replaceChildren(
+        stat(ps.filter((p) => rank(p) === 0).length, 'Con problemas', 'text-red-300'),
+        stat(ps.reduce((n, p) => n + p.pulls.length + p.notes.length, 0), 'Esperan tu decisión', 'text-violet-300'),
+        stat(ps.filter((p) => rank(p) === 2 && p.tests === 'ok').length, 'Al día', 'text-emerald-300'));
+      $('list').replaceChildren(...[...ps].sort((a, b) => rank(a) - rank(b)).map((p) => {
+        const c = card(p); c.dataset.repo = p.repo;
+        return c;
+      }));
+      // Se vuelve a abrir la ficha que estaba expandida.
+      if (open) { const c = [...$('list').children].find((x) => x.dataset.repo === open); c?.querySelector('[data-toggle]').click(); }
+      if (!ps.length) $('list').append(el('p', 'text-sm text-slate-500', 'Agrega tu primer proyecto abajo.'));
+    }
+    const empty = { online: null, tests: 'sin', pulls: [], notes: [], commits: [] };
+
     async function load() {
       try {
         const j = await call('/api/admin/dev');
         $('who').textContent = j.email;
         if (!j.token) say('Falta el secreto GITHUB_TOKEN (solo lectura): los repositorios privados no se pueden consultar.');
-        const ps = j.projects.sort((a, b) => rank(a) - rank(b));
-        $('stats').replaceChildren(
-          stat(ps.filter((p) => rank(p) === 0).length, 'Con problemas', 'text-red-300'),
-          stat(ps.reduce((n, p) => n + p.pulls.length + p.notes.length, 0), 'Esperan tu decisión', 'text-violet-300'),
-          stat(ps.filter((p) => rank(p) === 2 && p.tests === 'ok').length, 'Al día', 'text-emerald-300'));
-        $('list').replaceChildren(...ps.map(card));
-        if (!ps.length) $('list').append(el('p', 'text-sm text-slate-500', 'Agrega tu primer proyecto abajo.'));
+        ps = j.projects.map((p) => ({ ...p, ...empty, loading: true }));
+        draw();
+        // De a cinco, para no saturar GitHub.
+        const queue = [...ps.keys()];
+        await Promise.all(Array.from({ length: 5 }, async () => {
+          while (queue.length) {
+            const i = queue.shift();
+            try { ps[i] = (await call('/api/admin/dev?repo=' + encodeURIComponent(ps[i].repo))).project; }
+            catch (e) { ps[i] = { ...ps[i], loading: false, error: e.message }; }
+            draw();
+          }
+        }));
       } catch (e) { $('list').replaceChildren(); say(e.message); }
     }
     $('f').onsubmit = async (ev) => {
