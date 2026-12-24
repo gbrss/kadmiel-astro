@@ -97,7 +97,7 @@ export function shots(repo: string, body: unknown, v: string) {
     if (!side) continue;
     const key = name.replace(/(^|[-_.])(antes|despu[eé]s)(?=[-_.]|$)/, '').replace(/^[-_.]+/, '');
     const width = Number(key.match(/(\d{3,4})(?:x\d+|px)?/)?.[1] || 0);
-    const where = /escritorio|computador|desktop/.test(key) || width >= 900 ? 'Computador' : /celular|movil|mobile/.test(key) || width ? 'Celular' : '';
+    const where = /escritorio|computador|desktop/.test(key) || width >= 900 ? 'Escritorio' : /celular|movil|mobile/.test(key) || width ? 'Móvil' : '';
     const what = key.replace(/\d{3,4}(x\d+|px)?|escritorio|computador|desktop|celular|movil|mobile/g, '').replace(/[-_.]+/g, ' ').trim();
     const pair = pairs.get(key) || { label: [where, what].filter(Boolean).join(' · ') };
     pair[side] = '/api/admin/dev-captura?' + new URLSearchParams({ repo, ref, path, v });
