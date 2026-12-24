@@ -11,6 +11,13 @@ const AGENTE_URL = 'https://api.anthropic.com/v1/claude_code/routines/trig_01KMb
 /** Pasado este plazo un encargo sin respuesta deja de bloquear otro igual. */
 export const PLAZO_MS = 3 * 3600e3;
 
+// Va con cada encargo: el dueño decide en el panel leyendo la primera parte (ver parts() en dev.ts).
+const FORMATO = `Formato obligatorio de los issues y PR (lo fija el panel):
+- Título: el resultado en una frase corta, sin tecnicismos.
+- Primera parte: detallada y en lenguaje de usuario, para alguien que no programa, con las líneas "Qué pasa hoy:", "Qué cambia:" (qué se verá distinto y en qué página), "Qué ganas:" y "Riesgo:". Sin nombres de archivos, código, siglas, tablas ni palabras en inglés; si un término es inevitable, explícalo.
+- Después, una línea exacta de título y debajo lo técnico: "## Instrucción" en los issues (la instrucción completa para quien la haga, con archivos y criterios) y "## Detalle técnico" en los PR (archivos, decisiones, pruebas, capturas y "Closes #n").
+- Si editas un PR de Dependabot, deja además un comentario en ese PR con el resultado en lenguaje de usuario.`;
+
 class Fallo extends Error { constructor(message: string, readonly status = 400) { super(message); } }
 
 async function gh(env: Env, path: string, method = 'GET', body?: unknown): Promise<any> {
@@ -46,7 +53,7 @@ async function encargar(env: Env, kind: string, repo: string, number: number, te
       method: 'POST',
       headers: { Authorization: `Bearer ${env.AGENTE_TOKEN}`, 'anthropic-version': '2026-10-21', 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        text: [`Encargo: ${id}`, `Tipo: ${kind}`, `Repositorio: ${repo}`, number ? `Número: ${number}` : '', '', 'Indicaciones del dueño:', text || '(ninguna)'].filter((l, i) => l || i > 3).join('\n'),
+        text: [`Encargo: ${id}`, `Tipo: ${kind}`, `Repositorio: ${repo}`, number ? `Número: ${number}` : '', '', 'Indicaciones del dueño:', text || '(ninguna)', '', FORMATO].filter((l, i) => l || i > 3).join('\n'),
       }),
     });
     const j: any = await r.json().catch(() => ({}));
