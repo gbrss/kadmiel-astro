@@ -3,38 +3,40 @@ import Layout from '../layouts/Layout.astro';
 import AcidaWeb from '../components/AcidaWeb.astro';
 
 const REPO = 'https://github.com/gbrss/AuroraLab';
-const APK = '/descargar/auroralab-android';
-
+const sistemas = [
+  { id: 'android', n: 'Android', d: 'Android 8 o superior', a: '/descargar/auroralab-android', b: 'Descargar APK', nota: 'Android avisará que viene de fuera de Play Store. Autoriza a tu navegador y continúa.', i: 'M7 2h10v20H7zM11 18.500h2' },
+  { id: 'windows', n: 'Windows', d: 'Windows 10 u 11, de 64 bits', a: '/descargar/auroralab-windows', b: 'Descargar instalador', nota: 'Windows mostrará un aviso porque el instalador no está firmado: pulsa Más información y Ejecutar de todas formas.', i: 'M3 4h18v12H3zM8 20h8M12 16v4', otro: { t: 'Versión sin instalar (.zip)', a: '/descargar/auroralab-windows-zip' } },
+  { id: 'linux', n: 'Linux', d: 'Debian, Ubuntu y derivados, de 64 bits', a: '/descargar/auroralab-linux', b: 'Descargar .deb', nota: 'Ábrelo con tu instalador de programas, o usa sudo apt install ./AuroraLab-Linux.deb', i: 'M3 4h18v16H3zM7 9l3 3-3 3M12 15h5', otro: { t: 'Otras distribuciones (.tar.gz)', a: '/descargar/auroralab-linux-tar' } },
+];
 const funciones = [
-  { t: 'Un bajo con carácter', d: 'Ácida tiene cuatro ondas, filtro resonante, acento, vaivén, saturación y notas que se deslizan.', i: 'M3 17 12 5v12L21 5' },
-  { t: '64 patrones', d: 'De 1 a 8 compases. Dibuja las notas, estíralas, cópialas y deshaz lo que no te guste.', i: 'M4 5h16v14H4zM4 12h16M10 5v14M15 5v14' },
+  { t: 'Importa canciones MIDI', d: 'Un archivo .mid entra como canción, con cada instrumento en su propia máquina.', i: 'M12 3v12M8 11l4 4 4-4M4 13v7h16v-7' },
+  { t: 'Cuatro máquinas propias', d: 'Un bajo ácido, una caja de ritmos, un sintetizador y un pad de acordes. Hasta 14 a la vez.', i: 'M4 5h16v14H4zM4 12h16M12 5v14' },
   { t: 'Tu controlador USB', d: 'Conecta un teclado MIDI y toca. Asigna sus perillas a las de la app con un toque.', i: 'M3 6h18v12H3zM8 6v7M12 6v7M16 6v7' },
-  { t: 'Graba lo que tocas', d: 'La app mide la latencia de tu teléfono y coloca cada nota en su lugar.', i: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' },
-  { t: 'Presets para compartir', d: 'Guarda tus sonidos como archivos pequeños: expórtalos, impórtalos o envíalos a un amigo.', i: 'M12 15V3M8 7l4-4 4 4M4 13v7h16v-7' },
-  { t: 'Todo en tu teléfono', d: 'Funciona sin conexión, sin cuenta y sin pedir permisos.', i: 'M7 2h10v20H7zM11 18.500h2' },
+  { t: 'Canciones completas', d: 'Arma la línea de tiempo con patrones, repite una zona y mezcla cada máquina en su canal.', i: 'M3 6h8v4H3zM9 14h12v4H9zM15 6h6v4h-6z' },
+  { t: 'Perillas que se mueven solas', d: 'Graba el movimiento mientras suena, o dibuja la curva con el dedo.', i: 'M3 17c5 0 5-10 9-10s4 6 9 6' },
+  { t: 'Efectos y mezcla', d: 'Distorsión, compresor, coro, autofiltro, trémolo y pérdida, más eco y espacio para todo.', i: 'M6 3v18M12 3v18M18 3v18M4 9h4M10 15h4M16 7h4' },
+  { t: 'Exporta a WAV y MIDI', d: 'La canción entera, una zona o un patrón, listos para compartir o seguir en otro programa.', i: 'M12 15V3M8 7l4-4 4 4M4 13v7h16v-7' },
+  { t: 'Presets para compartir', d: 'Los sonidos de cada máquina se guardan como archivos pequeños que puedes enviar a un amigo.', i: 'M5 3h14v18l-7-5-7 5z' },
+  { t: 'Todo queda contigo', d: 'Funciona sin conexión, sin cuenta y sin pedir permisos. Habla seis idiomas.', i: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4' },
 ];
 const vistas = [
-  { id: 'acida', n: 'Ácida', d: 'Perillas, patrones y teclado en una sola pantalla.' },
-  { id: 'editor-2', n: 'Editor', d: 'Las notas y su fuerza, con herramientas grandes para el dedo.' },
-  { id: 'presets', n: 'Presets', d: 'Los de fábrica y los tuyos, con importar, exportar y compartir.' },
+  { id: 'cancion', n: 'Canción', d: 'Los patrones de cada máquina, uno tras otro.' },
+  { id: 'velo', n: 'Velo', d: 'Dibujas las 16 barras y el sonido cambia mientras tocas.' },
+  { id: 'automatizacion', n: 'Automatización', d: 'La curva del filtro, justo debajo de las notas.' },
+  { id: 'efectos', n: 'Efectos', d: 'Dos por máquina y dos para la salida final.' },
+  { id: 'mezcla', n: 'Mezcla', d: 'Un canal por máquina, con ecualizador, eco y espacio.' },
   { id: 'midi', n: 'Controlador', d: 'Reconoce tu teclado MIDI apenas lo conectas.' },
 ];
-const pasos = [
-  { t: 'Descarga el APK', d: 'Pesa unos 10 MB. Ábrelo desde la notificación o desde tu carpeta de descargas.' },
-  { t: 'Permite la instalación', d: 'Android avisará que viene de fuera de Play Store. Autoriza a tu navegador y continúa.' },
-  { t: 'Pulsa reproducir', d: 'Trae patrones y presets listos para que empieces a cambiarlos.' },
-];
-const viene = ['Pulso, la batería', 'Prisma, el sintetizador polifónico', 'Mezclador y efectos', 'Canciones completas', 'Importar canciones MIDI', 'Exportar a WAV', 'Windows y Linux'];
 const year = new Date().getFullYear();
 ---
 
 <Layout
-  title="AuroraLab — Estudio de música libre para Android"
-  description="Toca Ácida, un sintetizador de bajo, aquí mismo y descárgalo gratis para Android. Patrones, controlador MIDI USB y presets. Código abierto."
-  image="/auroralab-og.jpg"
+  title="AuroraLab — Estudio de música libre para Android, Windows y Linux"
+  description="Haz canciones completas, importa archivos MIDI y conecta tu controlador USB. Gratis y de código abierto, y puedes tocarlo aquí mismo."
+  image="/auroralab-og-3.jpg"
   imageWidth={1200}
   imageHeight={630}
-  imageAlt="AuroraLab, estudio de música libre para Android"
+  imageAlt="AuroraLab, estudio de música libre para Android, Windows y Linux"
 >
   <header class="al al-cab">
     <a href="/AuroraLab" class="al-marca">
@@ -49,29 +51,29 @@ const year = new Date().getFullYear();
       <canvas id="al-cielo" aria-hidden="true"></canvas>
       <div class="al-hero-in">
         <div class="al-txt">
-          <h1>Haz música en tu teléfono con un motor libre</h1>
-          <p>AuroraLab es un estudio de música para Android, gratis y de código abierto. Pruébalo aquí mismo: suena con el mismo motor que la app.</p>
+          <h1>Haz música donde estés, con un motor libre</h1>
+          <p>AuroraLab es un estudio de música para Android, Windows y Linux, gratis y de código abierto. Pruébalo aquí mismo: suena con el mismo motor que la app.</p>
           <div class="al-cta">
-            <a href={APK} class="al-btn">Descargar para Android</a>
+            <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.1.0</span> de prueba, para Android 8 o superior</p>
+          <p class="al-nota">Versión <span id="al-version">0.3.0</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
-        <div class="al-tel"><img src="/auroralab/acida.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
+        <div class="al-tel"><img src="/auroralab/acida-3.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
     </section>
 
     <section id="probar" class="al-sec">
       <div class="al-ancho">
         <h2>Tócala antes de descargarla</h2>
-        <p class="al-bajada">Esto no es una grabación. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
+        <p class="al-bajada">Esta es Ácida, una de sus cuatro máquinas, y suena en vivo. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
         <AcidaWeb />
       </div>
     </section>
 
     <section class="al-sec">
       <div class="al-ancho">
-        <h2>Qué puedes hacer hoy</h2>
+        <h2>Qué puedes hacer</h2>
         <ul class="al-func">
           {funciones.map((f) => (
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.i} /></svg><div><h3>{f.t}</h3><p>{f.d}</p></div></li>
@@ -86,26 +88,29 @@ const year = new Date().getFullYear();
         <div class="al-tabs" role="tablist" aria-label="Pantallas">
           {vistas.map((v, i) => <button type="button" role="tab" id={`t-${v.id}`} aria-controls="al-panel" aria-selected={i === 0 ? 'true' : 'false'} data-id={v.id} data-d={v.d}>{v.n}</button>)}
         </div>
-        <div class="al-tel plano" id="al-panel" role="tabpanel" aria-labelledby="t-acida">
-          {vistas.map((v, i) => <img src={`/auroralab/${v.id}.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
+        <div class="al-tel plano" id="al-panel" role="tabpanel" aria-labelledby="t-cancion">
+          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-3.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
         </div>
         <p id="al-desc" class="al-bajada centro" aria-live="polite">{vistas[0].d}</p>
       </div>
     </section>
 
-    <section id="instalar" class="al-sec">
-      <div class="al-ancho al-dos">
-        <div>
-          <h2>Instálala en un minuto</h2>
-          <ol class="al-pasos">{pasos.map((p) => <li><h3>{p.t}</h3><p>{p.d}</p></li>)}</ol>
-          <a href={APK} class="al-btn">Descargar para Android</a>
-          <p class="al-nota">Se instala junto a tus otras apps de música, sin reemplazarlas.</p>
-        </div>
-        <div>
-          <h2>Lo que viene</h2>
-          <p class="al-bajada">Esta es la primera versión de prueba y trae una máquina. Seguimos con:</p>
-          <ul class="al-viene">{viene.map((v) => <li>{v}</li>)}</ul>
-        </div>
+    <section id="descargar" class="al-sec">
+      <div class="al-ancho">
+        <h2>Descárgalo para tu equipo</h2>
+        <p class="al-bajada">Tus canciones se abren igual en los tres sistemas. Es una versión de prueba: si algo falla, cuéntalo y se corrige.</p>
+        <ul class="al-sis">
+          {sistemas.map((x) => (
+            <li data-sis={x.id}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={x.i} /></svg>
+              <h3>{x.n}</h3>
+              <p class="al-req">{x.d}</p>
+              <a href={x.a} class="al-btn">{x.b}</a>
+              {x.otro && <a href={x.otro.a} class="al-otro">{x.otro.t}</a>}
+              <p class="al-aviso">{x.nota}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -129,6 +134,11 @@ const year = new Date().getFullYear();
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j: { version: string }) => { if (/^[\d.]+$/.test(j.version)) document.getElementById('al-version')!.textContent = j.version; })
       .catch(() => {});
+
+    // El botón principal ofrece el sistema de quien visita.
+    const ua = navigator.userAgent, sis = /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) && !/CrOS/.test(ua) ? 'Linux' : '';
+    if (sis) document.querySelector(`[data-sis="${sis.toLowerCase()}"]`)!.classList.add('tuyo');
+    if (sis && sis !== 'Android') { const b = document.getElementById('al-bajar') as HTMLAnchorElement; b.textContent = `Descargar para ${sis}`; b.href = `/descargar/auroralab-${sis.toLowerCase()}`; }
 
     const tabs = [...document.querySelectorAll<HTMLButtonElement>('.al-tabs button')];
     const ver = (t: HTMLButtonElement) => {
@@ -212,19 +222,21 @@ const year = new Date().getFullYear();
   .al-tabs button { min-height: 48px; padding: 0 20px; border-radius: 10px; background: #1d1940; color: #cfcbf1; font-weight: 600; font-size: 1.06rem; cursor: pointer; transition: background 0.2s; }
   .al-tabs button:hover { background: #3a3374; } .al-tabs button[aria-selected='true'] { background: #7ff0e0; color: #040309; }
   .plano { display: grid; } .plano img { grid-area: 1/1; opacity: 0; transition: opacity 0.45s; } .plano img.si { opacity: 1; }
-  .al-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
-  .al-pasos { counter-reset: p; margin: 26px 0 30px; display: grid; gap: 22px; }
-  .al-pasos li { counter-increment: p; position: relative; padding-left: 58px; }
-  .al-pasos li::before { content: counter(p); position: absolute; left: 0; top: 2px; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #1d1940; color: #7ff0e0; font: 700 1.2rem SairaX, sans-serif; }
-  .al-viene { margin-top: 22px; display: grid; gap: 2px; }
-  .al-viene li { padding: 13px 0; color: #e9fffb; font-weight: 600; box-shadow: 0 1px 0 #241f52; }
+  .al-sis { margin-top: 34px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .al-sis li { display: flex; flex-direction: column; padding: 28px 26px; border-radius: 20px; background: #0d0a20; }
+  .al-sis li.tuyo { background: #1d1940; }
+  .al-sis svg { width: 42px; color: #7ff0e0; } .al-sis li:nth-child(2) svg { color: #9aa2ff; } .al-sis li:nth-child(3) svg { color: #e58bf0; }
+  .al-sis h3 { margin-top: 14px; font-size: 1.6rem; } .al-req { margin-bottom: 20px; }
+  .al-otro { align-self: center; margin-top: 8px; padding: 8px; font-size: 1.02rem; font-weight: 600; color: #7ff0e0; } .al-otro:hover { color: #fff; }
+  .al-aviso { margin-top: 14px; font-size: 1rem; color: #b9b3e2; overflow-wrap: anywhere; }
+  .al-nota a { font-weight: 600; color: #7ff0e0; }
   .al-libre { text-align: center; } .al-libre p { margin: 12px auto 26px; max-width: 48ch; } .al-libre .al-cta { justify-content: center; }
   .al-pie { max-width: 1120px; margin: auto; padding: 34px 20px 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 1rem; color: #b9b3e2; }
   .al-pie a { font-weight: 600; color: #cfcbf1; } .al-eng { display: inline-block; margin-left: 18px; padding: 4px 8px; }
 
   @media (max-width: 900px) {
     .al-hero { padding: 104px 0 64px; } .al-hero-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-    .al-func { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-dos { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .al-func { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-sis { grid-template-columns: minmax(0, 1fr); }
     .al-tel { border-radius: 20px; padding: 7px; } .al-tel img { border-radius: 14px; }
   }
   @media (max-width: 600px) {

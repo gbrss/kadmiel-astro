@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const PUBLICAS = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/AuroraStudio', '/suspendido'];
 const COMPARTIBLES = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/AuroraStudio'];
@@ -123,4 +124,18 @@ test('Ácida suena en la página de AuroraLab', async ({ page }) => {
   await page.getByRole('button', { name: 'Detener' }).click();
   await expect.poll(() => page.evaluate(() => (window as any).pos)).toBe(-1);
   expect(errores).toEqual([]);
+});
+
+test('AuroraLab ofrece el sistema de quien visita y cada descarga existe', async ({ browser, baseURL }) => {
+  const reglas = readFileSync('public/_redirects', 'utf8');
+  for (const [ua, texto] of [['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Windows'], ['Mozilla/5.0 (X11; Linux x86_64)', 'Linux'], ['Mozilla/5.0 (Linux; Android 14)', 'Android']]) {
+    const context = await browser.newContext({ userAgent: ua, baseURL });
+    const page = await context.newPage();
+    await page.goto('/AuroraLab');
+    await expect(page.locator('#al-bajar')).toHaveText(`Descargar para ${texto}`);
+    const enlaces = await page.locator('a[href^="/descargar/"]').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
+    expect(enlaces.length).toBe(6);
+    for (const e of enlaces) expect(reglas).toContain(`${e} https://`);
+    await context.close();
+  }
 });
