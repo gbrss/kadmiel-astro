@@ -10,18 +10,33 @@ const sistemas = [
 ];
 const funciones = [
   { t: 'Importa canciones MIDI', d: 'Un archivo .mid entra como canción, con cada instrumento en su propia máquina.', i: 'M12 3v12M8 11l4 4 4-4M4 13v7h16v-7' },
-  { t: 'Cuatro máquinas propias', d: 'Un bajo ácido, una caja de ritmos, un sintetizador y un pad de acordes. Hasta 14 a la vez.', i: 'M4 5h16v14H4zM4 12h16M12 5v14' },
+  { t: 'Nueve máquinas propias', d: 'Bajo ácido, batería, FM, órgano, cuerdas, 8 bits y más. Hasta 14 a la vez.', i: 'M4 5h16v14H4zM4 12h16M12 5v14' },
   { t: 'Tu controlador USB', d: 'Conecta un teclado MIDI y toca. Asigna sus perillas a las de la app con un toque.', i: 'M3 6h18v12H3zM8 6v7M12 6v7M16 6v7' },
   { t: 'Canciones completas', d: 'Arma la línea de tiempo con patrones, repite una zona y mezcla cada máquina en su canal.', i: 'M3 6h8v4H3zM9 14h12v4H9zM15 6h6v4h-6z' },
   { t: 'Perillas que se mueven solas', d: 'Graba el movimiento mientras suena, o dibuja la curva con el dedo.', i: 'M3 17c5 0 5-10 9-10s4 6 9 6' },
-  { t: 'Efectos y mezcla', d: 'Distorsión, compresor, coro, autofiltro, trémolo y pérdida, más eco y espacio para todo.', i: 'M6 3v18M12 3v18M18 3v18M4 9h4M10 15h4M16 7h4' },
+  { t: '24 efectos y mezcla', d: 'De la distorsión al vinilo, con hasta cuatro perillas cada uno, más eco y espacio para todo.', i: 'M6 3v18M12 3v18M18 3v18M4 9h4M10 15h4M16 7h4' },
   { t: 'Exporta a WAV y MIDI', d: 'La canción entera, una zona o un patrón, listos para compartir o seguir en otro programa.', i: 'M12 15V3M8 7l4-4 4 4M4 13v7h16v-7' },
   { t: 'Presets para compartir', d: 'Los sonidos de cada máquina se guardan como archivos pequeños que puedes enviar a un amigo.', i: 'M5 3h14v18l-7-5-7 5z' },
   { t: 'Todo queda contigo', d: 'Funciona sin conexión y sin cuenta, y habla seis idiomas.', i: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4' },
 ];
+const maquinas = [
+  { n: 'Ácida', d: 'Bajo ácido con filtro resonante', c: '#2dd4bf', a: '#123c46', b: '#0a1424', i: 'M3 18L12 5v13L21 5' },
+  { n: 'Pulso', d: 'Batería de ocho golpes', c: '#a855f7', a: '#3b1c6b', b: '#120a26', i: 'M5 9v10M10 4v15M15 8v11M20 12v7' },
+  { n: 'Prisma', d: 'Sintetizador de ocho voces', c: '#7c86ff', a: '#27307f', b: '#0c0e2c', i: 'M12 4L3 19h18zM12 4v15' },
+  { n: 'Velo', d: 'Pads que se dibujan con el dedo', c: '#e667dc', a: '#5e2260', b: '#1b0a26', i: 'M3 18c4 0 3-12 7-12s3 9 6 9 2-6 5-6' },
+  { n: 'Cobre', d: 'Pianos eléctricos, campanas y metales', c: '#f2a26b', a: '#63361f', b: '#1c0d14', i: 'M12 3v5M8 8h8l2 9H6zM10 17a2 2 0 0 0 4 0' },
+  { n: 'Giro', d: 'Órgano con parlante giratorio', c: '#ff7f93', a: '#692438', b: '#1d0a18', i: 'M5 4v16M10 4v11M15 4v14M20 4v8' },
+  { n: 'Fibra', d: 'Guitarras, arpa y violín', c: '#9fe36b', a: '#24502b', b: '#0a1716', i: 'M4 5c5 5 11 5 16 0M4 12h16M4 19c5-5 11-5 16 0' },
+  { n: 'Marea', d: 'Siete sierras para acordes enormes', c: '#55bffa', a: '#134a78', b: '#081227', i: 'M2 9l6-4v8l6-4v8l6-4M2 17l6-3' },
+  { n: 'Píxel', d: 'Sonido de consola, escrito con fórmulas', c: '#ffd95e', a: '#56470f', b: '#181207', i: 'M4 16v-4h4V8h4v4h4v4h4' },
+];
 const vistas = [
   { id: 'cancion', n: 'Canción', d: 'Los patrones de cada máquina, uno tras otro.' },
   { id: 'velo', n: 'Velo', d: 'Dibujas las 16 barras y el sonido cambia mientras tocas.' },
+  { id: 'cobre', n: 'Cobre', d: 'Cuatro operadores FM y el dibujo de cómo se conectan.' },
+  { id: 'giro', n: 'Giro', d: 'Nueve barras que se mueven pasando el dedo.' },
+  { id: 'fibra', n: 'Fibra', d: 'Cuerdas de nailon, de acero o con arco.' },
+  { id: 'formulas', n: 'Píxel', d: 'Cambias una fórmula y el sonido responde de inmediato.' },
   { id: 'automatizacion', n: 'Automatización', d: 'La curva del filtro, justo debajo de las notas.' },
   { id: 'efectos', n: 'Efectos', d: 'Dos por máquina y dos para la salida final.' },
   { id: 'mezcla', n: 'Mezcla', d: 'Un canal por máquina, con ecualizador, eco y espacio.' },
@@ -57,17 +72,29 @@ const year = new Date().getFullYear();
             <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.3.1</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
+          <p class="al-nota">Versión <span id="al-version">0.4.0</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
-        <div class="al-tel"><img src="/auroralab/acida-3.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
+        <div class="al-tel"><img src="/auroralab/acida-4.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
     </section>
 
     <section id="probar" class="al-sec">
       <div class="al-ancho">
         <h2>Tócala antes de descargarla</h2>
-        <p class="al-bajada">Esta es Ácida, una de sus cuatro máquinas, y suena en vivo. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
+        <p class="al-bajada">Esta es Ácida, una de sus nueve máquinas, y suena en vivo. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
         <AcidaWeb />
+      </div>
+    </section>
+
+    <section class="al-sec">
+      <div class="al-ancho">
+        <h2>Nueve máquinas para tocar</h2>
+        <p class="al-bajada">Cada una suena distinto y trae sus propios presets. Combina hasta 14 en una canción.</p>
+        <ul class="al-maq">
+          {maquinas.map((m) => (
+            <li style={`--c:${m.c};--a:${m.a};--b:${m.b}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={m.i} /></svg><div><h3>{m.n}</h3><p>{m.d}</p></div></li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -89,7 +116,7 @@ const year = new Date().getFullYear();
           {vistas.map((v, i) => <button type="button" role="tab" id={`t-${v.id}`} aria-controls="al-panel" aria-selected={i === 0 ? 'true' : 'false'} data-id={v.id} data-d={v.d}>{v.n}</button>)}
         </div>
         <div class="al-tel plano" id="al-panel" role="tabpanel" aria-labelledby="t-cancion">
-          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-3.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
+          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-4.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
         </div>
         <p id="al-desc" class="al-bajada centro" aria-live="polite">{vistas[0].d}</p>
       </div>
@@ -218,6 +245,12 @@ const year = new Date().getFullYear();
   .al-func li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
   .al-func svg { width: 40px; color: #7ff0e0; } .al-func li:nth-child(3n + 2) svg { color: #9aa2ff; } .al-func li:nth-child(3n) svg { color: #c58bfa; }
   .al-func p { margin-top: 4px; font-size: 1.06rem; }
+  .al-maq { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+  .al-maq li { display: flex; align-items: center; gap: 18px; padding: 20px 22px; border-radius: 14px; background: linear-gradient(120deg, var(--a), var(--b)); transition: transform 0.25s, box-shadow 0.25s; }
+  .al-maq li:hover { transform: translateY(-4px); box-shadow: 0 16px 40px -18px var(--c); }
+  .al-maq svg { flex: none; width: 40px; height: 40px; color: var(--c); }
+  .al-maq h3 { font-family: inherit; font-size: 1.35rem; font-weight: 700; color: #e8fffb; }
+  .al-maq p { color: #cfcbf1; line-height: 1.4; }
   .al-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0; }
   .al-tabs button { min-height: 48px; padding: 0 20px; border-radius: 10px; background: #1d1940; color: #cfcbf1; font-weight: 600; font-size: 1.06rem; cursor: pointer; transition: background 0.2s; }
   .al-tabs button:hover { background: #3a3374; } .al-tabs button[aria-selected='true'] { background: #7ff0e0; color: #040309; }
@@ -236,11 +269,11 @@ const year = new Date().getFullYear();
 
   @media (max-width: 900px) {
     .al-hero { padding: 104px 0 64px; } .al-hero-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-    .al-func { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-sis { grid-template-columns: minmax(0, 1fr); }
+    .al-func { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-maq { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-sis { grid-template-columns: minmax(0, 1fr); }
     .al-tel { border-radius: 20px; padding: 7px; } .al-tel img { border-radius: 14px; }
   }
   @media (max-width: 600px) {
-    .al-func { grid-template-columns: minmax(0, 1fr); gap: 26px; } .al-sec { padding: 52px 0; } #probar .al-ancho { padding: 0 10px; } #probar h2, #probar .al-bajada { padding: 0 10px; }
+    .al-func { grid-template-columns: minmax(0, 1fr); gap: 26px; } .al-maq { grid-template-columns: minmax(0, 1fr); gap: 10px; } .al-maq li { padding: 16px 18px; } .al-sec { padding: 52px 0; } #probar .al-ancho { padding: 0 10px; } #probar h2, #probar .al-bajada { padding: 0 10px; }
     .al-cta .al-btn { width: 100%; } .al-cab nav { gap: 14px; }
   }
   @media (max-width: 370px) { .al-cab nav a:last-child { display: none; } }
