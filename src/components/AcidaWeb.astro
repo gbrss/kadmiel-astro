@@ -1,0 +1,247 @@
+---
+// Ácida tocable en la página, con el mismo motor que la app (public/auroralab/motor.wasm).
+const perillas = [
+  { p: 0, n: 'Corte', v: 0.34 }, { p: 1, n: 'Resonancia', v: 0.68 }, { p: 2, n: 'Envolvente', v: 0.56 }, { p: 3, n: 'Caída', v: 0.42 },
+  { p: 4, n: 'Acento', v: 0.7 }, { p: 5, n: 'Saturación', v: 0.4 }, { p: 8, n: 'Vaivén', v: 0 }, { p: 9, n: 'Deslizar', v: 0.35 },
+];
+const arcos = Array.from({ length: 13 }, (_, i) => {
+  const a = ((135 + (i * 270) / 13 + 1.5) * Math.PI) / 180, b = ((135 + ((i + 1) * 270) / 13 - 5.5) * Math.PI) / 180;
+  const q = (t: number) => `${(30 + 25 * Math.cos(t)).toFixed(2)} ${(30 + 25 * Math.sin(t)).toFixed(2)}`;
+  return `M${q(a)}A25 25 0 0 1 ${q(b)}`;
+});
+const presets = ['Neblina', 'Goma', 'Filo', 'Garúa', 'Ceniza', 'Turbina'];
+---
+
+<div class="rack" id="acida">
+  <div class="barra">
+    <button type="button" id="ac-tocar" class="tocar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-play" d="M7 4.5v15l12.500-7.500z" /><path class="ico-stop" d="M6 6h12v12H6z" /></svg><span>Escuchar</span></button>
+    <canvas id="ac-vista" class="vista" aria-hidden="true"></canvas>
+  </div>
+  <div class="presets" role="group" aria-label="Presets">
+    {presets.map((n, i) => <button type="button" data-preset={i} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+  </div>
+  <div class="perillas">
+    {perillas.map((k) => (
+      <div class="perilla" role="slider" tabindex="0" aria-label={k.n} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(k.v * 100)} data-p={k.p} data-v={k.v}>
+        <svg viewBox="0 0 60 56" aria-hidden="true">
+          {arcos.map((d) => <path class="luz" d={d} />)}
+          <circle cx="30" cy="32" r="19" fill="#040309" opacity=".6" /><circle cx="30" cy="30" r="18.5" fill="url(#ac-tapa)" />
+          <path class="aguja" d="M30 14.500V22.500" />
+        </svg>
+        <span>{k.n}</span>
+      </div>
+    ))}
+  </div>
+  <canvas id="ac-rejilla" class="rejilla" tabindex="0" role="application" aria-label="Rejilla de notas: toca una casilla para poner o quitar una nota. Con el teclado, muévete con las flechas y pulsa Espacio."></canvas>
+  <div id="ac-teclas" class="teclas" aria-label="Teclado"></div>
+  <p id="ac-aviso" class="aviso" role="status">Toca la rejilla para cambiar la melodía y arrastra las perillas mientras suena.</p>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs><radialGradient id="ac-tapa" cx=".36" cy=".25" r=".87"><stop offset="0" stop-color="#6A62B4" /><stop offset=".5" stop-color="#2C2660" /><stop offset="1" stop-color="#100D28" /></radialGradient></defs></svg>
+</div>
+
+<script>
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const PRESETS: Record<number, number>[] = [
+    {}, { 0: 0.2, 1: 0.42, 2: 0.72, 3: 0.28, 5: 0.15 }, { 0: 0.46, 1: 0.88, 2: 0.5, 3: 0.6, 5: 0.7 },
+    { 0: 0.4, 1: 0.6, 2: 0.3, 7: 0.22, 8: 0.45, 10: 1 / 3 }, { 0: 0.3, 1: 0.8, 2: 0.66, 3: 0.2, 5: 0.95, 4: 0.9, 11: 0.65 }, { 1: 0.75, 2: 0.4, 7: 0.62, 8: 0.6, 5: 0.5 },
+  ];
+  const INICIAL = [0.34, 0.68, 0.56, 0.42, 0.7, 0.4, 0.5, 0.3, 0, 0.35, 0, 0.75];
+  const BASE = 36, FILAS = 12;
+  type Nota = { i: number; n: number; l: number; f: number };
+  let notas: Nota[] = [[0, 36, 1, 1], [2, 36, 1, 0.7], [3, 46, 1, 0.7], [5, 36, 1.5, 0.7], [6, 39, 2, 1], [8, 36, 1, 0.7], [10, 43, 1, 0.8], [11, 36, 1, 1], [13, 41, 1.5, 0.7], [14, 46, 1, 0.8], [15, 39, 1, 0.7]].map(([i, n, l, f]) => ({ i, n, l, f }));
+  const valores = [...INICIAL];
+
+  // Audio: se carga con el primer toque, porque el navegador lo exige y así la página pesa menos.
+  let ctx: AudioContext | null = null, nodo: AudioWorkletNode | null = null, cargando: Promise<void> | null = null;
+  let sonando = false, pos = -1, nivel = 0, onda = new Float32Array(900);
+  const aviso = $<HTMLElement>('#ac-aviso');
+  const enviar = (...m: unknown[]) => nodo?.port.postMessage(m);
+  const mandarPatron = () => enviar('patron', new Float32Array(notas.flatMap((x) => [x.i, x.l, x.n, x.f])));
+
+  function despertar(): Promise<void> {
+    if (ctx) { if (ctx.state !== 'running') ctx.resume(); return cargando!; }
+    ctx = new AudioContext({ latencyHint: 'interactive' });
+    ctx.resume();
+    cargando = (async () => {
+      const [wasm] = await Promise.all([fetch('/auroralab/motor.wasm').then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }), ctx!.audioWorklet.addModule('/auroralab/motor.js')]);
+      nodo = new AudioWorkletNode(ctx!, 'auroralab', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm } });
+      nodo.port.onmessage = ({ data }) => { pos = data.pos; nivel = data.nivel; onda = data.onda; };
+      valores.forEach((v, p) => enviar('param', p, v));
+      enviar('tempo', 124); mandarPatron();
+      nodo.connect(ctx!.destination);
+    })().catch(() => { aviso.textContent = 'Este navegador no pudo cargar el motor. Prueba con una versión más nueva.'; ctx?.close(); ctx = null; });
+    return cargando;
+  }
+
+  const boton = $<HTMLButtonElement>('#ac-tocar');
+  async function tocar(si: boolean) {
+    sonando = si;
+    boton.setAttribute('aria-pressed', String(si));
+    boton.querySelector('span')!.textContent = si ? 'Detener' : 'Escuchar';
+    if (si) { await despertar(); if (sonando) enviar('tocar'); } else { enviar('detener'); pos = -1; }
+    animar();
+  }
+  boton.addEventListener('click', () => tocar(!sonando));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sonando) tocar(false); });
+
+  // Perillas
+  const perillas = [...document.querySelectorAll<HTMLElement>('.perilla')];
+  function pintar(k: HTMLElement) {
+    const v = valores[+k.dataset.p!];
+    k.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+    k.querySelectorAll('.luz').forEach((l, i) => l.classList.toggle('si', i < Math.round(v * 13)));
+    k.querySelector<SVGElement>('.aguja')!.style.transform = `rotate(${v * 270 - 135}deg)`;
+  }
+  const poner = (p: number, v: number) => { valores[p] = Math.min(1, Math.max(0, v)); enviar('param', p, valores[p]); };
+  for (const k of perillas) {
+    const p = +k.dataset.p!;
+    let y0 = 0, v0 = 0, id = -1;
+    k.addEventListener('pointerdown', (e) => { id = e.pointerId; k.setPointerCapture(id); y0 = e.clientY; v0 = valores[p]; });
+    k.addEventListener('pointermove', (e) => { if (e.pointerId === id) { poner(p, v0 + (y0 - e.clientY) / 150); pintar(k); } });
+    k.addEventListener('pointerup', () => (id = -1));
+    k.addEventListener('pointercancel', () => (id = -1));
+    k.addEventListener('dblclick', () => { poner(p, INICIAL[p]); pintar(k); });
+    k.addEventListener('keydown', (e) => {
+      const d = ({ ArrowUp: 0.02, ArrowRight: 0.02, ArrowDown: -0.02, ArrowLeft: -0.02, PageUp: 0.1, PageDown: -0.1 } as Record<string, number>)[e.key];
+      if (!d) return;
+      e.preventDefault(); poner(p, valores[p] + d); pintar(k);
+    });
+    pintar(k);
+  }
+  const bp = [...document.querySelectorAll<HTMLButtonElement>('[data-preset]')];
+  bp.forEach((b, i) => b.addEventListener('click', () => {
+    INICIAL.forEach((v, p) => poner(p, PRESETS[i][p] ?? v));
+    perillas.forEach(pintar);
+    bp.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (!sonando) tocar(true);
+  }));
+
+  // Rejilla
+  const rej = $<HTMLCanvasElement>('#ac-rejilla'), vis = $<HTMLCanvasElement>('#ac-vista');
+  const rx = rej.getContext('2d')!, vx = vis.getContext('2d')!;
+  let cursor: [number, number] | null = null;
+  const negra = (n: number) => [1, 3, 6, 8, 10].includes(n % 12);
+  function alternar(i: number, fila: number) {
+    const n = BASE + FILAS - 1 - fila;
+    const hay = notas.find((x) => x.n === n && i >= Math.floor(x.i) && i < x.i + x.l);
+    if (hay) notas = notas.filter((x) => x !== hay);
+    else {
+      notas.push({ i, n, l: 1, f: 0.85 });
+      if (!sonando) despertar().then(() => { enviar('notaOn', n, 0.85); setTimeout(() => enviar('notaOff', n), 180); });
+    }
+    mandarPatron(); animar();
+  }
+  rej.addEventListener('click', (e) => { if (e.detail === 0) return; const r = rej.getBoundingClientRect(); cursor = null; alternar(Math.min(15, Math.floor(((e.clientX - r.left) / r.width) * 16)), Math.min(FILAS - 1, Math.floor(((e.clientY - r.top) / r.height) * FILAS))); });
+  rej.addEventListener('keydown', (e) => {
+    const d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as Record<string, number[]>)[e.key];
+    if (d) { cursor = cursor ? [(cursor[0] + d[0] + 16) % 16, (cursor[1] + d[1] + FILAS) % FILAS] : [0, FILAS - 1]; }
+    else if (e.key === ' ' && cursor) alternar(...cursor);
+    else return;
+    e.preventDefault(); animar();
+  });
+  rej.addEventListener('blur', () => { cursor = null; animar(); });
+
+  // Teclado: ocho teclas blancas en el teléfono y quince en pantallas anchas
+  const cont = $<HTMLElement>('#ac-teclas'), abajo = new Map<number, HTMLElement>();
+  function armar() {
+    const blancas = cont.clientWidth < 560 ? 8 : 15;
+    if (cont.childElementCount && +cont.dataset.n! === blancas) return;
+    cont.dataset.n = String(blancas); cont.textContent = '';
+    for (let n = 48, w = 0; w < blancas; n++) {
+      const t = document.createElement('i');
+      t.dataset.nota = String(n);
+      if (negra(n)) { t.className = 'negra'; t.style.left = `${(w / blancas) * 100}%`; t.style.width = `${(64 / blancas)}%`; } else { w++; t.style.flex = '1'; }
+      cont.append(t);
+    }
+    if (negra(+(cont.lastElementChild as HTMLElement).dataset.nota!)) cont.lastElementChild!.remove();
+  }
+  armar(); addEventListener('resize', armar);
+  const soltar = (id: number) => { const t = abajo.get(id); if (!t) return; abajo.delete(id); if (![...abajo.values()].includes(t)) { t.classList.remove('si'); enviar('notaOff', +t.dataset.nota!); } };
+  const pulsar = (e: PointerEvent) => {
+    const t = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+    const k = t?.dataset?.nota && cont.contains(t) ? t : null;
+    if (k === abajo.get(e.pointerId)) return;
+    soltar(e.pointerId);
+    if (k) { abajo.set(e.pointerId, k); k.classList.add('si'); despertar().then(() => { if ([...abajo.values()].includes(k)) enviar('notaOn', +k.dataset.nota!, 0.9); }); animar(); }
+  };
+  cont.addEventListener('pointerdown', (e) => { cont.setPointerCapture(e.pointerId); pulsar(e); });
+  cont.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') pulsar(e); });
+  for (const f of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) cont.addEventListener(f, (e) => soltar(e.pointerId));
+
+  // Dibujo
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COL = ['45,212,191', '168,85,247', '124,134,255'];
+  function medida(c: HTMLCanvasElement, x: CanvasRenderingContext2D) {
+    const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
+    return [w, h];
+  }
+  function cuadro(ms: number) {
+    const t = ms / 1000, [w, h] = medida(vis, vx), lv = Math.min(1, nivel * 1.8);
+    vx.globalCompositeOperation = 'lighter';
+    for (const [c, o] of [[1, 2.1], [2, 4], [0, 0]]) for (let a = -20; a < w + 20; a += 6) {
+      const n = Math.sin(a * 0.045 + t * 0.7 + o) * 0.5 + Math.sin(a * 0.11 - t * 0.9 + o) * 0.3 + Math.sin(a * 0.21 + t * 1.6) * 0.2;
+      const l = h * (0.55 + 0.4 * lv) * (0.8 + 0.35 * n), y = h * (0.88 + 0.07 * Math.sin(a * 0.03 + t * 0.4 + o)), al = Math.max(0.02, 0.15 + 0.13 * n + 0.3 * lv) * (c ? 0.6 : 1);
+      const g = vx.createLinearGradient(0, y - l, 0, y + 8);
+      g.addColorStop(0, `rgba(${COL[c]},0)`); g.addColorStop(0.85, `rgba(${COL[c]},${al})`); g.addColorStop(1, `rgba(${COL[c]},0)`);
+      vx.fillStyle = g; vx.fillRect(a + 10 * Math.sin(a * 0.035 + t * 0.35 + o), y - l, 9, l + 8);
+    }
+    vx.globalCompositeOperation = 'source-over';
+    vx.beginPath();
+    for (let i = 0; i <= 200; i++) { const f = i / 200, y = h / 2 - (nivel > 0.002 ? onda[Math.floor(f * 899)] * h * 0.6 : Math.sin(i * 0.12 + t * 2) * 5 * Math.sin(f * Math.PI)); i ? vx.lineTo(f * w, y) : vx.moveTo(0, y); }
+    vx.strokeStyle = '#E9FFFB'; vx.lineWidth = 2; vx.lineJoin = 'round'; vx.stroke();
+
+    const [W, H] = medida(rej, rx), cw = W / 16, ch = H / FILAS;
+    for (let f = 0; f < FILAS; f++) { rx.fillStyle = negra(BASE + FILAS - 1 - f) ? '#120F2B' : '#231E50'; rx.fillRect(0, f * ch, W, ch - 1); }
+    for (let i = 1; i < 16; i++) { rx.fillStyle = i % 4 ? 'rgba(207,203,241,.12)' : 'rgba(207,203,241,.38)'; rx.fillRect(i * cw, 0, 1, H); }
+    const paso = pos >= 0 ? pos % 16 : -1;
+    for (const x of notas) {
+      const on = paso >= x.i && paso < x.i + x.l;
+      rx.fillStyle = on ? '#E9FFFB' : `rgba(45,212,191,${0.45 + x.f * 0.5})`;
+      if (on) { rx.shadowColor = '#2DD4BF'; rx.shadowBlur = 14; }
+      rx.beginPath(); rx.roundRect(x.i * cw + 1.5, (BASE + FILAS - 1 - x.n) * ch + 1, Math.min(x.l, 16 - x.i) * cw - 3, ch - 3, 4); rx.fill(); rx.shadowBlur = 0;
+    }
+    if (paso >= 0) { rx.fillStyle = '#E9FFFB'; rx.fillRect(paso * cw - 1, 0, 2, H); }
+    if (cursor) { rx.strokeStyle = '#fff'; rx.lineWidth = 2; rx.strokeRect(cursor[0] * cw + 1, cursor[1] * ch + 1, cw - 2, ch - 2); }
+  }
+  let visible = false, andando = false;
+  function vuelta(t: number) { cuadro(t); if (visible && (!quieto || sonando)) requestAnimationFrame(vuelta); else andando = false; }
+  function animar() { if (!andando) { andando = true; requestAnimationFrame(vuelta); } }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) animar(); }).observe($('#acida'));
+  addEventListener('resize', animar);
+</script>
+
+<style>
+  .rack { background: linear-gradient(135deg, #123c46, #0a1424); border-radius: 20px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 30px 90px -20px rgba(45, 212, 191, 0.35); font-family: SairaA, sans-serif; }
+  .barra { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 96px; gap: 12px; }
+  .tocar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 112px; border-radius: 14px; background: #2dd4bf; color: #040309; font: 600 17px SairaA, sans-serif; cursor: pointer; transition: background 0.2s; }
+  .tocar svg { width: 40px; fill: currentColor; }
+  .tocar .ico-stop, .tocar[aria-pressed='true'] .ico-play { display: none; }
+  .tocar[aria-pressed='true'] { background: #e9fffb; }
+  .tocar[aria-pressed='true'] .ico-stop { display: block; }
+  .vista { width: 100%; height: 96px; border-radius: 10px; background: #040309; }
+  .presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .presets button { height: 46px; border-radius: 9px; background: #1d1940; color: #e9fffb; font: 600 17px SairaA, sans-serif; cursor: pointer; transition: background 0.2s; }
+  .presets button:hover { background: #3a3374; }
+  .presets button[aria-pressed='true'] { background: #7ff0e0; color: #040309; }
+  .perillas { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; background: rgba(4, 3, 9, 0.42); border-radius: 12px; padding: 12px 6px 8px; }
+  .perilla { text-align: center; color: #a9f5ea; font-size: 16px; line-height: 1.2; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 10px; }
+  .perilla svg { width: min(100%, 78px); margin: auto; display: block; }
+  .luz { fill: none; stroke: #3a3374; stroke-width: 3.4; }
+  .luz.si { stroke: #2dd4bf; }
+  .aguja { stroke: #e9fffb; stroke-width: 3; stroke-linecap: round; transform-origin: 30px 30px; }
+  .rejilla { width: 100%; height: 252px; border-radius: 10px; background: #231e50; cursor: pointer; }
+  .teclas { position: relative; display: flex; height: 132px; border-radius: 8px; background: #040309; padding-top: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+  .teclas :global(i) { margin: 0 1px; border-radius: 0 0 7px 7px; background: linear-gradient(#9b94d2, #dad6f6 72%, #b7b1e6); }
+  .teclas :global(.negra) { position: absolute; top: 4px; height: 58%; margin: 0; transform: translateX(-50%); background: linear-gradient(#2c2660, #0c0a1c); box-shadow: 0 5px 0 #3a3374; z-index: 1; }
+  .teclas :global(.si) { background: linear-gradient(#2dd4bf, #7ff0e0); }
+  .aviso { color: #cfcbf1; font-size: 17px; text-align: center; }
+  :is(.tocar, .presets button, .perilla, .rejilla):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .rack { padding: 12px; border-radius: 16px; }
+    .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .perillas { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 12px; }
+    .rejilla { height: 264px; }
+    .tocar { width: 98px; }
+  }
+</style>

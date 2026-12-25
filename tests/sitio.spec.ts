@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const PUBLICAS = ['/', '/software-libre', '/KaraSonic', '/AuroraStudio', '/suspendido'];
-const COMPARTIBLES = ['/', '/software-libre', '/KaraSonic', '/AuroraStudio'];
+const PUBLICAS = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/AuroraStudio', '/suspendido'];
+const COMPARTIBLES = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/AuroraStudio'];
 
 // Nada sale de la copia local: ni servicios externos ni las funciones /api (no existen en la
 // vista previa y así ninguna prueba puede enviar un formulario).
@@ -91,7 +91,7 @@ for (const ruta of COMPARTIBLES) {
   });
 }
 
-for (const ruta of ['/', '/software-libre']) {
+for (const ruta of ['/', '/software-libre', '/AuroraLab']) {
   test(`el engranaje del pie lleva al panel: ${ruta}`, async ({ page }) => {
     await page.goto(ruta);
     const engranaje = page.locator('footer').getByRole('link', { name: 'Panel de administración' });
@@ -100,3 +100,27 @@ for (const ruta of ['/', '/software-libre']) {
     await expect(page).toHaveURL(/\/admin\/?$/);
   });
 }
+
+test('Ácida suena en la página de AuroraLab', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  // Se escucha lo que el motor informa a la página: posición y nivel.
+  await page.addInitScript(() => {
+    const Original = AudioWorkletNode;
+    (window as any).AudioWorkletNode = class extends Original {
+      constructor(...a: ConstructorParameters<typeof AudioWorkletNode>) {
+        super(...a);
+        this.port.addEventListener('message', ({ data }) => { const w = window as any; w.pico = Math.max(w.pico ?? 0, data.nivel); w.pos = data.pos; });
+      }
+    };
+  });
+  await page.goto('/AuroraLab');
+  await page.getByRole('button', { name: 'Escuchar' }).click();
+  await expect.poll(() => page.evaluate(() => (window as any).pos ?? -1), { timeout: 10_000 }).toBeGreaterThan(4);
+  expect(await page.evaluate(() => (window as any).pico)).toBeGreaterThan(0.02);
+  await page.getByRole('button', { name: 'Filo' }).click();
+  await expect(page.getByRole('slider', { name: 'Resonancia' })).toHaveAttribute('aria-valuenow', '88');
+  await page.getByRole('button', { name: 'Detener' }).click();
+  await expect.poll(() => page.evaluate(() => (window as any).pos)).toBe(-1);
+  expect(errores).toEqual([]);
+});

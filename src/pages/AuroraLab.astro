@@ -1,0 +1,236 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AcidaWeb from '../components/AcidaWeb.astro';
+
+const REPO = 'https://github.com/gbrss/AuroraLab';
+const APK = '/descargar/auroralab-android';
+
+const funciones = [
+  { t: 'Un bajo con carácter', d: 'Ácida tiene cuatro ondas, filtro resonante, acento, vaivén, saturación y notas que se deslizan.', i: 'M3 17 12 5v12L21 5' },
+  { t: '64 patrones', d: 'De 1 a 8 compases. Dibuja las notas, estíralas, cópialas y deshaz lo que no te guste.', i: 'M4 5h16v14H4zM4 12h16M10 5v14M15 5v14' },
+  { t: 'Tu controlador USB', d: 'Conecta un teclado MIDI y toca. Asigna sus perillas a las de la app con un toque.', i: 'M3 6h18v12H3zM8 6v7M12 6v7M16 6v7' },
+  { t: 'Graba lo que tocas', d: 'La app mide la latencia de tu teléfono y coloca cada nota en su lugar.', i: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z' },
+  { t: 'Presets para compartir', d: 'Guarda tus sonidos como archivos pequeños: expórtalos, impórtalos o envíalos a un amigo.', i: 'M12 15V3M8 7l4-4 4 4M4 13v7h16v-7' },
+  { t: 'Todo en tu teléfono', d: 'Funciona sin conexión, sin cuenta y sin pedir permisos.', i: 'M7 2h10v20H7zM11 18.500h2' },
+];
+const vistas = [
+  { id: 'acida', n: 'Ácida', d: 'Perillas, patrones y teclado en una sola pantalla.' },
+  { id: 'editor-2', n: 'Editor', d: 'Las notas y su fuerza, con herramientas grandes para el dedo.' },
+  { id: 'presets', n: 'Presets', d: 'Los de fábrica y los tuyos, con importar, exportar y compartir.' },
+  { id: 'midi', n: 'Controlador', d: 'Reconoce tu teclado MIDI apenas lo conectas.' },
+];
+const pasos = [
+  { t: 'Descarga el APK', d: 'Pesa unos 10 MB. Ábrelo desde la notificación o desde tu carpeta de descargas.' },
+  { t: 'Permite la instalación', d: 'Android avisará que viene de fuera de Play Store. Autoriza a tu navegador y continúa.' },
+  { t: 'Pulsa reproducir', d: 'Trae patrones y presets listos para que empieces a cambiarlos.' },
+];
+const viene = ['Pulso, la batería', 'Prisma, el sintetizador polifónico', 'Mezclador y efectos', 'Canciones completas', 'Importar canciones MIDI', 'Exportar a WAV', 'Windows y Linux'];
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="AuroraLab — Estudio de música libre para Android"
+  description="Toca Ácida, un sintetizador de bajo, aquí mismo y descárgalo gratis para Android. Patrones, controlador MIDI USB y presets. Código abierto."
+  image="/auroralab-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="AuroraLab, estudio de música libre para Android"
+>
+  <header class="al al-cab">
+    <a href="/AuroraLab" class="al-marca">
+      <svg viewBox="0 0 34 34" width="38" height="38" stroke-width="3.8" stroke-linecap="round" aria-hidden="true"><path stroke="#2DD4BF" d="M5 18v7" /><path stroke="#4FB4DE" d="M11 10v18" /><path stroke="#7C86FF" d="M17 5v21" /><path stroke="#9A6BF7" d="M23 13v15" /><path stroke="#A855F7" d="M29 20v5" /></svg>
+      AuroraLab
+    </a>
+    <nav><a href="/software-libre">Software libre</a><a href={REPO} target="_blank" rel="noopener noreferrer">Código</a></nav>
+  </header>
+
+  <main class="al">
+    <section class="al-hero">
+      <canvas id="al-cielo" aria-hidden="true"></canvas>
+      <div class="al-hero-in">
+        <div class="al-txt">
+          <h1>Haz música en tu teléfono con un motor libre</h1>
+          <p>AuroraLab es un estudio de música para Android, gratis y de código abierto. Pruébalo aquí mismo: suena con el mismo motor que la app.</p>
+          <div class="al-cta">
+            <a href={APK} class="al-btn">Descargar para Android</a>
+            <a href="#probar" class="al-btn sec">Tocar aquí</a>
+          </div>
+          <p class="al-nota">Versión <span id="al-version">0.1.0</span> de prueba, para Android 8 o superior</p>
+        </div>
+        <div class="al-tel"><img src="/auroralab/acida.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
+      </div>
+    </section>
+
+    <section id="probar" class="al-sec">
+      <div class="al-ancho">
+        <h2>Tócala antes de descargarla</h2>
+        <p class="al-bajada">Esto no es una grabación. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
+        <AcidaWeb />
+      </div>
+    </section>
+
+    <section class="al-sec">
+      <div class="al-ancho">
+        <h2>Qué puedes hacer hoy</h2>
+        <ul class="al-func">
+          {funciones.map((f) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.i} /></svg><div><h3>{f.t}</h3><p>{f.d}</p></div></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="al-sec">
+      <div class="al-ancho">
+        <h2>Así se ve por dentro</h2>
+        <div class="al-tabs" role="tablist" aria-label="Pantallas">
+          {vistas.map((v, i) => <button type="button" role="tab" id={`t-${v.id}`} aria-controls="al-panel" aria-selected={i === 0 ? 'true' : 'false'} data-id={v.id} data-d={v.d}>{v.n}</button>)}
+        </div>
+        <div class="al-tel plano" id="al-panel" role="tabpanel" aria-labelledby="t-acida">
+          {vistas.map((v, i) => <img src={`/auroralab/${v.id}.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
+        </div>
+        <p id="al-desc" class="al-bajada centro" aria-live="polite">{vistas[0].d}</p>
+      </div>
+    </section>
+
+    <section id="instalar" class="al-sec">
+      <div class="al-ancho al-dos">
+        <div>
+          <h2>Instálala en un minuto</h2>
+          <ol class="al-pasos">{pasos.map((p) => <li><h3>{p.t}</h3><p>{p.d}</p></li>)}</ol>
+          <a href={APK} class="al-btn">Descargar para Android</a>
+          <p class="al-nota">Se instala junto a tus otras apps de música, sin reemplazarlas.</p>
+        </div>
+        <div>
+          <h2>Lo que viene</h2>
+          <p class="al-bajada">Esta es la primera versión de prueba y trae una máquina. Seguimos con:</p>
+          <ul class="al-viene">{viene.map((v) => <li>{v}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="al-sec">
+      <div class="al-ancho al-libre">
+        <h2>Libre de punta a punta</h2>
+        <p>El motor está escrito desde cero en C++. Puedes leerlo, cambiarlo y compartirlo bajo la licencia GPL-3.0.</p>
+        <div class="al-cta"><a href={REPO} target="_blank" rel="noopener noreferrer" class="al-btn sec">Ver el código en GitHub</a><a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" class="al-btn sec">Contar una idea o un error</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="al al-pie">
+    <p>© {year} <a href="/">Kadmiel</a>, hecho en Chile</p>
+    <p><a href="/software-libre">Más software libre</a><a href="/admin" rel="nofollow" aria-label="Panel de administración" class="al-eng">⚙</a></p>
+  </footer>
+
+  <script>
+    // La versión sale del mismo lugar que el APK, así la página no se queda atrás.
+    fetch('https://raw.githubusercontent.com/gbrss/AuroraLab/apk/version.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { version: string }) => { if (/^[\d.]+$/.test(j.version)) document.getElementById('al-version')!.textContent = j.version; })
+      .catch(() => {});
+
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.al-tabs button')];
+    const ver = (t: HTMLButtonElement) => {
+      tabs.forEach((x) => { x.setAttribute('aria-selected', String(x === t)); x.tabIndex = x === t ? 0 : -1; });
+      document.querySelectorAll<HTMLImageElement>('#al-panel img').forEach((i) => i.classList.toggle('si', i.dataset.id === t.dataset.id));
+      document.getElementById('al-panel')!.setAttribute('aria-labelledby', t.id);
+      document.getElementById('al-desc')!.textContent = t.dataset.d!;
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => ver(t));
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); ver(n); } });
+    });
+
+    // Cielo del encabezado: cortinas de luz, a media resolución y solo mientras se ve.
+    const c = document.getElementById('al-cielo') as HTMLCanvasElement, x = c.getContext('2d')!;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COL = [['124,134,255', 2.1, 0.86], ['168,85,247', 4, 0.93], ['45,212,191', 0, 0.78]] as const;
+    let ve = true, antes = 0;
+    function dibujar(ms: number) {
+      if (ve && !quieto) requestAnimationFrame(dibujar);
+      if (ms - antes < 32 && antes) return;
+      antes = ms;
+      const w = Math.ceil(c.clientWidth / 2), h = Math.ceil(c.clientHeight / 2), t = ms / 1000;
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
+      for (const [col, o, base] of COL) for (let a = -20; a < w + 20; a += 5) {
+        const n = Math.sin(a * 0.018 + t * 0.35 + o) * 0.5 + Math.sin(a * 0.043 - t * 0.5 - o) * 0.3 + Math.sin(a * 0.09 + t * 0.8) * 0.2;
+        const l = h * 0.62 * (0.85 + 0.4 * n), y = h * base + h * 0.07 * Math.sin(a * 0.011 + t * 0.25 + o), g = x.createLinearGradient(0, y - l, 0, y + 14);
+        g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.86, `rgba(${col},${0.17 + 0.12 * n})`); g.addColorStop(0.94, `rgba(233,255,251,${0.1 + 0.06 * n})`); g.addColorStop(1, `rgba(${col},0)`);
+        x.fillStyle = g; x.fillRect(a + 8 * Math.sin(a * 0.03 + t * 0.3 + o), y - l, 8, l + 14);
+      }
+    }
+    new IntersectionObserver(([e]) => { const v = ve; ve = e.isIntersecting; if (ve && !v) requestAnimationFrame(dibujar); }).observe(c);
+    requestAnimationFrame(dibujar);
+    addEventListener('resize', () => { if (quieto) { antes = 0; requestAnimationFrame(dibujar); } });
+  </script>
+</Layout>
+
+<style is:global>
+  @font-face { font-family: Saira; src: url(/auroralab/saira_regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Saira; src: url(/auroralab/saira_semibold.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+  @font-face { font-family: SairaA; src: url(/auroralab/saira_angosta_semibold.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: SairaX; src: url(/auroralab/saira_ancha_bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+</style>
+<style>
+  :global(body) { background: #040309; }
+  .al { font-family: Saira, sans-serif; color: #cfcbf1; font-size: 1.125rem; line-height: 1.6; }
+  .al a:focus-visible, .al button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .al-ancho { max-width: 1120px; margin: auto; padding: 0 20px; }
+  .al-cab { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1240px; margin: auto; padding: 18px 20px; }
+  .al-marca { display: flex; align-items: center; gap: 10px; font: 700 1.3rem SairaX, sans-serif; color: #e9fffb; }
+  .al-cab nav { display: flex; gap: 20px; font-weight: 600; font-size: 1rem; }
+  .al-cab nav a { padding: 8px 0; } .al-cab nav a:hover, .al-pie a:hover { color: #7ff0e0; }
+  h1, h2 { font-family: SairaX, sans-serif; font-weight: 700; color: #e9fffb; text-wrap: balance; }
+  h1 { font-size: clamp(2.1rem, 4.6vw, 3.7rem); line-height: 1.08; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.15; }
+  h3 { font-size: 1.25rem; font-weight: 600; color: #e9fffb; line-height: 1.3; }
+  .al-bajada { margin-top: 10px; max-width: 60ch; } .centro { text-align: center; margin: 18px auto 0; }
+
+  .al-hero { position: relative; overflow: hidden; padding: 120px 0 90px; }
+  #al-cielo { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .al-hero-in { position: relative; max-width: 1240px; margin: auto; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: 48px; align-items: center; }
+  .al-txt > p:not(.al-nota) { margin: 20px 0 28px; font-size: 1.2rem; max-width: 34em; }
+  .al-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .al-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 13px; background: #2dd4bf; color: #040309; font-weight: 600; font-size: 1.12rem; transition: transform 0.2s, background 0.2s; }
+  .al-btn:hover { transform: translateY(-2px); background: #7ff0e0; }
+  .al-btn.sec { background: #1d1940; color: #e9fffb; } .al-btn.sec:hover { background: #3a3374; }
+  .al-nota { margin-top: 14px; font-size: 1rem; color: #b9b3e2; }
+  .al-tel { border-radius: 30px; padding: 11px; background: #0d0a20; box-shadow: 0 0 0 2px #3a3374, 0 40px 100px -20px #000; }
+  .al-tel img { display: block; width: 100%; height: auto; border-radius: 20px; }
+  .al-hero .al-tel { animation: al-flota 9s ease-in-out infinite; }
+  @keyframes al-flota { 0%, 100% { transform: perspective(1400px) rotateY(-9deg) rotateX(3deg); } 50% { transform: perspective(1400px) rotateY(-5deg) rotateX(1deg) translateY(-10px); } }
+
+  .al-sec { padding: 72px 0; }
+  #probar .al-bajada { margin-bottom: 26px; }
+  .al-func { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 40px; }
+  .al-func li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
+  .al-func svg { width: 40px; color: #7ff0e0; } .al-func li:nth-child(3n + 2) svg { color: #9aa2ff; } .al-func li:nth-child(3n) svg { color: #c58bfa; }
+  .al-func p { margin-top: 4px; font-size: 1.06rem; }
+  .al-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0; }
+  .al-tabs button { min-height: 48px; padding: 0 20px; border-radius: 10px; background: #1d1940; color: #cfcbf1; font-weight: 600; font-size: 1.06rem; cursor: pointer; transition: background 0.2s; }
+  .al-tabs button:hover { background: #3a3374; } .al-tabs button[aria-selected='true'] { background: #7ff0e0; color: #040309; }
+  .plano { display: grid; } .plano img { grid-area: 1/1; opacity: 0; transition: opacity 0.45s; } .plano img.si { opacity: 1; }
+  .al-dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+  .al-pasos { counter-reset: p; margin: 26px 0 30px; display: grid; gap: 22px; }
+  .al-pasos li { counter-increment: p; position: relative; padding-left: 58px; }
+  .al-pasos li::before { content: counter(p); position: absolute; left: 0; top: 2px; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #1d1940; color: #7ff0e0; font: 700 1.2rem SairaX, sans-serif; }
+  .al-viene { margin-top: 22px; display: grid; gap: 2px; }
+  .al-viene li { padding: 13px 0; color: #e9fffb; font-weight: 600; box-shadow: 0 1px 0 #241f52; }
+  .al-libre { text-align: center; } .al-libre p { margin: 12px auto 26px; max-width: 48ch; } .al-libre .al-cta { justify-content: center; }
+  .al-pie { max-width: 1120px; margin: auto; padding: 34px 20px 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; font-size: 1rem; color: #b9b3e2; }
+  .al-pie a { font-weight: 600; color: #cfcbf1; } .al-eng { display: inline-block; margin-left: 18px; padding: 4px 8px; }
+
+  @media (max-width: 900px) {
+    .al-hero { padding: 104px 0 64px; } .al-hero-in { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    .al-func { grid-template-columns: repeat(2, minmax(0, 1fr)); } .al-dos { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .al-tel { border-radius: 20px; padding: 7px; } .al-tel img { border-radius: 14px; }
+  }
+  @media (max-width: 600px) {
+    .al-func { grid-template-columns: minmax(0, 1fr); gap: 26px; } .al-sec { padding: 52px 0; } #probar .al-ancho { padding: 0 10px; } #probar h2, #probar .al-bajada { padding: 0 10px; }
+    .al-cta .al-btn { width: 100%; } .al-cab nav { gap: 14px; }
+  }
+  @media (max-width: 370px) { .al-cab nav a:last-child { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .al-hero .al-tel { animation: none; } .al-btn, .plano img { transition: none; } }
+</style>

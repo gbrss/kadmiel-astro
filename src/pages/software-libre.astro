@@ -3,6 +3,15 @@ import Layout from '../layouts/Layout.astro';
 
 const apps = [
   {
+    name: 'AuroraLab',
+    badge: 'Android · Código abierto (GPL)',
+    desc: 'Estudio de música con motor propio: sintetizador, patrones, controlador MIDI USB y presets. Puedes tocarlo en su página antes de descargarlo.',
+    href: '/AuroraLab',
+    cta: 'Probar y descargar',
+    repo: 'https://github.com/gbrss/AuroraLab',
+    icon: '/auroralab-icon.png',
+  },
+  {
     name: 'AuroraStudio',
     badge: 'Android · Gratis',
     desc: 'Estudio de producción musical para tu teléfono: sintetizadores, baterías, efectos y secuenciador, en español, con MIDI por USB y Bluetooth y actualizaciones dentro de la app.',
@@ -61,7 +70,7 @@ const year = new Date().getFullYear();
 
 <Layout
   title="Software libre | Kadmiel"
-  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: AuroraStudio, MidiMagic, Tone Generator y KaraSonic."
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: AuroraLab, AuroraStudio, MidiMagic, Tone Generator y KaraSonic."
 >
   <div class="sl-bg" aria-hidden="true">
     {slides.map((src, i) => (
@@ -87,9 +96,9 @@ const year = new Date().getFullYear();
     <h1 class="text-4xl md:text-6xl font-extrabold text-white leading-tight mb-5">Software <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">libre</span></h1>
     <p class="text-lg text-slate-400 max-w-2xl mb-14">Herramientas que construimos para la comunidad. Úsalas sin costo, sin registro y sin anuncios.</p>
 
-    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="flex flex-wrap justify-center gap-6">
       {apps.map((a, i) => (
-        <article class="sl-card group relative flex flex-col items-center text-center rounded-3xl border border-slate-700/60 bg-slate-900/60 backdrop-blur-md p-8 overflow-hidden" style={`--d:${i * 120}ms`}>
+        <article class="sl-card group w-full md:w-[calc(50%-.75rem)] lg:w-[calc(33.333%-1rem)] relative flex flex-col items-center text-center rounded-3xl border border-slate-700/60 bg-slate-900/60 backdrop-blur-md p-8 overflow-hidden" style={`--d:${i * 120}ms`}>
           <span class="sl-glow" aria-hidden="true"></span>
           <div class="sl-icon relative mb-6">
             <span class="sl-ring" aria-hidden="true"></span>
