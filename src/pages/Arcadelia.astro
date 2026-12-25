@@ -1,0 +1,268 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPO = 'https://github.com/gbrss/Arcadelia';
+const APK = '/descargar/arcadelia-android';
+const funciones = [
+  { t: 'Juega con el teléfono solo', d: 'En vertical con los botones abajo, o en horizontal con los botones sobre el juego.', i: 'M7 2h10v20H7zM11 18.5h2' },
+  { t: 'Joystick Bluetooth o USB', d: 'Lo conectas y los botones de la pantalla se esconden. Un segundo joystick es el jugador 2.', i: 'M6 8h12a4 4 0 0 1 4 4l-1 5a2 2 0 0 1-3.5 1L15 15H9l-2.5 3A2 2 0 0 1 3 17l-1-5a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13h.01' },
+  { t: 'Guarda y continúa', d: 'Guarda tu partida cuando quieras. Si sales, al volver sigues donde estabas.', i: 'M5 3h12l3 3v15H4V3zM8 3v5h7V3M8 21v-7h8v7' },
+  { t: 'Varios dedos a la vez', d: 'Puedes deslizar el pulgar entre direcciones y botones, con una vibración corta al pulsar.', i: 'M9 11V5a2 2 0 0 1 4 0v5l5 1a2 2 0 0 1 2 2l-1 8H9l-5-6 2-2z' },
+  { t: 'Sin cuenta ni anuncios', d: 'Se instala y se juega. Funciona sin conexión.', i: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z' },
+  { t: 'Código abierto', d: 'Licencia GPL-3.0, con el núcleo FCEUmm para los juegos de NES.', i: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14' },
+];
+const pantallas = [
+  { src: 'inicio', t: 'Eliges un juego' },
+  { src: 'juego', t: 'Juegas en vertical' },
+  { src: 'menu', t: 'Pausa, guarda y carga' },
+];
+const juegos = [
+  { src: 'thwaite', n: 'Thwaite', d: 'Caen misiles sobre el pueblo. Deténlos con fuegos artificiales durante siete noches.' },
+  { src: 'croom', n: 'Concentration Room', d: 'Encuentra las parejas y sal de la cuarentena. Solo, contra la consola o contra un amigo.' },
+];
+const camino = [
+  { t: 'El teléfono como consola', d: 'Ya disponible, en versión de prueba.', listo: true },
+  { t: 'La sala', d: 'El juego en una TV o un PC, y los teléfonos como control.' },
+  { t: 'Más juegos', d: 'Catálogo de juegos libres, tus propios juegos y más consolas.' },
+  { t: 'A distancia', d: 'Jugar con un amigo por internet, desde un enlace.' },
+  { t: 'Comunidad', d: 'Perfiles, amigos y salas de juego.' },
+];
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="Arcadelia — Tu teléfono es la consola"
+  description="Juega juegos retro en tu teléfono Android, con botones táctiles o joystick Bluetooth. Gratis y de código abierto."
+  image="/arcadelia-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="Arcadelia, tu teléfono es la consola"
+>
+  <header class="ar ar-cab">
+    <a href="/Arcadelia" class="ar-marca"><img src="/arcadelia-icon.png" alt="" width="38" height="38" />Arcadelia</a>
+    <nav><a href="/software-libre">Software libre</a><a href={REPO} target="_blank" rel="noopener noreferrer">Código</a></nav>
+  </header>
+
+  <main class="ar">
+    <section class="ar-hero">
+      <canvas id="ar-cielo" aria-hidden="true"></canvas>
+      <div class="ar-ancho ar-hero-in">
+        <div>
+          <h1>Tu teléfono es la consola</h1>
+          <p>Juegos retro en tu Android, con botones en la pantalla o con un joystick Bluetooth. Gratis y de código abierto.</p>
+          <div class="ar-cta">
+            <a href={APK} class="ar-btn">Descargar para Android</a>
+            <a href="#pantallas" class="ar-btn sec">Ver cómo se ve</a>
+          </div>
+          <p class="ar-nota">Versión <span id="ar-version">0.1.0</span> de prueba · Android 8 o superior · 18 MB</p>
+        </div>
+        <div class="ar-moviles">
+          <img src="/arcadelia/inicio.webp" alt="Pantalla de inicio de Arcadelia" width="540" height="1200" class="uno" fetchpriority="high" />
+          <img src="/arcadelia/juego.webp" alt="Thwaite corriendo en Arcadelia con botones táctiles" width="540" height="1200" class="dos" />
+        </div>
+      </div>
+    </section>
+
+    <section class="ar-sec">
+      <div class="ar-ancho">
+        <h2>Qué puedes hacer</h2>
+        <ul class="ar-func">
+          {funciones.map((f) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.i} /></svg><div><h3>{f.t}</h3><p>{f.d}</p></div></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="pantallas" class="ar-sec">
+      <div class="ar-ancho">
+        <h2>Así se ve</h2>
+        <ul class="ar-pant">
+          {pantallas.map((p) => (
+            <li><img src={`/arcadelia/${p.src}.webp`} alt={p.t} width="540" height="1200" loading="lazy" decoding="async" /><p>{p.t}</p></li>
+          ))}
+        </ul>
+        <figure class="ar-apaisado">
+          <img src="/arcadelia/horizontal.webp" alt="Arcadelia en horizontal, con los botones sobre el juego" width="1200" height="540" loading="lazy" decoding="async" />
+          <figcaption>En horizontal, como una consola portátil</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="ar-sec">
+      <div class="ar-ancho">
+        <h2>Dos juegos incluidos</h2>
+        <p class="ar-bajada">Son juegos libres de NES creados por Damian Yerrick, en inglés, para uno o dos jugadores. Arcadelia no incluye juegos comerciales.</p>
+        <ul class="ar-juegos">
+          {juegos.map((j) => (
+            <li><img src={`/arcadelia/${j.src}.webp`} alt={`Pantalla de ${j.n}`} width="768" height="480" loading="lazy" decoding="async" /><h3>{j.n}</h3><p>{j.d}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="descargar" class="ar-sec">
+      <div class="ar-ancho ar-bajar">
+        <img src="/arcadelia-icon.png" alt="" width="96" height="96" loading="lazy" />
+        <h2>Descárgalo en tu teléfono</h2>
+        <ol>
+          <li>Pulsa <strong>Descargar</strong> desde tu teléfono Android.</li>
+          <li>Abre el archivo. Android avisará que viene de fuera de Play Store: autoriza a tu navegador.</li>
+          <li>Instala y elige un juego.</li>
+        </ol>
+        <a href={APK} class="ar-btn">Descargar Arcadelia</a>
+        <p class="ar-nota">Es una versión de prueba: si algo falla, <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">cuéntalo</a> y se corrige.</p>
+      </div>
+    </section>
+
+    <section class="ar-sec">
+      <div class="ar-ancho">
+        <h2>Lo que viene</h2>
+        <ol class="ar-camino">
+          {camino.map((c) => (
+            <li class={c.listo ? 'listo' : ''}><h3>{c.t}</h3><p>{c.d}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ar ar-pie">
+    <p>© {year} <a href="/">Kadmiel</a>, hecho en Chile</p>
+    <p><a href="/software-libre">Más software libre</a><a href="/admin" rel="nofollow" aria-label="Panel de administración" class="ar-eng">⚙</a></p>
+  </footer>
+
+  <script>
+    // La versión publicada se lee de GitHub para que la página no se quede atrás.
+    fetch('https://api.github.com/repos/gbrss/Arcadelia/releases/latest')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { tag_name: string }) => { const v = j.tag_name.replace(/^v/, ''); if (/^[\d.]+$/.test(v)) document.getElementById('ar-version')!.textContent = v; })
+      .catch(() => {});
+
+    // Cielo de píxeles: estrellas, sol, islas y personajes. Solo se anima mientras se ve.
+    const c = document.getElementById('ar-cielo') as HTMLCanvasElement, x = c.getContext('2d')!;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const COL: Record<string, string> = { c: '#fff7e6', w: '#2cc7d6', k: '#0d1b3a', a: '#ff6b61', r: '#ffb35c', m: '#a06bd6', M: '#6b3fa0', g: '#5fd37a', G: '#2e8f5b', t: '#8a4b3a', T: '#5c2f35' };
+    const HEROE = ['....cccc....', '...cccccc...', '..cwwccwwc..', '..cwkccwkc..', '..cccccccc..', '...acccca...', '..aaaaaaaa..', '.cc.aaaa.cc.', '.cc.aaaa.cc.', '....a..a....', '...rr..rr...', '...rr..rr...'];
+    const BICHO = ['..m......m..', '...m....m...', '..mmmmmmmm..', '.mmcwmmcwmm.', '.mmkkmmkkmm.', 'mmmmmmmmmmmm', 'mMmmmmmmmmMm', '.MM.MMMM.MM.'];
+    const GEMA = ['..www..', '.wcwww.', 'wcwwwww', 'wwwwwww', '.wwwww.', '..www..', '...w...'];
+    const figura = (f: string[], X: number, Y: number, p: number) => f.forEach((fila, j) => [...fila].forEach((l, i) => { if (COL[l]) { x.fillStyle = COL[l]; x.fillRect(Math.round(X + i * p), Math.round(Y + j * p), p, p); } }));
+    const isla = (X: number, Y: number, p: number) => {
+      for (let i = 0; i < 32; i++) { x.fillStyle = COL.g; x.fillRect(X + i * p, Y, p, p * 2); x.fillStyle = COL.G; x.fillRect(X + i * p, Y + p * 2, p, p); }
+      for (let f = 0; f < 4; f++) for (let i = f * 2 + 1; i < 31 - f * 2; i++) { x.fillStyle = (i + f) % 4 === 0 ? COL.T : COL.t; x.fillRect(X + i * p, Y + p * (3 + f * 2), p, p * 2); }
+    };
+    const estrellas = Array.from({ length: 90 }, (_, i) => [(i * 0.618034) % 1, (i * 0.754877) % 1]);
+    let ve = true, antes = 0;
+    function dibujar(ms: number) {
+      if (ve && !quieto) requestAnimationFrame(dibujar);
+      if (antes && ms - antes < 32) return;
+      antes = ms;
+      const w = c.clientWidth, h = c.clientHeight, t = ms / 1000;
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const p = w < 700 ? 3 : 5;
+      x.clearRect(0, 0, w, h);
+      estrellas.forEach(([a, b], i) => { x.fillStyle = `rgba(255,247,230,${0.25 + 0.35 * (1 + Math.sin(t * (1 + (i % 3)) + i))})`; x.fillRect(Math.round(a * w), Math.round(b * h * 0.55), 3, 3); });
+      const R = Math.min(w, h) * 0.22, sx = w * 0.52, sy = h * 0.82;
+      for (let dy = -R, f = 0; dy < R * 0.8; dy += p, f++) {
+        if (dy > 0 && f % (dy > R * 0.4 ? 2 : 4) === 0) continue;
+        const medio = Math.floor(Math.sqrt(Math.max(0, R * R - dy * dy)) / p) * p;
+        x.fillStyle = `rgba(255,${Math.round(233 - 80 * ((dy + R) / (R * 1.8)))},150,.55)`; x.fillRect(sx - medio, sy + dy, medio * 2, p);
+      }
+      const sube = Math.sin(t * 1.5) * p * 2, otra = Math.sin(t * 1.5 + 2.2) * p * 2;
+      const y1 = h - p * 22, y2 = h - p * 30;
+      isla(w * 0.04, y1 + sube, p); figura(HEROE, w * 0.04 + p * 10, y1 + sube - p * 12, p);
+      isla(w * 0.95 - p * 32, y2 + otra, p); figura(BICHO, w * 0.95 - p * 22, y2 + otra - p * 8 - Math.abs(Math.sin(t * 3)) * p * 4, p);
+      if (w >= 900) figura(GEMA, w * 0.45, h * 0.12 + Math.sin(t * 3) * p * 2, p);
+      figura(GEMA, w * 0.91, h * 0.3 + Math.sin(t * 3 + 2) * p * 2, p);
+    }
+    new IntersectionObserver(([e]) => { const v = ve; ve = e.isIntersecting; if (ve && !v) requestAnimationFrame(dibujar); }).observe(c);
+    requestAnimationFrame(dibujar);
+    addEventListener('resize', () => { if (quieto) { antes = 0; requestAnimationFrame(dibujar); } });
+  </script>
+</Layout>
+
+<style is:global>
+  @font-face { font-family: Saira; src: url(/auroralab/saira_regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Saira; src: url(/auroralab/saira_semibold.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+  @font-face { font-family: SairaX; src: url(/auroralab/saira_ancha_bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+</style>
+<style>
+  :global(body) { background: #0d1b3a; }
+  .ar { font-family: Saira, sans-serif; color: #d9dcf2; font-size: 1.125rem; line-height: 1.6; }
+  .ar a:focus-visible { outline: 3px solid #2cc7d6; outline-offset: 3px; }
+  .ar-ancho { max-width: 1120px; margin: auto; padding: 0 20px; }
+  .ar-cab { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1240px; margin: auto; padding: 18px 20px; }
+  .ar-marca { display: flex; align-items: center; gap: 10px; font: 700 1.25rem SairaX, sans-serif; color: #fff7e6; }
+  .ar-marca img { border-radius: 10px; }
+  .ar-cab nav { display: flex; gap: 20px; font-weight: 600; font-size: 1rem; }
+  .ar-cab nav a:hover, .ar-pie a:hover { color: #2cc7d6; }
+  h1, h2 { font-family: SairaX, sans-serif; font-weight: 700; color: #fff7e6; text-wrap: balance; }
+  h1 { font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.06; margin-bottom: 18px; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.15; }
+  h3 { font-size: 1.2rem; font-weight: 600; color: #fff7e6; line-height: 1.3; }
+
+  .ar-hero { position: relative; overflow: hidden; padding: 110px 0 140px; background: linear-gradient(#0d1b3a, #1b2559 25%, #5d3a7d 58%, #cf5f70 80%, #f08561 92%, #0d1b3a); }
+  #ar-cielo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ar-hero-in { position: relative; display: grid; gap: 48px; align-items: center; text-align: center; }
+  .ar-hero-in p { max-width: 46ch; margin-inline: auto; color: #fff7e6; text-shadow: 0 1px 8px rgba(13, 27, 58, 0.8); }
+  .ar-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 28px 0 16px; }
+  .ar-btn { display: inline-block; padding: 14px 26px; border-radius: 16px; font-weight: 700; color: #0d1b3a; background: linear-gradient(90deg, #ff6b61, #ffb35c); box-shadow: 0 12px 28px -10px #ff6b61; transition: transform 0.25s, box-shadow 0.25s; }
+  .ar-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 18px 34px -10px #ff6b61; }
+  .ar-btn.sec { color: #fff7e6; background: rgba(13, 27, 58, 0.65); border: 1px solid rgba(255, 247, 230, 0.3); box-shadow: none; }
+  .ar-nota { font-size: 0.95rem; opacity: 0.9; }
+  .ar-nota a { text-decoration: underline; }
+
+  .ar-moviles { position: relative; display: flex; justify-content: center; margin-bottom: 30px; }
+  .ar-moviles img { width: min(44%, 250px); height: auto; border: 7px solid #05081a; border-radius: 32px; box-shadow: 0 30px 60px -15px rgba(5, 8, 26, 0.85); }
+  .ar-moviles .uno { rotate: -7deg; margin-right: -18px; animation: ar-flota 6s ease-in-out infinite; }
+  .ar-moviles .dos { rotate: 6deg; margin-top: 36px; z-index: 1; animation: ar-flota 6s ease-in-out -3s infinite; }
+  @keyframes ar-flota { 50% { translate: 0 -14px; } }
+
+  .ar-sec { padding: 72px 0; }
+  .ar-bajada { margin-top: 10px; max-width: 60ch; }
+  .ar-func { display: grid; gap: 16px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .ar-func li { display: flex; gap: 16px; padding: 22px; border-radius: 22px; background: #13244d; border: 1px solid rgba(255, 247, 230, 0.1); transition: transform 0.3s, border-color 0.3s; }
+  .ar-func li:hover { transform: translateY(-6px); border-color: #2cc7d6; }
+  .ar-func svg { flex: none; width: 34px; height: 34px; color: #2cc7d6; }
+  .ar-func li:nth-child(3n+2) svg { color: #ff6b61; } .ar-func li:nth-child(3n) svg { color: #ffb35c; }
+  .ar-func p { font-size: 1rem; margin-top: 4px; }
+
+  .ar-pant { display: flex; gap: 22px; margin-top: 32px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 16px; }
+  .ar-pant li { flex: 1 0 min(70%, 260px); max-width: 300px; margin-inline: auto; scroll-snap-align: center; text-align: center; }
+  .ar-pant img, .ar-apaisado img { width: 100%; height: auto; border: 6px solid #05081a; border-radius: 30px; transition: transform 0.35s; }
+  .ar-pant img:hover { transform: translateY(-8px); }
+  .ar-pant p { margin-top: 10px; font-weight: 600; }
+  .ar-apaisado { margin: 36px auto 0; max-width: 900px; text-align: center; font-weight: 600; }
+  .ar-apaisado figcaption { margin-top: 10px; }
+
+  .ar-juegos { display: grid; gap: 22px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .ar-juegos li { padding: 16px; border-radius: 24px; background: #13244d; border: 1px solid rgba(255, 247, 230, 0.1); overflow: hidden; }
+  .ar-juegos img { width: 100%; height: auto; border-radius: 14px; image-rendering: pixelated; margin-bottom: 14px; transition: transform 0.5s; }
+  .ar-juegos li:hover img { transform: scale(1.04); }
+  .ar-juegos p { font-size: 1rem; margin-top: 4px; }
+
+  .ar-bajar { text-align: center; }
+  .ar-bajar > img { margin: 0 auto 18px; border-radius: 24px; animation: ar-flota 5s ease-in-out infinite; }
+  .ar-bajar ol { list-style: decimal inside; max-width: 46ch; margin: 22px auto 28px; text-align: left; }
+  .ar-bajar li { margin-top: 8px; }
+  .ar-bajar .ar-nota { margin-top: 18px; }
+
+  .ar-camino { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); counter-reset: etapa; }
+  .ar-camino li { counter-increment: etapa; padding: 20px; border-radius: 20px; border: 1px dashed rgba(255, 247, 230, 0.25); }
+  .ar-camino li::before { content: counter(etapa); display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 10px; border-radius: 10px; font: 700 1rem SairaX; background: #17285a; }
+  .ar-camino li.listo { border: 1px solid #2cc7d6; background: #13244d; }
+  .ar-camino li.listo::before { background: #2cc7d6; color: #0d1b3a; }
+  .ar-camino p { font-size: 1rem; margin-top: 4px; }
+
+  .ar-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; max-width: 1120px; margin: auto; padding: 28px 20px 110px; border-top: 1px solid rgba(255, 247, 230, 0.12); font-size: 0.95rem; }
+  .ar-eng { margin-left: 16px; opacity: 0.55; }
+
+  @media (min-width: 900px) {
+    .ar-hero-in { grid-template-columns: 1.1fr 0.9fr; text-align: left; }
+    .ar-hero-in p { margin-inline: 0; }
+    .ar-cta { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ar-moviles img, .ar-bajar > img { animation: none; }
+  }
+</style>

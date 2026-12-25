@@ -4,6 +4,8 @@
 /auroralab/ /AuroraLab 301
 /karasonic /KaraSonic 301
 /karasonic/ /KaraSonic 301
+/arcadelia /Arcadelia 301
+/arcadelia/ /Arcadelia 301
 
 /descargar/auroralab-android https://github.com/gbrss/AuroraLab/raw/apk/AuroraLab.apk 302
 /descargar/auroralab-windows https://github.com/gbrss/AuroraLab/releases/latest/download/AuroraLab-Windows.msi 302
@@ -13,3 +15,4 @@
 /descargar/karasonic-android https://github.com/gbrss/KaraSonic/raw/apk/KaraSonic.apk 302
 /descargar/karasonic-windows https://github.com/gbrss/KaraSonic/raw/main/release/KaraSonic.exe 302
 /descargar/karasonic-remoto https://github.com/gbrss/KaraSonic/raw/main/release/KaraSonicRemoto.apk 302
+/descargar/arcadelia-android https://github.com/gbrss/Arcadelia/releases/latest/download/Arcadelia-Android.apk 302
