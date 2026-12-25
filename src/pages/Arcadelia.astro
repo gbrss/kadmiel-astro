@@ -3,6 +3,11 @@ import Layout from '../layouts/Layout.astro';
 
 const REPO = 'https://github.com/gbrss/Arcadelia';
 const APK = '/descargar/arcadelia-android';
+const equipos = [
+  { n: 'Android y Android TV', href: APK, b: 'Descargar APK', d: 'Abre el archivo y autoriza la instalación. Android 8 o superior.' },
+  { n: 'Windows 10 u 11', href: '/descargar/arcadelia-windows', b: 'Descargar para Windows', d: 'Descomprime y abre Arcadelia.exe. Si Windows avisa, elige «Más información» y «Ejecutar de todas formas», y permite las redes privadas.' },
+  { n: 'Linux', href: '/descargar/arcadelia-linux', b: 'Descargar para Linux', d: 'Descomprime y ejecuta Arcadelia/bin/Arcadelia.' },
+];
 const funciones = [
   { t: 'Juega con el teléfono solo', d: 'En vertical con los botones abajo, o en horizontal con los botones sobre el juego.', i: 'M7 2h10v20H7zM11 18.5h2' },
   { t: 'Joystick Bluetooth o USB', d: 'Lo conectas y los botones de la pantalla se esconden. Un segundo joystick es el jugador 2.', i: 'M6 8h12a4 4 0 0 1 4 4l-1 5a2 2 0 0 1-3.5 1L15 15H9l-2.5 3A2 2 0 0 1 3 17l-1-5a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13h.01' },
@@ -22,7 +27,7 @@ const juegos = [
 ];
 const camino = [
   { t: 'El teléfono como consola', d: 'Ya disponible, en versión de prueba.', listo: true },
-  { t: 'La sala', d: 'El juego en una TV o un PC, y los teléfonos como control.' },
+  { t: 'La sala', d: 'El juego en una TV o un PC, y los teléfonos como control. Ya disponible.', listo: true },
   { t: 'Más juegos', d: 'Catálogo de juegos libres, tus propios juegos y más consolas.' },
   { t: 'A distancia', d: 'Jugar con un amigo por internet, desde un enlace.' },
   { t: 'Comunidad', d: 'Perfiles, amigos y salas de juego.' },
@@ -32,7 +37,7 @@ const year = new Date().getFullYear();
 
 <Layout
   title="Arcadelia — Tu teléfono es la consola"
-  description="Juega juegos retro en tu teléfono Android, con botones táctiles o joystick Bluetooth. Gratis y de código abierto."
+  description="Consola retro libre: juega en tu teléfono Android o en una TV o PC usando los teléfonos como control. Gratis y de código abierto."
   image="/arcadelia-og.jpg"
   imageWidth={1200}
   imageHeight={630}
@@ -49,12 +54,12 @@ const year = new Date().getFullYear();
       <div class="ar-ancho ar-hero-in">
         <div>
           <h1>Tu teléfono es la consola</h1>
-          <p>Juegos retro en tu Android, con botones en la pantalla o con un joystick Bluetooth. Gratis y de código abierto.</p>
+          <p>Juegos retro en tu Android, o en una TV o PC con los teléfonos como control. Gratis y de código abierto.</p>
           <div class="ar-cta">
             <a href={APK} class="ar-btn">Descargar para Android</a>
-            <a href="#pantallas" class="ar-btn sec">Ver cómo se ve</a>
+            <a href="#descargar" class="ar-btn sec">Windows y Linux</a>
           </div>
-          <p class="ar-nota">Versión <span id="ar-version">0.1.0</span> de prueba · Android 8 o superior · 18 MB</p>
+          <p class="ar-nota">Versión <span id="ar-version">0.2.0</span> de prueba · Android 8 o superior</p>
         </div>
         <div class="ar-moviles">
           <img src="/arcadelia/inicio.webp" alt="Pantalla de inicio de Arcadelia" width="540" height="1200" class="uno" fetchpriority="high" />
@@ -71,6 +76,17 @@ const year = new Date().getFullYear();
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.i} /></svg><div><h3>{f.t}</h3><p>{f.d}</p></div></li>
           ))}
         </ul>
+      </div>
+    </section>
+
+    <section id="sala" class="ar-sec">
+      <div class="ar-ancho">
+        <h2>Juega en grupo</h2>
+        <p class="ar-bajada">La TV o el PC muestra un código QR. Cada jugador lo escanea con su teléfono, conectado al mismo Wi-Fi, y ya tiene un control. Entran hasta dos jugadores, desde la app o desde el navegador.</p>
+        <div class="ar-sala">
+          <figure><img src="/arcadelia/sala.webp" alt="Arcadelia en un PC, con el código QR de la sala y un jugador conectado" width="1180" height="752" loading="lazy" decoding="async" /><figcaption>La pantalla: el juego y la sala</figcaption></figure>
+          <figure><img src="/arcadelia/control.webp" alt="Un teléfono usado como control" width="540" height="1200" loading="lazy" decoding="async" /><figcaption>Tu teléfono: el control</figcaption></figure>
+        </div>
       </div>
     </section>
 
@@ -104,13 +120,12 @@ const year = new Date().getFullYear();
     <section id="descargar" class="ar-sec">
       <div class="ar-ancho ar-bajar">
         <img src="/arcadelia-icon.png" alt="" width="96" height="96" loading="lazy" />
-        <h2>Descárgalo en tu teléfono</h2>
-        <ol>
-          <li>Pulsa <strong>Descargar</strong> desde tu teléfono Android.</li>
-          <li>Abre el archivo. Android avisará que viene de fuera de Play Store: autoriza a tu navegador.</li>
-          <li>Instala y elige un juego.</li>
-        </ol>
-        <a href={APK} class="ar-btn">Descargar Arcadelia</a>
+        <h2>Descarga Arcadelia</h2>
+        <ul class="ar-equipos">
+          {equipos.map((e) => (
+            <li><h3>{e.n}</h3><p>{e.d}</p><a href={e.href} class="ar-btn">{e.b}</a></li>
+          ))}
+        </ul>
         <p class="ar-nota">Es una versión de prueba: si algo falla, <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">cuéntalo</a> y se corrige.</p>
       </div>
     </section>
@@ -227,6 +242,13 @@ const year = new Date().getFullYear();
   .ar-func li:nth-child(3n+2) svg { color: #ff6b61; } .ar-func li:nth-child(3n) svg { color: #ffb35c; }
   .ar-func p { font-size: 1rem; margin-top: 4px; }
 
+  .ar-sala { display: grid; gap: 28px; margin-top: 32px; align-items: center; justify-items: center; text-align: center; font-weight: 600; }
+  .ar-sala img { width: 100%; height: auto; border: 6px solid #05081a; border-radius: 22px; box-shadow: 0 30px 60px -20px #05081a; transition: transform 0.35s; }
+  .ar-sala img:hover { transform: translateY(-8px); }
+  .ar-sala figure:last-child { max-width: 230px; }
+  .ar-sala figcaption { margin-top: 10px; }
+  @media (min-width: 800px) { .ar-sala { grid-template-columns: 1fr 210px; } }
+
   .ar-pant { display: flex; gap: 22px; margin-top: 32px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 16px; }
   .ar-pant li { flex: 1 0 min(70%, 260px); max-width: 300px; margin-inline: auto; scroll-snap-align: center; text-align: center; }
   .ar-pant img, .ar-apaisado img { width: 100%; height: auto; border: 6px solid #05081a; border-radius: 30px; transition: transform 0.35s; }
@@ -243,8 +265,10 @@ const year = new Date().getFullYear();
 
   .ar-bajar { text-align: center; }
   .ar-bajar > img { margin: 0 auto 18px; border-radius: 24px; animation: ar-flota 5s ease-in-out infinite; }
-  .ar-bajar ol { list-style: decimal inside; max-width: 46ch; margin: 22px auto 28px; text-align: left; }
-  .ar-bajar li { margin-top: 8px; }
+  .ar-equipos { display: grid; gap: 18px; margin: 30px 0 10px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .ar-equipos li { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; border-radius: 24px; background: #13244d; border: 1px solid rgba(255, 247, 230, 0.1); transition: transform 0.3s, border-color 0.3s; }
+  .ar-equipos li:hover { transform: translateY(-6px); border-color: #ffb35c; }
+  .ar-equipos p { font-size: 1rem; flex: 1; overflow-wrap: anywhere; }
   .ar-bajar .ar-nota { margin-top: 18px; }
 
   .ar-camino { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); counter-reset: etapa; }
