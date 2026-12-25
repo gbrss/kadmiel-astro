@@ -17,7 +17,7 @@ const funciones = [
   { t: 'Efectos y mezcla', d: 'Distorsión, compresor, coro, autofiltro, trémolo y pérdida, más eco y espacio para todo.', i: 'M6 3v18M12 3v18M18 3v18M4 9h4M10 15h4M16 7h4' },
   { t: 'Exporta a WAV y MIDI', d: 'La canción entera, una zona o un patrón, listos para compartir o seguir en otro programa.', i: 'M12 15V3M8 7l4-4 4 4M4 13v7h16v-7' },
   { t: 'Presets para compartir', d: 'Los sonidos de cada máquina se guardan como archivos pequeños que puedes enviar a un amigo.', i: 'M5 3h14v18l-7-5-7 5z' },
-  { t: 'Todo queda contigo', d: 'Funciona sin conexión, sin cuenta y sin pedir permisos. Habla seis idiomas.', i: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4' },
+  { t: 'Todo queda contigo', d: 'Funciona sin conexión y sin cuenta, y habla seis idiomas.', i: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4' },
 ];
 const vistas = [
   { id: 'cancion', n: 'Canción', d: 'Los patrones de cada máquina, uno tras otro.' },
@@ -57,7 +57,7 @@ const year = new Date().getFullYear();
             <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.3.0</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
+          <p class="al-nota">Versión <span id="al-version">0.3.1</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
         <div class="al-tel"><img src="/auroralab/acida-3.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
@@ -98,7 +98,7 @@ const year = new Date().getFullYear();
     <section id="descargar" class="al-sec">
       <div class="al-ancho">
         <h2>Descárgalo para tu equipo</h2>
-        <p class="al-bajada">Tus canciones se abren igual en los tres sistemas. Es una versión de prueba: si algo falla, cuéntalo y se corrige.</p>
+        <p class="al-bajada">Tus canciones se abren igual en los tres sistemas, y las versiones nuevas se instalan desde la propia app. Es una versión de prueba: si algo falla, cuéntalo y se corrige.</p>
         <ul class="al-sis">
           {sistemas.map((x) => (
             <li data-sis={x.id}>
