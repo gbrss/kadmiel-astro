@@ -145,6 +145,36 @@ test('La banda de AuroraLab suena y cada instrumento se apaga solo', async ({ pa
   await expect(page.locator('#bd-tocar')).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('Verbo canta lo que escribe quien visita', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await page.addInitScript(() => {
+    const Original = AudioWorkletNode;
+    (window as any).AudioWorkletNode = class extends Original {
+      constructor(...a: ConstructorParameters<typeof AudioWorkletNode>) {
+        super(...a);
+        this.port.addEventListener('message', ({ data }) => { const w = window as any; if (data.silabas) w.sil = new TextDecoder().decode(data.silabas).split('\n'); else { w.pico = Math.max(w.pico ?? 0, data.nivel); w.pos = data.pos; } });
+      }
+    };
+  });
+  await page.goto('/AuroraLab');
+  await page.locator('#vb-sola').click();
+  await page.locator('#vb-letra').fill('El niño canta una canción');
+  await page.locator('#vb-letra').press('Enter');
+  await expect.poll(() => page.evaluate(() => (window as any).pos ?? -1), { timeout: 15_000 }).toBeGreaterThan(4);
+  expect(await page.evaluate(() => (window as any).sil)).toEqual(['El', 'ni', 'ño', 'can', 'ta', 'u', 'na', 'can', 'ción']);
+  expect(await page.evaluate(() => (window as any).pico)).toBeGreaterThan(0.02);
+  await page.getByRole('button', { name: 'Robot' }).click();
+  await expect(page.locator('#vb-tocar')).toHaveAttribute('aria-pressed', 'true');
+  // Escuchar Ácida lo detiene, y sin letra no intenta cantar.
+  await page.locator('#ac-tocar').click();
+  await expect(page.locator('#vb-tocar')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#vb-letra').fill('  ');
+  await page.locator('#vb-tocar').click();
+  await expect(page.locator('#vb-aviso')).toHaveText('Escribe primero lo que quieres oír.');
+  expect(errores).toEqual([]);
+});
+
 test('AuroraLab ofrece el sistema de quien visita y cada descarga existe', async ({ browser, baseURL }) => {
   const reglas = readFileSync('public/_redirects', 'utf8');
   for (const [ua, texto] of [['Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Windows'], ['Mozilla/5.0 (X11; Linux x86_64)', 'Linux'], ['Mozilla/5.0 (Linux; Android 14)', 'Android']]) {

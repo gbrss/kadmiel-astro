@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import AcidaWeb from '../components/AcidaWeb.astro';
 import BandaWeb from '../components/BandaWeb.astro';
+import VerboWeb from '../components/VerboWeb.astro';
 
 const REPO = 'https://github.com/gbrss/AuroraLab';
 const sistemas = [
@@ -11,7 +12,7 @@ const sistemas = [
 ];
 const funciones = [
   { t: 'Importa canciones MIDI', d: 'Un archivo .mid entra como canción, y cada parte suena con su instrumento grabado.', i: 'M12 3v12M8 11l4 4 4-4M4 13v7h16v-7' },
-  { t: 'Diez máquinas propias', d: 'Bajo ácido, batería, FM, órgano, 8 bits, un sampler y más. Hasta 14 a la vez.', i: 'M4 5h16v14H4zM4 12h16M12 5v14' },
+  { t: 'Once máquinas propias', d: 'Bajo ácido, batería, FM, órgano, 8 bits, un sampler, una voz y más. Hasta 14 a la vez.', i: 'M4 5h16v14H4zM4 12h16M12 5v14' },
   { t: 'Tus propios sonidos', d: 'Importa un audio o graba tu voz, y tócalo en el teclado. La app reconoce la nota y busca el bucle.', i: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21' },
   { t: 'Tu controlador USB', d: 'Conecta un teclado MIDI y toca. Asigna sus perillas a las de la app con un toque.', i: 'M3 6h18v12H3zM8 6v7M12 6v7M16 6v7' },
   { t: 'Canciones completas', d: 'Arma la línea de tiempo con patrones, repite una zona y mezcla cada máquina en su canal.', i: 'M3 6h8v4H3zM9 14h12v4H9zM15 6h6v4h-6z' },
@@ -30,11 +31,13 @@ const maquinas = [
   { n: 'Fibra', d: 'Guitarras, arpa y violín', c: '#9fe36b', a: '#24502b', b: '#0a1716', i: 'M4 5c5 5 11 5 16 0M4 12h16M4 19c5-5 11-5 16 0' },
   { n: 'Marea', d: 'Siete sierras para acordes enormes', c: '#55bffa', a: '#134a78', b: '#081227', i: 'M2 9l6-4v8l6-4v8l6-4M2 17l6-3' },
   { n: 'Píxel', d: 'Sonido de consola, escrito con fórmulas', c: '#ffd95e', a: '#56470f', b: '#181207', i: 'M4 16v-4h4V8h4v4h4v4h4' },
+  { n: 'Verbo', d: 'Una voz que canta tu letra, y vocoder', c: '#ff9dc2', a: '#6a2350', b: '#1b0a1e', i: 'M2.500 12c3-4 5.500-5.500 7.500-5.500 1 0 1.500.700 2 .700s1-.700 2-.700c2 0 4.500 1.500 7.500 5.500-3 4-6 6-9.500 6s-6.500-2-9.500-6zM2.500 12c4 1.200 15 1.200 19 0' },
   { n: 'Cinta', d: '36 instrumentos grabados, y los sonidos que tú traigas', c: '#f1ddb8', a: '#51453f', b: '#151018', i: 'M3 6h18v12H3zM6 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
 ];
 const vistas = [
   { id: 'cancion', n: 'Canción', d: 'Los patrones de cada máquina, uno tras otro.' },
   { id: 'cinta-editor', n: 'Cinta', d: 'La onda con su comienzo, su final y su bucle, y qué teclas toca cada grabación.' },
+  { id: 'verbo-notas', n: 'Verbo', d: 'Cada nota lleva escrita la sílaba que canta.' },
   { id: 'velo', n: 'Velo', d: 'Dibujas las 16 barras y el sonido cambia mientras tocas.' },
   { id: 'cobre', n: 'Cobre', d: 'Cuatro operadores FM y el dibujo de cómo se conectan.' },
   { id: 'giro', n: 'Giro', d: 'Nueve barras que se mueven pasando el dedo.' },
@@ -75,7 +78,7 @@ const year = new Date().getFullYear();
             <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.5.0</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
+          <p class="al-nota">Versión <span id="al-version">0.6.0</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
         <div class="al-tel"><img src="/auroralab/acida-4.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
@@ -84,7 +87,7 @@ const year = new Date().getFullYear();
     <section id="probar" class="al-sec">
       <div class="al-ancho">
         <h2>Tócala antes de descargarla</h2>
-        <p class="al-bajada">Esta es Ácida, una de sus diez máquinas, y suena en vivo. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
+        <p class="al-bajada">Esta es Ácida, una de sus once máquinas, y suena en vivo. Pulsa Escuchar, elige un preset y mueve el Corte.</p>
         <AcidaWeb />
       </div>
     </section>
@@ -97,9 +100,17 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
+    <section class="al-sec" id="cantar">
+      <div class="al-ancho">
+        <h2>Escríbele algo y lo canta</h2>
+        <p class="al-bajada">Verbo es una voz calculada desde cero: no hay nadie grabado. En la app eliges la melodía, le das forma a la boca y también puede cantar con tu propia voz.</p>
+        <VerboWeb />
+      </div>
+    </section>
+
     <section class="al-sec">
       <div class="al-ancho">
-        <h2>Diez máquinas para tocar</h2>
+        <h2>Once máquinas para tocar</h2>
         <p class="al-bajada">Cada una suena distinto y trae sus propios presets. Combina hasta 14 en una canción.</p>
         <ul class="al-maq">
           {maquinas.map((m) => (

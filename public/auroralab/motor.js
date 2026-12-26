@@ -10,11 +10,19 @@ class AuroraLab extends AudioWorkletProcessor {
     this.m._initialize();
     this.m.preparar(sampleRate);
     this.n = 0;
-    this.port.onmessage = ({ data: [que, a, b] }) => {
+    this.port.onmessage = ({ data: [que, a, b, c] }) => {
       if (que === 'patron') {
         new Float32Array(this.m.memory.buffer, this.m.bufferNotas(), 1024).set(a);
         this.m.patron(1, a.length / 4);
-      } else this.m[que](a, b);
+      } else if (que === 'patronDe') {
+        new Float32Array(this.m.memory.buffer, this.m.bufferNotasDe(), 1280).set(c);
+        this.m.patronDe(a, b, c.length / 5);
+      } else if (que === 'letra') {
+        // Aquí no existe TextEncoder: el texto llega y se va en bytes.
+        new Uint8Array(this.m.memory.buffer, this.m.bufferTexto(), 4096).set(b);
+        const n = this.m.letra(a, b.length);
+        this.port.postMessage({ silabas: new Uint8Array(this.m.memory.buffer, this.m.bufferTexto(), n).slice() });
+      } else this.m[que](a, b, c);
     };
   }
   process(_, [sal]) {

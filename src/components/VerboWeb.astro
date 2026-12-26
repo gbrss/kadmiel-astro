@@ -1,0 +1,189 @@
+---
+// Verbo canta aquí mismo lo que escriba quien visita, con el motor de la app (public/auroralab/motor.wasm).
+const voces = ['Mujer', 'Hombre', 'Niño', 'Robot', 'Coral', 'Gigante', 'Susurro'];
+---
+
+<div class="verbo" id="verbo">
+  <div class="vb-escena">
+    <canvas id="vb-boca" aria-hidden="true"></canvas>
+    <canvas id="vb-notas" aria-hidden="true"></canvas>
+  </div>
+  <form id="vb-form">
+    <input id="vb-letra" type="text" maxlength="90" autocomplete="off" enterkeyhint="go" aria-label="Lo que va a cantar" value="Hola, soy Verbo y canto lo que tú me escribas" />
+    <button type="submit" id="vb-tocar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4.500v15l12.500-7.500z" /><path class="s" d="M6 6h12v12H6z" /></svg><span>Que lo cante</span></button>
+  </form>
+  <div class="vb-voces" role="group" aria-label="Voz">
+    {voces.map((n, i) => <button type="button" data-voz={i} aria-pressed={i === 0 ? 'true' : 'false'}>{n}</button>)}
+  </div>
+  <div class="vb-pie">
+    <p id="vb-aviso" role="status">Escribe algo en español y elige quién lo canta.</p>
+    <button type="button" id="vb-otra">Otra melodía</button>
+    <button type="button" id="vb-sola" aria-pressed="false">Solo la voz</button>
+  </div>
+</div>
+
+<script>
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const VERBO = 0, PAD = 1, CUERDA = 2, CAJA = 3, VOL = 96, ESPACIO = 102, MUDO = 103;
+  // Los parámetros son los de cada preset de la app; `centro` es la nota donde esa voz está cómoda.
+  type Voz = { centro: number; coro?: boolean; v: Record<number, number> };
+  const VOCES: Voz[] = [
+    { centro: 64, v: { 3: 0.6, 4: 0.4, 5: 0.85, 6: 0.2, 13: 0.42 } },
+    { centro: 53, v: { 3: 0.46, 4: 0.4, 5: 0.85, 6: 0.13, 13: 0.4 } },
+    { centro: 67, v: { 3: 0.72, 4: 0.42, 5: 1, 6: 0.18, 13: 0.2 } },
+    { centro: 52, v: { 3: 0.5, 4: 0.62, 5: 0, 6: 0.03, 13: 0, 11: 0 } },
+    { centro: 57, coro: true, v: { 3: 0.53, 4: 0.42, 5: 0.8, 6: 0.18, 9: 0.7, 19: 1, 13: 0.35, 14: 0.12, 15: 0.35 } },
+    { centro: 43, v: { 3: 0.3, 4: 0.45, 5: 0.7, 6: 0.1, 10: 0.3, 13: 0.25 } },
+    { centro: 57, v: { 3: 0.52, 5: 1, 6: 1 } },
+  ];
+  const INICIAL = [0, 0, 0, 0.5, 0.5, 0.5, 0.12, 0.5, 0.45, 0, 0, 0.12, 0.45, 0.35, 0.02, 0.18, 0.5, 1, 0, 0.5, 0.75];
+  const ARPA = [48, 85, 84, 80, 4, 22, 0, 12, 82, 0, 75, 72];
+  const ACORDES = [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]], ESCALA = [0, 2, 4, 7, 9];
+  type Nota = { i: number; l: number; n: number; s: number };
+
+  let ctx: AudioContext | null = null, nodo: AudioWorkletNode | null = null, cargando: Promise<void> | null = null, alLlegar: ((s: string[]) => void) | null = null;
+  let sonando = false, sola = false, voz = 0, semilla = 3, pos = -1, nivel = 0, compases = 3, silabas = ['Ho', 'la', 'soy', 'Ver', 'bo', 'y', 'can', 'to', 'lo', 'que', 'tú', 'mes', 'cri', 'bas'], notas: Nota[] = [], pedido = 0;
+  const boton = $<HTMLButtonElement>('#vb-tocar'), campo = $<HTMLInputElement>('#vb-letra'), aviso = $<HTMLElement>('#vb-aviso');
+  const enviar = (...m: unknown[]) => nodo?.port.postMessage(m);
+
+  // Una melodía para esas sílabas: notas del acorde en los tiempos fuertes, y pasos cortos entre ellas.
+  function componer() {
+    let a = semilla * 7919 + silabas.length; const azar = () => ((a = (a * 16807) % 2147483647) - 1) / 2147483646;
+    const c = VOCES[voz].centro, n = silabas.length; let t = 0, antes = c + 3;
+    notas = silabas.map((_, k) => {
+      const l = k === n - 1 ? Math.max(4, 16 - (t % 16)) : 2, ac = ACORDES[Math.floor(t / 16) % 4], fuerte = t % 8 === 0 || k === n - 1, sirven: number[] = [];
+      for (let q = c - 4; q <= c + 9; q++) if (fuerte ? ac.some((x) => (q - x) % 12 === 0) : ESCALA.includes(((q % 12) + 12) % 12)) sirven.push(q);
+      const meta = antes + (azar() - 0.5) * 9 + (c + 2.5 - antes) * 0.25;
+      antes = sirven.reduce((m, q) => (Math.abs(q - meta) < Math.abs(m - meta) ? q : m), sirven[0]);
+      const r = { i: t, l, n: antes, s: k }; t += l; return r;
+    });
+    compases = Math.min(8, Math.max(1, Math.ceil(t / 16)));
+  }
+  function mandar() {
+    const p = VOCES[voz], plano = (l: number[][]) => new Float32Array(l.flat());
+    INICIAL.forEach((v, i) => enviar('paramDe', VERBO, i, p.v[i] ?? v));
+    const canta: number[][] = [];
+    for (const x of notas) {
+      canta.push([x.i, x.l - 0.15, x.n, 0.9, x.s]);
+      if (p.coro) { const ac = ACORDES[Math.floor(x.i / 16) % 4]; let q = x.n, van = 0; while (van < 2) { q--; if (ac.some((y) => (q - y) % 12 === 0)) { canta.push([x.i, x.l - 0.15, q, 0.8, x.s]); van++; } } }
+    }
+    enviar('patronDe', VERBO, compases, plano(canta));
+    const pad: number[][] = [], cuerda: number[][] = [], caja: number[][] = [];
+    for (let b = 0; b < compases; b++) {
+      const ac = ACORDES[b % 4]; ac.forEach((n) => pad.push([b * 16, 15.7, n, 0.6, -1]));
+      [0, 1, 2, 3, 2, 1, 2, 1].forEach((k, i) => cuerda.push([b * 16 + i * 2, 1.9, (k < 3 ? ac[k] : ac[0] + 12) + 12, i % 4 ? 0.45 : 0.7, -1]));
+      caja.push([b * 16, 1, 36, 0.8, -1], [b * 16 + 8, 1, 36, 0.6, -1], ...[2, 6, 10, 14].map((i) => [b * 16 + i, 1, 42, 0.35, -1]));
+    }
+    enviar('patronDe', PAD, compases, plano(pad)); enviar('patronDe', CUERDA, compases, plano(cuerda)); enviar('patronDe', CAJA, compases, plano(caja));
+  }
+  const callar = () => [PAD, CUERDA, CAJA].forEach((t) => enviar('paramDe', t, MUDO, sola ? 1 : 0));
+
+  function despertar(): Promise<void> {
+    if (ctx) { ctx.resume(); return cargando!; }
+    ctx = new AudioContext({ latencyHint: 'interactive' }); ctx.resume();
+    return (cargando = (async () => {
+      const [wasm] = await Promise.all([fetch('/auroralab/motor.wasm').then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }), ctx!.audioWorklet.addModule('/auroralab/motor.js')]);
+      nodo = new AudioWorkletNode(ctx!, 'auroralab', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm } });
+      nodo.port.onmessage = ({ data }) => {
+        if (data.silabas) { const t = new TextDecoder().decode(data.silabas); alLlegar?.(t ? t.split('\n') : []); return; }
+        pos = data.pos; nivel = data.nivel;
+      };
+      [11, 4, 7, 2].forEach((t, i) => enviar('maquina', i, t));
+      ARPA.forEach((v, i) => enviar('paramDe', CUERDA, i, v / 100));
+      [[VERBO, 0.86, 0.3], [PAD, 0.5, 0.3], [CUERDA, 0.52, 0.35], [CAJA, 0.55, 0.1]].forEach(([t, v, e]) => { enviar('paramDe', t, VOL, v); enviar('paramDe', t, ESPACIO, e); });
+      enviar('tempo', 92); callar(); nodo.connect(ctx!.destination);
+    })().catch((e) => { ctx?.close(); ctx = null; throw e; }));
+  }
+  function pintarBoton() { boton.setAttribute('aria-pressed', String(sonando)); boton.querySelector('span')!.textContent = sonando ? 'Detener' : 'Que lo cante'; }
+  function parar() { sonando = false; enviar('detener'); pos = -1; pintarBoton(); }
+  async function cantar() {
+    const mio = ++pedido, t = campo.value.trim();
+    if (!t) { aviso.textContent = 'Escribe primero lo que quieres oír.'; campo.focus(); return; }
+    document.dispatchEvent(new CustomEvent('al-suena', { detail: 'verbo' })); sonando = true; pintarBoton(); animar();
+    try { await despertar(); } catch { aviso.textContent = 'Este navegador no pudo cargar el motor. Prueba con una versión más nueva.'; if (mio === pedido) parar(); return; }
+    const s = await new Promise<string[]>((r) => { alLlegar = r; enviar('letra', VERBO, new TextEncoder().encode(t)); });
+    if (mio !== pedido || !sonando) return;
+    if (!s.length) { aviso.textContent = 'No encontré sílabas para cantar. Prueba con palabras.'; parar(); return; }
+    silabas = s; componer(); mandar(); enviar('detener'); enviar('tocar');
+    aviso.textContent = 'Cambia la voz mientras canta, o escribe otra frase.';
+  }
+  $<HTMLFormElement>('#vb-form').addEventListener('submit', (e) => { e.preventDefault(); if (sonando) parar(); else { campo.blur(); cantar(); } });
+  // Si se corrige la frase mientras canta, la nueva entra sola al dejar de escribir.
+  let espera = 0; campo.addEventListener('input', () => { clearTimeout(espera); if (sonando) espera = window.setTimeout(() => { if (sonando && campo.value.trim()) cantar(); }, 900); });
+  const bv = [...document.querySelectorAll<HTMLButtonElement>('[data-voz]')];
+  bv.forEach((b, i) => b.addEventListener('click', () => {
+    voz = i; bv.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); componer();
+    if (sonando) mandar(); else cantar(); animar();
+  }));
+  $('#vb-otra').addEventListener('click', () => { semilla = (semilla % 97) + 1; componer(); if (sonando) mandar(); else cantar(); animar(); });
+  $('#vb-sola').addEventListener('click', (e) => { sola = !sola; (e.currentTarget as HTMLElement).setAttribute('aria-pressed', String(sola)); callar(); });
+  document.addEventListener('al-suena', (e) => { if ((e as CustomEvent).detail !== 'verbo' && sonando) parar(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sonando) parar(); });
+
+  // Dibujo: la boca toma la forma de la vocal, y las notas muestran su sílaba.
+  const cb = $<HTMLCanvasElement>('#vb-boca'), cn = $<HTMLCanvasElement>('#vb-notas'), xb = cb.getContext('2d')!, xn = cn.getContext('2d')!;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FORMA: Record<string, [number, number]> = { a: [1, 0.8], e: [0.6, 0.95], i: [0.32, 1], o: [0.8, 0.5], u: [0.42, 0.36] };
+  let abre = 0, alta = 0.7, ancha = 0.8, corrido = 0;
+  function medida(c: HTMLCanvasElement, x: CanvasRenderingContext2D) {
+    const d = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h); return [w, h];
+  }
+  function cuadro(ms: number) {
+    const t = ms / 1000, p = pos >= 0 ? pos % (compases * 16) : -1, dice = notas.find((x) => p >= x.i && p < x.i + x.l - 0.2);
+    const v = dice ? [...silabas[dice.s].normalize('NFD').toLowerCase()].filter((q) => q in FORMA).pop() ?? 'e' : '';
+    const [fa, fw] = v ? FORMA[v] : [0.4, 0.78];
+    abre += ((dice ? 0.75 + Math.min(0.25, nivel) : 0) - abre) * 0.35; alta += (fa - alta) * 0.35; ancha += (fw - ancha) * 0.35;
+    const [w, h] = medida(cb, xb), cx = w / 2, cy = h / 2;
+    xb.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const r = Math.min(w, h) * (0.42 + 0.13 * i + 0.16 * abre + 0.02 * Math.sin(t * 1.3 + i)), g = xb.createRadialGradient(cx, cy, r * 0.2, cx, cy, r); g.addColorStop(0, `rgba(${['255,143,184', '168,85,247', '124,134,255'][i]},${0.16 + 0.22 * abre})`); g.addColorStop(1, 'rgba(0,0,0,0)'); xb.fillStyle = g; xb.fillRect(0, 0, w, h); }
+    xb.globalCompositeOperation = 'source-over';
+    const e = Math.min(w, h * 1.45) * 0.8, bw = e * (0.62 + 0.34 * ancha * Math.max(abre, 0.35) - 0.06), bh = e * 0.68 * (0.12 + 0.88 * alta * abre) * (1 + (quieto ? 0 : 0.03 * Math.sin(t * 2)));
+    const labio = (k: number, m: number) => { const a = (bw * k) / 2, b = (bh * m) / 2 + (k > 1 ? e * 0.045 : 0); xb.beginPath(); xb.moveTo(cx - a, cy); xb.bezierCurveTo(cx - a * 0.55, cy - b * 1.25, cx - a * 0.12, cy - b * 1.05, cx, cy - b * 0.86); xb.bezierCurveTo(cx + a * 0.12, cy - b * 1.05, cx + a * 0.55, cy - b * 1.25, cx + a, cy); xb.bezierCurveTo(cx + a * 0.5, cy + b * 1.35, cx - a * 0.5, cy + b * 1.35, cx - a, cy); xb.closePath(); };
+    labio(1.17, 1.18); const g = xb.createLinearGradient(0, cy - bh * 0.7 - 20, 0, cy + bh * 0.8 + 20); g.addColorStop(0, '#ff5f9c'); g.addColorStop(0.5, '#d23f86'); g.addColorStop(1, '#ff9dc2'); xb.fillStyle = g; xb.shadowColor = '#ff8fb8'; xb.shadowBlur = 18 + 26 * abre; xb.fill(); xb.shadowBlur = 0;
+    labio(1, 1); xb.fillStyle = '#1b0410'; xb.fill(); xb.save(); xb.clip();
+    if (abre > 0.15) { xb.fillStyle = '#fff4fa'; xb.beginPath(); xb.roundRect(cx - bw * 0.31, cy - bh * 0.72, bw * 0.62, bh * 0.36, 7); xb.fill(); xb.fillStyle = '#e0527f'; xb.beginPath(); xb.ellipse(cx, cy + bh * 0.52, bw * 0.27, bh * 0.28, 0, 0, 7); xb.fill(); }
+    xb.restore();
+
+    const [W, H] = medida(cn, xn), total = compases * 16, ven = Math.min(total, W < 520 ? 16 : 32), px = W / ven, ns = notas.map((x) => x.n), lo = Math.min(...ns), hi = Math.max(...ns), ch = W < 520 ? 30 : 34;
+    const meta = p < 0 ? 0 : Math.max(0, Math.min(total - ven, p - ven * 0.4)); corrido += (meta - corrido) * (quieto || Math.abs(meta - corrido) > 12 ? 1 : 0.12);
+    for (let i = Math.ceil(corrido / 4) * 4; i <= corrido + ven; i += 4) { xn.fillStyle = i % 16 ? 'rgba(255,190,215,.10)' : 'rgba(255,190,215,.30)'; xn.fillRect((i - corrido) * px, 0, 1, H); }
+    if (p >= 0) { xn.fillStyle = '#fff'; xn.fillRect((p - corrido) * px - 1, 0, 2, H); }
+    xn.font = `${W < 520 ? 17 : 19}px SairaA, sans-serif`; xn.textBaseline = 'middle';
+    for (const x of notas) {
+      const X = (x.i - corrido) * px + 2, Y = H - 16 - ch - ((x.n - lo) / Math.max(1, hi - lo)) * (H - ch - 32), A = x.l * px - 4, on = x === dice; if (X + A < 0 || X > W) continue;
+      xn.fillStyle = on ? '#fff' : `rgba(255,143,184,${p >= 0 && p > x.i ? 0.5 : 0.88})`; if (on) { xn.shadowColor = '#ff8fb8'; xn.shadowBlur = 22; }
+      xn.beginPath(); xn.roundRect(X, Y, A, ch - 2, 8); xn.fill(); xn.shadowBlur = 0;
+      xn.save(); xn.beginPath(); xn.rect(X, Y, A - 2, ch); xn.clip(); xn.fillStyle = '#2a0718'; xn.fillText(silabas[x.s], X + 7, Y + ch / 2); xn.restore();
+    }
+  }
+  let visible = false, anda = false;
+  function vuelta(ms: number) { cuadro(ms); if (visible && (!quieto || sonando)) requestAnimationFrame(vuelta); else anda = false; }
+  function animar() { if (!anda) { anda = true; requestAnimationFrame(vuelta); } }
+  componer();
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) animar(); }).observe($('#verbo'));
+  addEventListener('resize', animar); document.fonts.ready.then(animar);
+</script>
+
+<style>
+  .verbo { margin-top: 28px; padding: 14px; border-radius: 24px; background: linear-gradient(140deg, #6a2350, #1b0a1e 78%); display: grid; gap: 12px; }
+  .vb-escena { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 12px; height: 300px; }
+  canvas { width: 100%; height: 100%; min-height: 0; border-radius: 16px; background: #0a0309; }
+  #vb-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  #vb-letra { min-width: 0; height: 68px; padding: 0 22px; border-radius: 16px; border: 2px solid #ff8fb8; background: #0a0309; color: #fff; font: 600 1.25rem Saira, sans-serif; }
+  #vb-letra:focus { outline: 3px solid #fff; outline-offset: 2px; }
+  #vb-tocar { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 68px; padding: 0 28px; border-radius: 16px; background: #ff8fb8; color: #1b0410; font-weight: 600; font-size: 1.2rem; cursor: pointer; transition: background 0.2s; }
+  #vb-tocar:hover { background: #ffb3cf; } #vb-tocar[aria-pressed='true'] { background: #fff; }
+  #vb-tocar svg { width: 28px; fill: currentColor; } .s { display: none; } [aria-pressed='true'] .s { display: block; } [aria-pressed='true'] .p { display: none; }
+  .vb-voces { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .vb-voces button, .vb-pie button { min-height: 52px; padding: 0 14px; border-radius: 12px; background: #3d1532; color: #ffe3ee; font-weight: 600; font-size: 1.08rem; cursor: pointer; transition: background 0.2s; }
+  .vb-voces button:hover, .vb-pie button:hover { background: #5d2149; }
+  .vb-voces button[aria-pressed='true'], .vb-pie button[aria-pressed='true'] { background: #ffc4da; color: #1b0410; }
+  .vb-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .vb-pie p { flex: 1 1 260px; margin: 0 8px; font-size: 1.05rem; color: #f3cfdf; } .vb-pie button { padding: 0 22px; }
+  @media (max-width: 760px) {
+    .verbo { padding: 10px; border-radius: 20px; } .vb-escena { grid-template-columns: minmax(0, 1fr); grid-template-rows: 190px 190px; height: auto; }
+    #vb-form { grid-template-columns: minmax(0, 1fr); gap: 10px; } #vb-letra { height: 60px; padding: 0 16px; font-size: 1.1rem; } #vb-tocar { min-height: 60px; }
+    .vb-voces { grid-template-columns: repeat(4, minmax(0, 1fr)); } .vb-voces button { padding: 0 4px; } .vb-pie button { flex: 1; } .vb-pie p { flex-basis: 100%; order: 2; text-align: center; margin: 4px; }
+  }
+</style>
