@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 const REPO = 'https://github.com/gbrss/Arcadelia';
 const APK = '/descargar/arcadelia-android';
 const equipos = [
-  { n: 'Android y Android TV', href: APK, b: 'Descargar APK', d: 'Abre el archivo y autoriza la instalación. Android 8 o superior.' },
+  { n: 'Android y Android TV', href: APK, b: 'Descargar APK', d: 'Abre el archivo y autoriza la instalación. Android 6 o superior.' },
   { n: 'Windows 10 u 11', href: '/descargar/arcadelia-windows', b: 'Descargar para Windows', d: 'Descomprime y abre Arcadelia.exe. Si Windows avisa, elige «Más información» y «Ejecutar de todas formas», y permite las redes privadas.' },
   { n: 'Linux', href: '/descargar/arcadelia-linux', b: 'Descargar para Linux', d: 'Descomprime y ejecuta Arcadelia/bin/Arcadelia.' },
 ];
@@ -59,7 +59,7 @@ const year = new Date().getFullYear();
             <a href={APK} class="ar-btn">Descargar para Android</a>
             <a href="#descargar" class="ar-btn sec">Windows y Linux</a>
           </div>
-          <p class="ar-nota">Versión <span id="ar-version">0.2.1</span> de prueba · Android 8 o superior</p>
+          <p class="ar-nota">Versión <span id="ar-version">0.2.2</span> de prueba · Android 6 o superior</p>
         </div>
         <div class="ar-moviles">
           <img src="/arcadelia/inicio.webp" alt="Pantalla de inicio de Arcadelia" width="540" height="1200" class="uno" fetchpriority="high" />
