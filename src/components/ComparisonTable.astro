@@ -1,4 +1,14 @@
 ---
+// En el celular cada fila se muestra como una ficha, con WordPress y Kadmiel lado a lado,
+// para que no haya que deslizar hacia el costado. Desde 768px es una tabla normal.
+// Los atributos role conservan la estructura de tabla para lectores de pantalla,
+// que algunos navegadores pierden al cambiar el display.
+const filas = [
+  { metrica: 'Tiempo de Carga Promedio', wordpress: '3.5 - 5.0 segundos', kadmiel: '0.5 - 0.8 segundos', mejora: '+85% más rápido' },
+  { metrica: 'Score Core Web Vitals', wordpress: '50 - 75 / 100', kadmiel: '95 - 100 / 100', mejora: 'Máxima Calificación' },
+  { metrica: 'Peso de la Página', wordpress: '2.5MB - 5.0MB', kadmiel: '150KB - 400KB', mejora: '90% más liviano' },
+  { metrica: 'Seguridad frente a Hackeos', wordpress: 'Vulnerable (Plugins, SQL)', kadmiel: 'Inviolable (Estático)', mejora: 'Sin Base de Datos Expuesta' },
+];
 ---
 <section id="comparativa" class="py-24 bg-slate-950 border-t border-slate-800/80">
   <div class="max-w-7xl mx-auto px-6">
@@ -7,41 +17,33 @@
       <p class="text-3xl md:text-4xl font-extrabold text-white">WordPress Tradicional vs Kadmiel (Astro JS)</p>
     </div>
 
-    <div class="overflow-x-auto">
-      <table class="w-full text-left border-collapse min-w-[600px]">
-        <thead>
-          <tr class="border-b border-slate-800">
-            <th class="py-4 px-6 text-slate-400 font-semibold text-sm">Métrica / Característica</th>
-            <th class="py-4 px-6 text-rose-400 font-bold text-base">WordPress Tradicional</th>
-            <th class="py-4 px-6 text-cyan-400 font-bold text-base">Kadmiel + Astro JS</th>
-            <th class="py-4 px-6 text-emerald-400 font-bold text-base">Mejora</th>
+    <div class="md:overflow-x-auto">
+      <table role="table" class="block md:table w-full text-left border-collapse">
+        <thead role="rowgroup" class="sr-only md:not-sr-only md:table-header-group!">
+          <tr role="row" class="border-b border-slate-800">
+            <th role="columnheader" class="py-4 px-6 text-slate-400 font-semibold text-sm">Métrica / Característica</th>
+            <th role="columnheader" class="py-4 px-6 text-rose-400 font-bold text-base">WordPress Tradicional</th>
+            <th role="columnheader" class="py-4 px-6 text-cyan-400 font-bold text-base">Kadmiel + Astro JS</th>
+            <th role="columnheader" class="py-4 px-6 text-emerald-400 font-bold text-base">Mejora</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-800/60 text-sm">
-          <tr>
-            <td class="py-5 px-6 font-semibold text-white">Tiempo de Carga Promedio</td>
-            <td class="py-5 px-6 text-slate-400">3.5 - 5.0 segundos</td>
-            <td class="py-5 px-6 text-cyan-300 font-bold">0.5 - 0.8 segundos</td>
-            <td class="py-5 px-6 text-emerald-400 font-bold">+85% más rápido</td>
-          </tr>
-          <tr>
-            <td class="py-5 px-6 font-semibold text-white">Score Core Web Vitals</td>
-            <td class="py-5 px-6 text-slate-400">50 - 75 / 100</td>
-            <td class="py-5 px-6 text-cyan-300 font-bold">95 - 100 / 100</td>
-            <td class="py-5 px-6 text-emerald-400 font-bold">Máxima Calificación</td>
-          </tr>
-          <tr>
-            <td class="py-5 px-6 font-semibold text-white">Peso de la Página</td>
-            <td class="py-5 px-6 text-slate-400">2.5MB - 5.0MB</td>
-            <td class="py-5 px-6 text-cyan-300 font-bold">150KB - 400KB</td>
-            <td class="py-5 px-6 text-emerald-400 font-bold">90% más liviano</td>
-          </tr>
-          <tr>
-            <td class="py-5 px-6 font-semibold text-white">Seguridad frente a Hackeos</td>
-            <td class="py-5 px-6 text-slate-400">Vulnerable (Plugins, SQL)</td>
-            <td class="py-5 px-6 text-cyan-300 font-bold">Inviolable (Estático)</td>
-            <td class="py-5 px-6 text-emerald-400 font-bold">Sin Base de Datos Expuesta</td>
-          </tr>
+        <tbody role="rowgroup" class="block md:table-row-group space-y-4 md:space-y-0 md:divide-y md:divide-slate-800/60 text-sm">
+          {filas.map((f) => (
+            <tr role="row" class="grid grid-cols-2 gap-x-3 gap-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 md:table-row md:rounded-none md:border-x-0 md:border-t-0 md:border-slate-800/60 md:last:border-b-0 md:bg-transparent md:p-0">
+              <td role="cell" class="col-span-2 font-semibold text-white text-base md:text-sm md:py-5 md:px-6">{f.metrica}</td>
+              <td role="cell" class="text-slate-400 md:py-5 md:px-6">
+                <span class="block mb-1 text-[11px] font-bold uppercase tracking-wider text-rose-400 md:hidden">WordPress</span>
+                {f.wordpress}
+              </td>
+              <td role="cell" class="text-cyan-300 font-bold md:py-5 md:px-6">
+                <span class="block mb-1 text-[11px] uppercase tracking-wider text-cyan-400 md:hidden">Kadmiel</span>
+                {f.kadmiel}
+              </td>
+              <td role="cell" class="col-span-2 border-t border-slate-800 pt-3 text-emerald-400 font-bold md:border-t-0 md:py-5 md:px-6">
+                <span class="sr-only md:hidden">Mejora: </span>{f.mejora}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
