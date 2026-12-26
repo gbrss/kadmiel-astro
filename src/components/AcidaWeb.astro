@@ -77,11 +77,12 @@ const presets = ['Neblina', 'Goma', 'Filo', 'Garúa', 'Ceniza', 'Turbina'];
     sonando = si;
     boton.setAttribute('aria-pressed', String(si));
     boton.querySelector('span')!.textContent = si ? 'Detener' : 'Escuchar';
-    if (si) { await despertar(); if (sonando) enviar('tocar'); } else { enviar('detener'); pos = -1; }
+    if (si) { document.dispatchEvent(new CustomEvent('al-suena', { detail: 'acida' })); await despertar(); if (sonando) enviar('tocar'); } else { enviar('detener'); pos = -1; }
     animar();
   }
   boton.addEventListener('click', () => tocar(!sonando));
   document.addEventListener('visibilitychange', () => { if (document.hidden && sonando) tocar(false); });
+  document.addEventListener('al-suena', (e) => { if ((e as CustomEvent).detail !== 'acida' && sonando) tocar(false); });
 
   // Perillas
   const perillas = [...document.querySelectorAll<HTMLElement>('.perilla')];

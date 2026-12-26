@@ -116,7 +116,7 @@ test('Ácida suena en la página de AuroraLab', async ({ page }) => {
     };
   });
   await page.goto('/AuroraLab');
-  await page.getByRole('button', { name: 'Escuchar' }).click();
+  await page.getByRole('button', { name: 'Escuchar', exact: true }).click();
   await expect.poll(() => page.evaluate(() => (window as any).pos ?? -1), { timeout: 10_000 }).toBeGreaterThan(4);
   expect(await page.evaluate(() => (window as any).pico)).toBeGreaterThan(0.02);
   await page.getByRole('button', { name: 'Filo' }).click();
@@ -124,6 +124,25 @@ test('Ácida suena en la página de AuroraLab', async ({ page }) => {
   await page.getByRole('button', { name: 'Detener' }).click();
   await expect.poll(() => page.evaluate(() => (window as any).pos)).toBe(-1);
   expect(errores).toEqual([]);
+});
+
+test('La banda de AuroraLab suena y cada instrumento se apaga solo', async ({ page }) => {
+  await page.goto('/AuroraLab');
+  const encendidos = () => page.locator('.bd-ins[aria-pressed="true"]').count();
+  await page.locator('.bd-ins[data-id="piano"]').click();
+  await expect(page.locator('.bd-ins.carga')).toHaveCount(0, { timeout: 15000 });
+  expect(await encendidos()).toBe(1);
+  // Suena de verdad: la tarjeta late con el nivel que mide el navegador.
+  await expect.poll(() => page.locator('.bd-ins[data-id="piano"]').evaluate((b) => +(b as HTMLElement).style.getPropertyValue('--n')), { timeout: 15000 }).toBeGreaterThan(0.05);
+  await page.locator('.bd-ins[data-id="piano"]').click();
+  expect(await encendidos()).toBe(0);
+  await page.locator('#bd-tocar').click();
+  await expect(page.locator('.bd-ins.carga')).toHaveCount(0, { timeout: 15000 });
+  expect(await encendidos()).toBe(8);
+  await expect(page.locator('#bd-aviso')).toHaveText('Toca un instrumento para encenderlo o apagarlo.');
+  // Ácida y la banda no se pisan.
+  await page.locator('#ac-tocar').click();
+  await expect(page.locator('#bd-tocar')).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('AuroraLab ofrece el sistema de quien visita y cada descarga existe', async ({ browser, baseURL }) => {

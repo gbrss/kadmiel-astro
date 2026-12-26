@@ -1,0 +1,127 @@
+---
+// Ocho instrumentos de Cinta tocando juntos. Los sonidos los grabó el motor de la app (public/auroralab/banda).
+const P = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
+const banda = [
+  { id: 'piano', n: 'Piano', c: '#7ff0e0', a: '#14464f', b: '#0a1424', i: `<path d="M7 15h50v34H7zM17 15v34M27 15v34M37 15v34M47 15v34"/><path d="M14 15h6v19h-6zM24 15h6v19h-6zM44 15h6v19h-6z" fill="currentColor"/>` },
+  { id: 'guitarra', n: 'Guitarra', c: '#f1ddb8', a: '#5a4531', b: '#171014', i: `<g transform="rotate(42 32 32)"><path d="M32 60c-9 0-14-5-14-12 0-4 4-6 4-10s-3-4-3-8c0-5 5-8 13-8s13 3 13 8c0 4-3 4-3 8s4 6 4 10c0 7-5 12-14 12zM30 22V5h4v17M28 5l1-5h6l1 5zM27 51h10"/><circle cx="32" cy="38" r="4.500"/></g>` },
+  { id: 'bajo', n: 'Bajo', c: '#a9b0ff', a: '#27307f', b: '#0c0e2c', i: `<g transform="rotate(42 32 32)"><path d="M32 60c-8 0-12-4-12-10 0-5 3-7 2-12-1-4-5-6-4-10 1-4 6-4 8 0 1 2 3 3 6 3s5-1 6-3c2-4 6-4 7 0s-3 6-4 10c-1 5 3 7 3 12 0 6-4 10-12 10zM30 31V2h4v29M26 3h4M26 7h4M26 11h4M26 15h4M26 42h12M26 49h12"/></g>` },
+  { id: 'bateria', n: 'Batería', c: '#c58bfa', a: '#3b1c6b', b: '#120a26', i: `<circle cx="32" cy="42" r="12"/><circle cx="32" cy="42" r="3.500"/><path d="M9 33h11v9H9zM44 33h11v9H44zM20 20h11v8H20zM33 20h11v8H33zM5 17l15-5M12 15v18M44 12l15 5M52 15v18"/>` },
+  { id: 'cuerdas', n: 'Cuerdas', c: '#ff9d8a', a: '#692e2b', b: '#1d0a12', i: `<g transform="rotate(42 32 32)"><path d="M32 60c-8 0-12-5-12-10 0-4 2-5 2-7 3-1 3-6 0-7-1-2-2-3-2-6 0-5 5-8 12-8s12 3 12 8c0 3-1 4-2 6-3 1-3 6 0 7 0 2 2 3 2 7 0 5-4 10-12 10zM32 40V4M29 3h6M27 41c-1.500 2-1.500 4 0 6M37 41c1.500 2 1.500 4 0 6M28 53h8"/></g><path d="M6 27l46 33"/>` },
+  { id: 'flauta', n: 'Flauta', c: '#9fe36b', a: '#24502b', b: '#0a1716', i: `<path d="M8 47L52 11a4 4 0 0 1 5 6L13 53a4 4 0 0 1-5-6zM41 20l5 6"/><circle cx="37" cy="29.500" r="1.200"/><circle cx="31" cy="34.500" r="1.200"/><circle cx="25" cy="39.500" r="1.200"/><circle cx="19" cy="44.500" r="1.200"/><path d="M46 45c3-3 7-3 10 0M43 52c4-4 10-4 14 0"/>` },
+  { id: 'vibrafono', n: 'Vibráfono', c: '#ffd95e', a: '#56470f', b: '#181207', i: `<path d="M8 20h6v34H8zM18 22h6v29h-6zM28 24h6v24h-6zM38 26h6v19h-6zM48 28h6v14h-6z"/><path d="M5 11l20 5M59 12L41 20"/><circle cx="27" cy="16.500" r="2.500" fill="currentColor"/><circle cx="39" cy="21" r="2.500" fill="currentColor"/>` },
+  { id: 'saxo', n: 'Saxofón', c: '#f2a26b', a: '#63361f', b: '#1c0d14', i: `<path d="M36 9h8l3 4M44 9c4 1 5 4 4 8l-7 27c-2 8-8 13-16 12-9-1-13-9-11-17l1-4M8 33l14 5M22 38c-2 6 0 9 3 9s5-2 6-6l6-24c1-3 0-5-1-8"/><path d="M39 22l5 1M37 29l5 1M35 36l5 1"/>` },
+];
+---
+
+<div class="banda" id="banda">
+  <div class="bd-cab">
+    <button type="button" id="bd-tocar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4.500v15l12.500-7.500z" /><path class="s" d="M6 6h12v12H6z" /></svg><span>Escuchar la banda</span></button>
+    <canvas id="bd-luz" aria-hidden="true"></canvas>
+  </div>
+  <ul>
+    {banda.map((x) => (
+      <li>
+        <button type="button" class="bd-ins" data-id={x.id} aria-pressed="false" style={`--c:${x.c};--a:${x.a};--b:${x.b}`}>
+          <svg viewBox="0 0 64 64" aria-hidden="true" set:html={`<g ${P}>${x.i}</g>`} />
+          <span class="bd-n">{x.n}</span>
+          <span class="bd-barras" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <p id="bd-aviso" role="status">Toca un instrumento para encenderlo o apagarlo.</p>
+</div>
+
+<script>
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  // Cada archivo trae un cuarto de segundo de más a cada lado: así el desfase que agrega el MP3 no se nota al repetir.
+  const VUELTA = 20, ANTES = 0.12;
+  type Voz = { b: HTMLButtonElement; on: boolean; gan?: GainNode; ojo?: AnalyserNode; carga?: Promise<void>; nivel: number };
+  const voces: Voz[] = [...document.querySelectorAll<HTMLButtonElement>('.bd-ins')].map((b) => ({ b, on: false, nivel: 0 }));
+  const boton = $<HTMLButtonElement>('#bd-tocar'), aviso = $<HTMLElement>('#bd-aviso'), luz = $<HTMLCanvasElement>('#bd-luz');
+  let ctx: AudioContext | null = null, salida: GainNode, t0 = 0, sonando = false;
+  const datos = new Uint8Array(128);
+
+  function cargar(v: Voz) {
+    return (v.carga ??= (async () => {
+      const r = await fetch(`/auroralab/banda/${v.b.dataset.id}.mp3`);
+      if (!r.ok) throw r.status;
+      const buf = await ctx!.decodeAudioData(await r.arrayBuffer());
+      const f = new AudioBufferSourceNode(ctx!, { buffer: buf, loop: true, loopStart: ANTES, loopEnd: ANTES + VUELTA });
+      v.gan = new GainNode(ctx!, { gain: 0 }); v.ojo = new AnalyserNode(ctx!, { fftSize: 256 });
+      f.connect(v.gan).connect(v.ojo).connect(salida);
+      const cuando = ctx!.currentTime + 0.03;
+      f.start(cuando, ANTES + ((cuando - t0) % VUELTA));
+    })().catch((e) => { v.carga = undefined; throw e; }));
+  }
+  const subir = (v: Voz) => v.gan?.gain.setTargetAtTime(v.on ? 1 : 0, ctx!.currentTime, 0.03);
+  function pintar() {
+    const alguno = sonando && voces.some((v) => v.on);
+    boton.setAttribute('aria-pressed', String(alguno)); boton.querySelector('span')!.textContent = alguno ? 'Detener' : 'Escuchar la banda';
+    voces.forEach((v) => v.b.setAttribute('aria-pressed', String(v.on && sonando)));
+  }
+  async function encender(cuales: Voz[]) {
+    ctx ??= (() => { const c = new AudioContext(); salida = new GainNode(c, { gain: 0.8 }); salida.connect(new DynamicsCompressorNode(c, { threshold: -3, ratio: 12, attack: 0.002, release: 0.1, knee: 2 })).connect(c.destination); t0 = c.currentTime; return c; })();
+    ctx.resume(); sonando = true; document.dispatchEvent(new CustomEvent('al-suena', { detail: 'banda' }));
+    cuales.forEach((v) => { v.on = true; v.b.classList.add('carga'); });
+    pintar(); animar();
+    const r = await Promise.allSettled(cuales.map((v) => cargar(v).then(() => { v.b.classList.remove('carga'); subir(v); })));
+    if (r.some((x) => x.status === 'rejected')) { aviso.textContent = 'No se pudo cargar el sonido. Revisa tu conexión y toca otra vez.'; cuales.forEach((v, i) => { v.b.classList.remove('carga'); if (r[i].status === 'rejected') v.on = false; }); pintar(); }
+  }
+  function detener() { sonando = false; voces.forEach((v) => { v.on = false; subir(v); }); pintar(); setTimeout(() => { if (!sonando) ctx?.suspend(); }, 250); }
+  boton.addEventListener('click', () => (sonando && voces.some((v) => v.on) ? detener() : encender(voces)));
+  voces.forEach((v) => v.b.addEventListener('click', () => {
+    if (!v.on) return encender([v]);
+    v.on = false; subir(v); pintar(); if (!voces.some((x) => x.on)) detener();
+  }));
+  document.addEventListener('al-suena', (e) => { if ((e as CustomEvent).detail !== 'banda' && sonando) detener(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && sonando) detener(); });
+
+  // Una cortina de aurora por instrumento, tan alta como suena.
+  const x = luz.getContext('2d')!, colores = voces.map((v) => getComputedStyle(v.b).getPropertyValue('--c').trim());
+  let anda = false;
+  function animar() { if (!anda) { anda = true; requestAnimationFrame(cuadro); } }
+  function cuadro(ms: number) {
+    let vivo = sonando;
+    voces.forEach((v) => {
+      let n = 0;
+      if (v.ojo && v.on) { v.ojo.getByteTimeDomainData(datos); for (const d of datos) n = Math.max(n, Math.abs(d - 128) / 128); }
+      v.nivel = Math.max(Math.min(1, Math.sqrt(n) * 1.25), v.nivel * 0.9); if (v.nivel < 0.01) v.nivel = 0; else vivo = true;
+      v.b.style.setProperty('--n', v.nivel.toFixed(3));
+    });
+    const w = Math.ceil(luz.clientWidth / 1.5), h = Math.ceil(luz.clientHeight / 1.5), t = ms / 1000;
+    if (luz.width !== w || luz.height !== h) { luz.width = w; luz.height = h; }
+    x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter';
+    for (let a = 0; a < w; a += 4) {
+      const p = (a / w) * voces.length - 0.5, i = Math.floor(p), k = p - i, q = (j: number) => voces[Math.min(voces.length - 1, Math.max(0, j))].nivel;
+      const n = q(i) * (1 - k) + q(i + 1) * k, l = h * (0.08 + 0.9 * n) * (0.82 + 0.18 * Math.sin(a * 0.11 + t * 3)), g = x.createLinearGradient(0, h - l, 0, h);
+      const c = colores[Math.min(voces.length - 1, Math.max(0, Math.round(p)))];
+      g.addColorStop(0, c + '00'); g.addColorStop(0.75, c + '88'); g.addColorStop(1, c + 'ee');
+      x.fillStyle = g; x.fillRect(a, h - l, 5, l);
+    }
+    if (vivo) requestAnimationFrame(cuadro); else anda = false;
+  }
+  requestAnimationFrame(cuadro);
+</script>
+
+<style>
+  .banda { margin-top: 28px; padding: 14px; border-radius: 24px; background: linear-gradient(140deg, #211c58, #0b0920); }
+  .bd-cab { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  #bd-tocar { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 0 28px; border-radius: 16px; background: #2dd4bf; color: #040309; font-weight: 600; font-size: 1.2rem; cursor: pointer; transition: background 0.2s; }
+  #bd-tocar:hover { background: #7ff0e0; } #bd-tocar[aria-pressed='true'] { background: #e9fffb; }
+  #bd-tocar svg { width: 30px; fill: currentColor; } .s { display: none; } [aria-pressed='true'] .s { display: block; } [aria-pressed='true'] .p { display: none; }
+  #bd-luz { width: 100%; height: 76px; border-radius: 16px; background: #040309; }
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .bd-ins { --n: 0; position: relative; overflow: hidden; width: 100%; height: 182px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 18px 20px; border-radius: 18px; background: linear-gradient(150deg, var(--a), var(--b)); color: #cfcbf1; cursor: pointer; transition: color 0.25s, box-shadow 0.25s; }
+  .bd-ins::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 26% 30%, var(--c), transparent 62%); opacity: calc(var(--n) * 0.5); }
+  .bd-ins svg { position: relative; width: 88px; color: #b9b3e2; transition: color 0.25s; transform: scale(calc(1 + var(--n) * 0.1)); transform-origin: 30% 60%; }
+  .bd-ins:hover svg { color: #e9fffb; } .bd-ins[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--c); } .bd-ins[aria-pressed='true'] svg { color: var(--c); }
+  .bd-n { position: relative; font-size: 1.25rem; font-weight: 700; color: #e9fffb; }
+  .bd-barras { position: absolute; right: 18px; bottom: 20px; display: flex; align-items: flex-end; gap: 4px; height: 44px; }
+  .bd-barras i { width: 5px; height: calc(4px + var(--n) * 40px * var(--k)); border-radius: 3px; background: var(--c); opacity: 0.35; } .bd-ins[aria-pressed='true'] .bd-barras i { opacity: 1; }
+  .bd-barras i:nth-child(1) { --k: 0.55; } .bd-barras i:nth-child(2) { --k: 0.9; } .bd-barras i:nth-child(3) { --k: 1; } .bd-barras i:nth-child(4) { --k: 0.75; } .bd-barras i:nth-child(5) { --k: 0.4; }
+  .bd-ins.carga .bd-n::after { content: '…'; }
+  #bd-aviso { margin: 14px 6px 2px; font-size: 1.05rem; color: #cfcbf1; }
+  @media (max-width: 760px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .bd-ins { height: 146px; padding: 14px 16px; } .bd-ins svg { width: 72px; } .bd-barras { right: 14px; top: 14px; bottom: auto; gap: 3px; } .bd-barras i { width: 4px; } .bd-cab { grid-template-columns: minmax(0, 1fr); } #bd-tocar { min-height: 60px; justify-content: center; } #bd-luz { height: 60px; } .banda { padding: 10px; } }
+  @media (prefers-reduced-motion: reduce) { .bd-ins svg { transform: none; } }
+</style>
