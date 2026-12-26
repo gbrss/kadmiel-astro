@@ -3,6 +3,11 @@ import Layout from '../layouts/Layout.astro';
 
 const REPO = 'https://github.com/gbrss/Arcadelia';
 const APK = '/descargar/arcadelia-android';
+const ayudas = [
+  { t: 'Sin Wi-Fi en casa', d: 'Comparte internet desde un Android (zona Wi-Fi) y conecta ahí la TV o el PC. Ese mismo teléfono puede ser un control. Jugar casi no gasta datos.', i: 'M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 19h.01M2 9.5a14 14 0 0 1 20 0' },
+  { t: 'En Windows', d: 'Marca la red como privada y permite Arcadelia cuando el firewall pregunte. Si la red queda como pública, Windows puede bloquear a los teléfonos.', i: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4' },
+  { t: 'El segundo teléfono', d: 'Algunos Android no dejan que los equipos conectados a su zona Wi-Fi se vean entre sí: entra el que comparte y el otro no. Prueba compartiendo desde el otro teléfono, o usa un Wi-Fi normal.', i: 'M4 4h7v16H4zM14 8h6v12h-6zM7 17h1M17 17h.01' },
+];
 const equipos = [
   { n: 'Android y Android TV', href: APK, b: 'Descargar APK', d: 'Abre el archivo y autoriza la instalación. Android 6 o superior.' },
   { n: 'Windows 10 u 11', href: '/descargar/arcadelia-windows', b: 'Descargar para Windows', d: 'Descomprime y abre Arcadelia.exe. Si Windows avisa, elige «Más información» y «Ejecutar de todas formas», y permite las redes privadas.' },
@@ -87,6 +92,15 @@ const year = new Date().getFullYear();
           <figure><img src="/arcadelia/sala.webp" alt="Arcadelia en un PC, con el código QR de la sala y un jugador conectado" width="1180" height="752" loading="lazy" decoding="async" /><figcaption>La pantalla: el juego y la sala</figcaption></figure>
           <figure><img src="/arcadelia/control.webp" alt="Un teléfono usado como control" width="540" height="1200" loading="lazy" decoding="async" /><figcaption>Tu teléfono: el control</figcaption></figure>
         </div>
+        <h3 class="ar-ayuda-t">Si un teléfono no logra entrar</h3>
+        <ul class="ar-func ar-ayuda">
+          {ayudas.map((a) => (
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={a.i} /></svg>
+              <div><h4>{a.t}</h4><p>{a.d}</p></div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -240,6 +254,9 @@ const year = new Date().getFullYear();
   .ar-func li:hover { transform: translateY(-6px); border-color: #2cc7d6; }
   .ar-func svg { flex: none; width: 34px; height: 34px; color: #2cc7d6; }
   .ar-func li:nth-child(3n+2) svg { color: #ff6b61; } .ar-func li:nth-child(3n) svg { color: #ffb35c; }
+  .ar-ayuda-t { margin-top: 44px; font-size: 1.35rem; }
+  .ar-ayuda { margin-top: 18px; }
+  .ar-ayuda h4 { font-size: 1.15rem; font-weight: 600; color: #fff7e6; line-height: 1.3; }
   .ar-func p { font-size: 1rem; margin-top: 4px; }
 
   .ar-sala { display: grid; gap: 28px; margin-top: 32px; align-items: center; justify-items: center; text-align: center; font-weight: 600; }
