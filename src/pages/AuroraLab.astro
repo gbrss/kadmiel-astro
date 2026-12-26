@@ -32,13 +32,13 @@ const maquinas = [
   { n: 'Marea', d: 'Siete sierras para acordes enormes', c: '#55bffa', a: '#134a78', b: '#081227', i: 'M2 9l6-4v8l6-4v8l6-4M2 17l6-3' },
   { n: 'Píxel', d: 'Sonido de consola, escrito con fórmulas', c: '#ffd95e', a: '#56470f', b: '#181207', i: 'M4 16v-4h4V8h4v4h4v4h4' },
   { n: 'Verbo', d: 'Una voz que canta tu letra, y vocoder', c: '#ff9dc2', a: '#6a2350', b: '#1b0a1e', i: 'M2.500 12c3-4 5.500-5.500 7.500-5.500 1 0 1.500.700 2 .700s1-.700 2-.700c2 0 4.500 1.500 7.500 5.500-3 4-6 6-9.500 6s-6.500-2-9.500-6zM2.500 12c4 1.200 15 1.200 19 0' },
-  { n: 'Trama', d: 'Modular: 26 módulos que unes con cables', c: '#bfd6f2', a: '#33445f', b: '#0a0f1b', i: 'M5 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M19 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M19 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M7 6c7 0 3 12 10 12M5 16v4M5 8c0 6 8 4 12-1' },
+  { n: 'Trama', d: 'Modular: 27 módulos que unes con cables', c: '#bfd6f2', a: '#33445f', b: '#0a0f1b', i: 'M5 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M19 16a2 2 0 1 0 0 4a2 2 0 1 0 0-4M19 4a2 2 0 1 0 0 4a2 2 0 1 0 0-4M7 6c7 0 3 12 10 12M5 16v4M5 8c0 6 8 4 12-1' },
   { n: 'Cinta', d: '36 instrumentos grabados, y los sonidos que tú traigas', c: '#f1ddb8', a: '#51453f', b: '#151018', i: 'M3 6h18v12H3zM6 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
 ];
 const vistas = [
   { id: 'cancion', n: 'Canción', d: 'Los patrones de cada máquina, uno tras otro.' },
   { id: 'cinta-editor', n: 'Cinta', d: 'La onda con su comienzo, su final y su bucle, y qué teclas toca cada grabación.' },
-  { id: 'trama-cables', n: 'Trama', d: 'Tiras un cable de un módulo a otro y el sonido cambia al instante.' },
+  { id: 'trama-arpegio', n: 'Trama', d: 'Módulos unidos con cables, y un arpegio que toca tus acordes nota por nota.' },
   { id: 'verbo-notas', n: 'Verbo', d: 'Cada nota lleva escrita la sílaba que canta.' },
   { id: 'velo', n: 'Velo', d: 'Dibujas las 16 barras y el sonido cambia mientras tocas.' },
   { id: 'cobre', n: 'Cobre', d: 'Cuatro operadores FM y el dibujo de cómo se conectan.' },
@@ -80,7 +80,7 @@ const year = new Date().getFullYear();
             <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.7.0</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
+          <p class="al-nota">Versión <span id="al-version">0.7.1</span> de prueba. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
         <div class="al-tel"><img src="/auroralab/acida-4.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
