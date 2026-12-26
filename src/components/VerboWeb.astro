@@ -42,7 +42,7 @@ const voces = ['Mujer', 'Hombre', 'Niño', 'Robot', 'Coral', 'Gigante', 'Susurro
   type Nota = { i: number; l: number; n: number; s: number };
 
   let ctx: AudioContext | null = null, nodo: AudioWorkletNode | null = null, cargando: Promise<void> | null = null, alLlegar: ((s: string[]) => void) | null = null;
-  let sonando = false, sola = false, voz = 0, semilla = 3, pos = -1, nivel = 0, compases = 3, silabas = ['Ho', 'la', 'soy', 'Ver', 'bo', 'y', 'can', 'to', 'lo', 'que', 'tú', 'mes', 'cri', 'bas'], notas: Nota[] = [], pedido = 0;
+  let sonando = false, sola = false, voz = 0, semilla = 3, pos = -1, nivel = 0, compases = 3, silabas = ['Ho', 'la', 'soy', 'Ver', 'bo', 'y', 'can', 'to', 'lo', 'que', 'tú', 'me', 'es', 'cri', 'bas'], notas: Nota[] = [], pedido = 0;
   const boton = $<HTMLButtonElement>('#vb-tocar'), campo = $<HTMLInputElement>('#vb-letra'), aviso = $<HTMLElement>('#vb-aviso');
   const enviar = (...m: unknown[]) => nodo?.port.postMessage(m);
 
