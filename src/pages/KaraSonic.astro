@@ -68,6 +68,12 @@ const grupos = [
   ] },
 ];
 
+const comunidad = [
+  ['🎤', 'Elige y canta', 'Tu PC prepara el audio con la letra, las voces y el estilo que otra persona ya corrigió.'],
+  ['⭐', 'Comparte la tuya', 'Las mejores versiones suben con los votos, y las mejoras dan crédito a la original.'],
+  ['☁️', 'Respalda tu trabajo', 'Tus letras, tiempos y estilos quedan en tu cuenta, en privado, si activas el respaldo.'],
+];
+
 const steps = [
   { t: 'Descarga KaraSonic.exe', d: 'Ponlo en su propia carpeta, por ejemplo C:\\KaraSonic.' },
   { t: 'Ábrelo', d: 'Como no está firmado, Windows puede mostrar una advertencia: pulsa "Más información" y luego "Ejecutar de todas formas".' },
@@ -93,6 +99,7 @@ const steps = [
       <nav class="flex items-center gap-5 text-sm font-semibold text-slate-300">
         <a href="#pantallas" class="hidden md:inline hover:text-cyan-400 transition-colors">Pantallas</a>
         <a href="#voces" class="hidden md:inline hover:text-cyan-400 transition-colors">Voces</a>
+        <a href="#comunidad" class="hidden md:inline hover:text-cyan-400 transition-colors">Comunidad</a>
         <a href="#funciones" class="hidden md:inline hover:text-cyan-400 transition-colors">Funciones</a>
         <a href="/software-libre" class="hover:text-cyan-400 transition-colors">Software libre</a>
         <a href="#descargar" class="hidden sm:inline-flex px-5 py-2.5 rounded-xl font-bold text-white bg-violet-600/90 hover:bg-violet-500 transition-colors">Descargar</a>
@@ -202,7 +209,7 @@ const steps = [
       <div class="aurora suave" aria-hidden="true"><i></i><i></i></div>
       <div class="relative max-w-6xl mx-auto px-6 grid lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] gap-12 items-center">
         <div>
-          <h2 class="rotulo">Nuevo · Hasta 4 voces</h2>
+          <h2 class="rotulo">Hasta 4 voces</h2>
           <p class="titulo mb-4">Cada quien sabe cuándo le toca</p>
           <p class="text-slate-400 leading-relaxed mb-8">Ponle nombre y color a cada cantante y marca quién canta cada línea. Cuando es el coro, «Todos».</p>
           <ul class="grid grid-cols-2 gap-3">
@@ -216,6 +223,30 @@ const steps = [
         </div>
         <div class="marco">
           <video data-auto muted loop playsinline preload="none" poster="/karasonic/voces.jpg" width="960" height="540" src="/karasonic/voces.mp4" aria-label="Video karaoke a cuatro voces"></video>
+        </div>
+      </div>
+    </section>
+
+    <section id="comunidad" class="comunidad py-28 scroll-mt-6 relative overflow-hidden">
+      <video class="fondo" data-auto muted loop playsinline preload="none" poster="/karasonic/p-escenario.jpg" width="480" height="270" src="/karasonic/p-escenario.mp4" aria-hidden="true"></video>
+      <div class="relative max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="rotulo">Nuevo · Comunidad</h2>
+          <p class="titulo mb-4">Alguien ya la dejó lista para cantar</p>
+          <p class="text-slate-300 leading-relaxed">Usa canciones que otra persona ya sincronizó, o comparte las tuyas. Es opcional y gratis.</p>
+        </div>
+        <ul class="grid md:grid-cols-3 gap-6">
+          {comunidad.map(([icono, t, d]) => (
+            <li class="tarjeta p-8">
+              <span class="orbe" aria-hidden="true">{icono}</span>
+              <h3 class="text-xl font-bold text-white mb-2">{t}</h3>
+              <p class="text-sm text-slate-300 leading-relaxed">{d}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="mt-12 text-center">
+          <a href="https://karasonic.kadmiel.cl" class="inline-flex px-9 py-4 rounded-2xl bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold shadow-lg shadow-violet-900/40 hover:scale-105 transition">Entrar a la comunidad</a>
+          <p class="mt-4 text-sm text-slate-400">Nunca se suben audio ni video.</p>
         </div>
       </div>
     </section>
@@ -269,7 +300,7 @@ const steps = [
       <div class="max-w-6xl mx-auto px-6">
         <div class="text-center max-w-2xl mx-auto mb-14">
           <h2 class="rotulo">Todo lo que hace</h2>
-          <p class="titulo">Sin anuncios, sin cuentas, sin pagos</p>
+          <p class="titulo">Sin anuncios, sin pagos, sin cuenta obligatoria</p>
         </div>
         <div class="grid lg:grid-cols-3 gap-6">
           {grupos.map((g) => (
@@ -449,6 +480,8 @@ const steps = [
   .orbe { display: inline-flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; margin-bottom: 1.1rem; border-radius: 1.25rem; font-size: 1.8rem; background: linear-gradient(135deg, rgba(124,58,237,.35), rgba(34,211,238,.2)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.09), 0 12px 30px -10px rgba(124,58,237,.7); animation: flota 5s ease-in-out infinite; }
   li:nth-child(2) .orbe { animation-delay: -1.2s; } li:nth-child(3) .orbe { animation-delay: -2.4s; } li:nth-child(4) .orbe { animation-delay: -3.6s; }
   .enlace { font-weight: 700; color: #67e8f9; }
+
+  .comunidad .fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; mask-image: linear-gradient(transparent, #000 25%, #000 70%, transparent); }
 
   .placa { position: absolute; left: 1rem; top: 1rem; padding: .4rem .85rem; border-radius: .75rem; background: rgba(5,7,13,.72); backdrop-filter: blur(8px); font-size: .85rem; color: #94a3b8; }
   .placa strong { color: #fff; }
