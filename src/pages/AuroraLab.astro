@@ -36,6 +36,8 @@ const maquinas = [
   { n: 'Cinta', d: '36 instrumentos grabados, y los sonidos que tú traigas', c: '#f1ddb8', a: '#51453f', b: '#151018', i: 'M3 6h18v12H3zM6 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
 ];
 const vistas = [
+  { id: 'ejemplos', n: 'Ejemplos', d: 'Canciones de house, reggaetón y cumbia para abrirlas y ver cómo se arman.' },
+  { id: 'probabilidad', n: 'Probabilidad', d: 'Cada nota puede sonar siempre o solo a veces, y Humanizar le quita lo mecánico.' },
   { id: 'mezcla-llena', n: 'Mezcla', d: 'Siete canales a la vista y el Máster a mano. Pon varias máquinas en Solo y las demás callan.' },
   { id: 'secciones', n: 'Canción', d: 'Marca la intro, el verso y el coro, y duplícalos o muévelos enteros.' },
   { id: 'acordes', n: 'Acordes', d: 'Con un dedo, los siete que calzan con la escala de tu canción.' },
@@ -53,7 +55,7 @@ const vistas = [
   { id: 'formulas', n: 'Píxel', d: 'Cambias una fórmula y el sonido responde de inmediato.' },
   { id: 'automatizacion', n: 'Automatización', d: 'La curva del filtro, justo debajo de las notas.' },
   { id: 'efectos', n: 'Efectos', d: 'Dos por máquina y dos para la salida final.' },
-  { id: 'master', n: 'Máster', d: 'Ecualizador y limitador para toda la canción, además del eco y el espacio.' },
+  { id: 'master', n: 'Máster', d: 'Un toque para el sonido final y un medidor de volumen percibido.' },
   { id: 'midi', n: 'Controlador', d: 'Reconoce tu teclado MIDI apenas lo conectas.' },
 ];
 const year = new Date().getFullYear();
@@ -86,9 +88,9 @@ const year = new Date().getFullYear();
             <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.10.0</span>. <a href="#descargar">Ver todos los sistemas</a></p>
+          <p class="al-nota">Versión <span id="al-version">0.11.0</span>. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
-        <div class="al-tel"><img src="/auroralab/acida-6.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
+        <div class="al-tel"><img src="/auroralab/acida-7.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
     </section>
 
@@ -146,7 +148,7 @@ const year = new Date().getFullYear();
           {vistas.map((v, i) => <button type="button" role="tab" id={`t-${v.id}`} aria-controls="al-panel" aria-selected={i === 0 ? 'true' : 'false'} data-id={v.id} data-d={v.d}>{v.n}</button>)}
         </div>
         <div class="al-tel plano" id="al-panel" role="tabpanel" aria-labelledby="t-cancion">
-          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-6.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
+          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-7.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
         </div>
         <p id="al-desc" class="al-bajada centro" aria-live="polite">{vistas[0].d}</p>
       </div>
