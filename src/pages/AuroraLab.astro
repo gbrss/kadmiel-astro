@@ -12,7 +12,7 @@ const sistemas = [
 ];
 const funciones = [
   { t: 'Importa canciones MIDI', d: 'Un archivo .mid entra como canción, y cada parte suena con su instrumento grabado.', i: 'M12 3v12M8 11l4 4 4-4M4 13v7h16v-7' },
-  { t: 'Ponle tus colores', d: 'Nueve skins, claras y oscuras, y un editor para hacer la tuya con cinco colores, cuatro estilos de perillas y una foto de fondo.', i: 'M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2-1-2 0-3.500 2-3.500H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM8 10.500v.1M12 7.500v.1M16 10.500v.1' },
+  { t: 'Ponle tus colores', d: 'Nueve temas, claros y oscuros, y un editor para hacer el tuyo con cinco colores, cuatro estilos de perillas y una foto de fondo.', i: 'M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2-1-2 0-3.500 2-3.500H18a3 3 0 0 0 3-3C21 7 17 3 12 3zM8 10.500v.1M12 7.500v.1M16 10.500v.1' },
   { t: 'Tus propios sonidos', d: 'Importa un audio o graba tu voz, y tócalo en el teclado. La app reconoce la nota y busca el bucle.', i: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21' },
   { t: 'Tu controlador o tu teclado', d: 'Toca con un controlador MIDI por USB y asigna sus perillas y botones, o usa el teclado del PC. Con una escala puesta, no hay notas fuera de lugar.', i: 'M3 6h18v12H3zM8 6v7M12 6v7M16 6v7' },
   { t: 'Canciones completas', d: 'Compases de 3/4 a 7/4, línea de tiempo con patrones, y compases que insertas o quitas donde quieras.', i: 'M3 6h8v4H3zM9 14h12v4H9zM15 6h6v4h-6z' },
@@ -36,10 +36,13 @@ const maquinas = [
   { n: 'Cinta', d: '36 instrumentos grabados, y los sonidos que tú traigas', c: '#f1ddb8', a: '#51453f', b: '#151018', i: 'M3 6h18v12H3zM6 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 11.500a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
 ];
 const vistas = [
-  { id: 'cancion', n: 'Canción', d: 'Los patrones de cada máquina, uno tras otro.' },
-  { id: 'estilos', n: 'Estilos', d: 'Ritmos de rock, cumbia, salsa, reggaetón y catorce estilos más, con base, variación y remate.' },
-  { id: 'skins', n: 'Skins', d: 'Nueve listas, claras y oscuras, y un editor para hacer la tuya.' },
-  { id: 'skin-foto', n: 'Tu skin', d: 'Con tus colores, tu estilo de perillas y una foto de fondo.' },
+  { id: 'mezcla-llena', n: 'Mezcla', d: 'Siete canales a la vista y el Máster a mano. Pon varias máquinas en Solo y las demás callan.' },
+  { id: 'secciones', n: 'Canción', d: 'Marca la intro, el verso y el coro, y duplícalos o muévelos enteros.' },
+  { id: 'acordes', n: 'Acordes', d: 'Con un dedo, los siete que calzan con la escala de tu canción.' },
+  { id: 'bombeo', n: 'Bombeo', d: 'Las máquinas que elijas le hacen espacio a cada bombo, como en el house y el reggaetón.' },
+  { id: 'estilos', n: 'Estilos', d: 'Ritmos, bajos y acordes de rock, cumbia, salsa, reggaetón y catorce estilos más.' },
+  { id: 'skins', n: 'Temas', d: 'Nueve listos, claros y oscuros, y un editor para hacer el tuyo.' },
+  { id: 'skin-foto', n: 'Tu tema', d: 'Con tus colores, tu estilo de perillas y una foto de fondo.' },
   { id: 'cinta-editor', n: 'Cinta', d: 'La onda con su comienzo, su final y su bucle, y qué teclas toca cada grabación.' },
   { id: 'trama-arpegio', n: 'Trama', d: 'Módulos unidos con cables, y un arpegio que toca tus acordes nota por nota.' },
   { id: 'verbo-notas', n: 'Verbo', d: 'Cada nota lleva escrita la sílaba que canta.' },
@@ -50,7 +53,6 @@ const vistas = [
   { id: 'formulas', n: 'Píxel', d: 'Cambias una fórmula y el sonido responde de inmediato.' },
   { id: 'automatizacion', n: 'Automatización', d: 'La curva del filtro, justo debajo de las notas.' },
   { id: 'efectos', n: 'Efectos', d: 'Dos por máquina y dos para la salida final.' },
-  { id: 'mezcla', n: 'Mezcla', d: 'Un canal por máquina, con ecualizador, eco, espacio y anchura.' },
   { id: 'master', n: 'Máster', d: 'Ecualizador y limitador para toda la canción, además del eco y el espacio.' },
   { id: 'midi', n: 'Controlador', d: 'Reconoce tu teclado MIDI apenas lo conectas.' },
 ];
@@ -84,9 +86,9 @@ const year = new Date().getFullYear();
             <a href={sistemas[0].a} class="al-btn" id="al-bajar">Descargar para Android</a>
             <a href="#probar" class="al-btn sec">Tocar aquí</a>
           </div>
-          <p class="al-nota">Versión <span id="al-version">0.9.0</span>. <a href="#descargar">Ver todos los sistemas</a></p>
+          <p class="al-nota">Versión <span id="al-version">0.10.0</span>. <a href="#descargar">Ver todos los sistemas</a></p>
         </div>
-        <div class="al-tel"><img src="/auroralab/acida-5.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
+        <div class="al-tel"><img src="/auroralab/acida-6.webp" alt="Ácida en AuroraLab: perillas, patrones y teclado" width="1400" height="630" fetchpriority="high" /></div>
       </div>
     </section>
 
@@ -144,7 +146,7 @@ const year = new Date().getFullYear();
           {vistas.map((v, i) => <button type="button" role="tab" id={`t-${v.id}`} aria-controls="al-panel" aria-selected={i === 0 ? 'true' : 'false'} data-id={v.id} data-d={v.d}>{v.n}</button>)}
         </div>
         <div class="al-tel plano" id="al-panel" role="tabpanel" aria-labelledby="t-cancion">
-          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-5.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
+          {vistas.map((v, i) => <img src={`/auroralab/${v.id}-6.webp`} alt={`Pantalla ${v.n} de AuroraLab`} width="1400" height="630" class={i === 0 ? 'si' : ''} data-id={v.id} loading="lazy" decoding="async" />)}
         </div>
         <p id="al-desc" class="al-bajada centro" aria-live="polite">{vistas[0].d}</p>
       </div>
