@@ -6,6 +6,8 @@
 /karasonic/ /KaraSonic 301
 /arcadelia /Arcadelia 301
 /arcadelia/ /Arcadelia 301
+/pachamama /Pachamama 301
+/pachamama/ /Pachamama 301
 
 /descargar/auroralab-android https://github.com/gbrss/AuroraLab/raw/apk/AuroraLab.apk 302
 /descargar/auroralab-windows https://github.com/gbrss/AuroraLab/releases/latest/download/AuroraLab-Windows.msi 302
@@ -20,3 +22,6 @@
 /descargar/arcadelia-linux https://github.com/gbrss/Arcadelia/releases/latest/download/Arcadelia-Linux.tar.gz 302
 /descargar/arcadelia-windows-instalador https://github.com/gbrss/Arcadelia/releases/latest/download/Arcadelia-Windows.msi 302
 /descargar/arcadelia-linux-deb https://github.com/gbrss/Arcadelia/releases/latest/download/Arcadelia-Linux.deb 302
+/descargar/pachamama-windows https://github.com/gbrss/Pachamama/releases/latest/download/pachamama_windows.exe 302
+/descargar/pachamama-linux https://github.com/gbrss/Pachamama/releases/latest/download/pachamama_linux.x86_64 302
+/descargar/pachamama-android https://github.com/gbrss/Pachamama/releases/latest/download/pachamama.apk 302
