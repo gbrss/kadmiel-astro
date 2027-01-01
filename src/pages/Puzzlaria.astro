@@ -1,0 +1,204 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPO = 'https://github.com/gbrss/puzzlaria';
+// Cuando el juego tenga dominio propio, basta con cambiar esta línea.
+const JUEGO = 'https://puzzlaria.zldxbrsss.workers.dev';
+
+const vivas = [
+  ['faro', 'El faro'], ['globos', 'Valle de globos'], ['arrecife', 'Arrecife vivo'], ['cosmos', 'Viaje al cosmos'],
+  ['puerto', 'Puerto de colores'], ['antartica', 'Verano antártico'], ['parque', 'Parque de diversiones'], ['desierto', 'Desierto florido'],
+  ['cordillera', 'Noche austral'], ['araucarias', 'Bosque de araucarias'], ['lupinos', 'Lupinos del sur'], ['fiesta', 'Noche de fiesta'],
+];
+const cinta = ['panda', 'ballena', 'astronauta', 'tokio', 'zorro', 'pulpo', 'venecia', 'leones', 'castillo', 'medusas', 'pueblo', 'buho', 'elefantes', 'tortugas', 'gatos', 'trineo'];
+
+const modos = [
+  { id: 'solo', t: 'A tu ritmo', d: 'Elige entre 12 y 96 piezas, con o sin giro. Tu avance queda guardado y funciona incluso sin conexión.', alt: 'Un rompecabezas de globos a medio armar' },
+  { id: 'equipo', t: 'En equipo', d: 'Hasta ocho personas sobre la misma mesa, viendo en vivo lo que mueve cada una.', alt: 'Tres jugadores armando juntos un arrecife de 48 piezas' },
+  { id: 'carrera', t: 'En carrera', d: 'Las mismas piezas para todos, y el avance de tus rivales siempre a la vista. Gana quien termina primero.', alt: 'Una carrera entre tres personas con su porcentaje de avance' },
+];
+
+const detalles = [
+  { t: 'Uno nuevo cada día', d: 'La misma imagen para todo el mundo, con su propia tabla de tiempos y una racha que no querrás perder.' },
+  { t: 'Un álbum que se llena', d: 'Cada imagen que completas queda guardada para volver a verla animada cuando quieras.' },
+  { t: 'Retos por WhatsApp', d: 'Comparte tu tiempo con un enlace o una postal de la imagen terminada, y que intenten superarte.' },
+  { t: 'Salas con vida', d: 'Chat, stickers y un zumbido para despertar a quien se distrajo. Los cambios de piezas se deciden por votación.' },
+  { t: 'Entrar es tocar un enlace', d: 'Sin instalar nada y sin crear una cuenta. Quien quiera puede dejarlo como app en su pantalla de inicio.' },
+  { t: 'Nadie se queda pegado', d: 'Hay vista previa, pistas, un botón que ordena las piezas sueltas y una guía animada para empezar.' },
+];
+
+const fotos = [
+  { s: 'm-dia', t: 'El del día' }, { s: 'm-galeria', t: 'Elegir imagen' }, { s: 'm-solo', t: 'Armando' }, { s: 'm-sala', t: 'La sala' },
+  { s: 'm-equipo', t: 'En equipo' }, { s: 'm-final', t: 'La imagen despierta' }, { s: 'm-album', t: 'El álbum' },
+];
+
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="Puzzlaria — Rompecabezas que cobran vida"
+  description="84 ilustraciones originales que empiezan a moverse al poner la última pieza. Juega gratis, a solas o con amigos, sin instalar nada. Código abierto y hecho en Chile."
+  image="/puzzlaria-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="El rompecabezas de un faro a punto de completarse en Puzzlaria"
+>
+  <header class="pz-cab">
+    <a href="/Puzzlaria" class="pz-marca">Puzzl<i>aria</i></a>
+    <nav><a href="/software-libre">Software libre</a><a href={REPO} target="_blank" rel="noopener noreferrer">Código</a></nav>
+  </header>
+
+  <main class="pz">
+    <section class="pz-hero">
+      <div class="pz-ancho">
+        <h1>Arma la imagen. <em>Mírala despertar.</em></h1>
+        <p>Rompecabezas gratis en el navegador, a solas o con amigos. Prueba con este:</p>
+        <div class="pz-mesa" id="pz-mesa">
+          <div class="pz-cuadro" data-cuadro><img src="/puzzlaria/faro.webp" alt="" width="640" height="400" fetchpriority="high" /></div>
+        </div>
+        <p class="pz-aviso" id="pz-aviso" role="status">Arrastra las cuatro piezas a su lugar.</p>
+        <div class="pz-cta">
+          <a href={JUEGO} class="pz-btn">Jugar Puzzlaria</a>
+          <button type="button" class="pz-btn sec" id="pz-armar">Ármalo por mí</button>
+          <button type="button" class="pz-btn sec" id="pz-otra" hidden>Probar con otra</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pz-sec">
+      <div class="pz-ancho">
+        <h2>84 ilustraciones, todas con vida propia</h2>
+        <p class="pz-baja">Están dibujadas con código, una por una. Toca cualquiera para verla moverse.</p>
+        <ul class="pz-vivas" id="pz-vivas">
+          {vivas.map(([id, n]) => <li><button type="button" data-escena={id}><img src={`/puzzlaria/${id}.webp`} alt="" width="640" height="400" loading="lazy" decoding="async" /><span>{n}</span></button></li>)}
+        </ul>
+      </div>
+      <div class="pz-cinta" aria-hidden="true"><div>{[...cinta, ...cinta].map((id) => <img src={`/puzzlaria/t-${id}.webp`} alt="" width="320" height="200" loading="lazy" decoding="async" />)}</div></div>
+    </section>
+
+    <section class="pz-sec">
+      <div class="pz-ancho">
+        <h2>Tres formas de jugar</h2>
+        <ul class="pz-modos">
+          {modos.map((m) => <li><img src={`/puzzlaria/${m.id}.webp`} alt={m.alt} width="1200" height="750" loading="lazy" decoding="async" /><div><h3>{m.t}</h3><p>{m.d}</p></div></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="pz-sec pz-clara">
+      <div class="pz-ancho">
+        <h2>Para volver todos los días</h2>
+        <ul class="pz-det">{detalles.map((d) => <li><h3>{d.t}</h3><p>{d.d}</p></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="pz-sec">
+      <div class="pz-ancho"><h2>Así se ve en el teléfono</h2></div>
+      <ul class="pz-fotos" tabindex="0" aria-label="Capturas del juego">
+        {fotos.map((f) => <li><img src={`/puzzlaria/${f.s}.webp`} alt={`Captura del juego: ${f.t.toLowerCase()}`} width="420" height="909" loading="lazy" decoding="async" /><p>{f.t}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="pz-sec pz-fin">
+      <div class="pz-ancho">
+        <h2>El código también se comparte</h2>
+        <p>Puedes leerlo, modificarlo y montar tu propia versión en Cloudflare: el repositorio trae las instrucciones. Licencia GPL-3.0, con las ilustraciones y la música incluidas.</p>
+        <div class="pz-cta"><a href={JUEGO} class="pz-btn">Jugar Puzzlaria</a><a href={REPO} target="_blank" rel="noopener noreferrer" class="pz-btn sec">Ver el código</a><a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" class="pz-btn sec">Avisar de un error</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pz-pie">
+    <p>© {year} <a href="/">Kadmiel</a>, hecho en Chile</p>
+    <p><a href="/software-libre">Más software libre</a><a href="/admin" rel="nofollow" aria-label="Panel de administración" class="pz-eng">⚙</a></p>
+  </footer>
+
+  <script type="module" is:inline>
+    import { mesa, galeria } from '/puzzlaria/muestra.js';
+    const $ = (id) => document.getElementById(id);
+    mesa($('pz-mesa'), { aviso: $('pz-aviso'), armar: $('pz-armar'), otra: $('pz-otra') });
+    galeria($('pz-vivas'));
+  </script>
+</Layout>
+
+<style is:global>
+  @font-face { font-family: Fraunces; src: url(/puzzlaria/fraunces.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: Manrope; src: url(/puzzlaria/manrope.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+  /* Las piezas y los lienzos los crea la muestra. */
+  .pz-mesa .pieza { position: absolute; left: 0; top: 0; max-width: none; cursor: grab; touch-action: none; filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.5)); transition: transform 0.38s cubic-bezier(0.2, 1.25, 0.4, 1), filter 0.3s; }
+  .pz-mesa .pieza.tomada { cursor: grabbing; transition: filter 0.2s; filter: drop-shadow(0 22px 20px rgb(0 0 0 / 0.55)); }
+  .pz-mesa .pieza.puesta { pointer-events: none; filter: none; }
+  .pz-mesa.lista .pieza { opacity: 0; transition: opacity 0.5s 0.15s; }
+  .pz-cuadro .viva { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .pz-mesa.lista .viva { opacity: 1; transition: opacity 0.3s; }
+  .pz-vivas canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.35s; }
+  .pz-vivas .despierta canvas { opacity: 1; }
+</style>
+<style>
+  /* Los mismos colores y letras del juego. */
+  :global(body) { background: #0e0c20; }
+  .pz, .pz-cab, .pz-pie { font-family: Manrope, sans-serif; color: #f6f1e7; font-size: 1.06rem; line-height: 1.6; }
+  a:focus-visible, button:focus-visible, .pz-fotos:focus-visible { outline: 3px solid #f2b84b; outline-offset: 4px; }
+  .pz-ancho { max-width: 1180px; margin: auto; padding: 0 20px; }
+  h1, h2, h3, .pz-marca { font-family: Fraunces, Georgia, serif; font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
+  h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); line-height: 1.08; }
+  h3 { font-size: 1.5rem; line-height: 1.15; }
+
+  .pz-cab { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1180px; margin: auto; padding: 18px 20px; }
+  .pz-marca { font-size: 1.6rem; } .pz-marca i { font-style: normal; color: #f2b84b; }
+  .pz-cab nav { display: flex; gap: 22px; font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+  .pz-cab nav a:hover, .pz-pie a:hover { color: #f2b84b; }
+
+  .pz-hero { position: relative; overflow: hidden; padding: 82px 0 60px; text-align: center; background: radial-gradient(70% 60% at 50% 46%, #3a3270, transparent), #0e0c20; }
+  h1 { font-size: clamp(2.5rem, 6.4vw, 4.6rem); line-height: 1.02; }
+  h1 em { font-style: italic; background: linear-gradient(100deg, #ff8aa0, #ffd98a); background-clip: text; -webkit-background-clip: text; color: transparent; padding-right: 0.06em; }
+  .pz-hero .pz-ancho > p:not(.pz-aviso) { margin-top: 14px; font-size: 1.18rem; color: #cfc9e6; }
+  .pz-mesa { position: relative; margin: 20px auto 0; padding: 18px 0; }
+  .pz-cuadro { position: relative; width: min(540px, 52%); aspect-ratio: 16 / 10; margin: auto; border-radius: 4px; box-shadow: 0 0 0 2px #f2b84b99; transition: box-shadow 0.6s; }
+  .pz-cuadro img { width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .pz-mesa:global(.lista) .pz-cuadro { box-shadow: 0 0 0 5px #f2b84b, 0 0 90px #f2b84b88; }
+  .pz-aviso { min-height: 1.7em; font-weight: 700; color: #ffd98a; }
+  .pz-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; } .pz-hero .pz-cta { justify-content: center; margin-top: 12px; }
+  .pz-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 30px; border-radius: 999px; font: 800 1.05rem Manrope, sans-serif; color: #241a05; background: linear-gradient(100deg, #ffd98a, #f2b84b 55%, #e89a3c); box-shadow: 0 14px 34px -12px #f2b84baa; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, background 0.2s; }
+  .pz-btn:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -12px #f2b84bcc; } .pz-btn:active { transform: none; }
+  .pz-btn.sec { color: #f6f1e7; background: #f6f1e712; box-shadow: inset 0 0 0 1px #f6f1e740; } .pz-btn.sec:hover { background: #f6f1e724; }
+  .pz-btn[hidden] { display: none; }
+
+  .pz-sec { padding: 84px 0; overflow: hidden; }
+  .pz-baja { margin-top: 12px; max-width: 40rem; color: #b4aed0; font-size: 1.12rem; }
+  .pz-vivas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 32px; }
+  .pz-vivas button { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 18px; cursor: pointer; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.4, 1), box-shadow 0.35s; }
+  .pz-vivas img { width: 100%; height: 100%; object-fit: cover; }
+  .pz-vivas span { position: absolute; z-index: 1; inset: auto 0 0; padding: 30px 14px 10px; text-align: left; font: 650 1.05rem Fraunces, serif; background: linear-gradient(transparent, #0e0c20d9); }
+  .pz-vivas button:global(.despierta) { z-index: 2; transform: scale(1.06) rotate(-0.7deg); box-shadow: 0 0 0 3px #f2b84b, 0 24px 50px -14px #f2b84b99; }
+  .pz-cinta { margin-top: 44px; mask-image: linear-gradient(90deg, transparent, #000 8% 92%, transparent); }
+  .pz-cinta div { display: flex; gap: 14px; width: max-content; animation: pz-pasa 70s linear infinite; }
+  .pz-cinta img { width: 200px; height: 125px; margin: 0; border-radius: 14px; }
+  @keyframes pz-pasa { to { transform: translateX(calc(-50% - 7px)); } }
+
+  .pz-modos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 34px; }
+  .pz-modos li { overflow: hidden; border-radius: 26px; background: #1d1940; box-shadow: inset 0 0 0 1px #f6f1e71f; transition: transform 0.35s; } .pz-modos li:hover { transform: translateY(-6px); }
+  .pz-modos img { width: 100%; height: auto; } .pz-modos div { padding: 20px 24px 28px; } .pz-modos p { margin-top: 8px; color: #b4aed0; }
+
+  .pz-clara { background: #f6f1e7; color: #17142f; border-radius: 48px; }
+  .pz-det { display: grid; gap: 34px 48px; margin-top: 36px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } .pz-det p { margin-top: 7px; color: #55506f; }
+
+  .pz-fotos { display: flex; gap: 20px; margin-top: 30px; padding: 8px max(20px, calc((100vw - 1140px) / 2)) 18px; overflow-x: auto; scroll-snap-type: x proximity; }
+  .pz-fotos li { flex: 0 0 min(58vw, 236px); scroll-snap-align: center; text-align: center; }
+  .pz-fotos img { width: 100%; height: auto; border-radius: 28px; box-shadow: 0 0 0 4px #2d2760; transition: transform 0.3s; } .pz-fotos li:hover img { transform: translateY(-6px); }
+  .pz-fotos p { margin-top: 12px; font-weight: 700; }
+
+  .pz-fin { background: radial-gradient(60% 120% at 50% 110%, #5a3a86, transparent); text-align: center; } .pz-fin p { margin: 14px auto 0; max-width: 60ch; color: #cfc9e6; } .pz-fin .pz-cta { justify-content: center; margin-top: 28px; }
+  .pz-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 26px max(20px, calc((100vw - 1140px) / 2)) 100px; border-top: 1px solid #f6f1e71f; font-size: 0.95rem; color: #b4aed0; }
+  .pz-eng { margin-left: 18px; opacity: 0.65; }
+
+  @media (max-width: 900px) { .pz-vivas { grid-template-columns: repeat(3, 1fr); } .pz-modos { grid-template-columns: 1fr; max-width: 560px; margin-inline: auto; } }
+  @media (max-width: 700px) {
+    .pz-cab nav { gap: 16px; font-size: 0.88rem; } .pz-marca { font-size: 1.35rem; }
+    .pz-hero { padding: 84px 0 54px; }
+    .pz-mesa { margin-top: 22px; padding: 6px 0 calc((100vw - 40px) * 0.37); } .pz-cuadro { width: 100%; }
+    .pz-vivas { grid-template-columns: 1fr 1fr; gap: 10px; } .pz-vivas button { border-radius: 14px; } .pz-vivas span { padding: 22px 10px 7px; font-size: 0.88rem; }
+    .pz-sec { padding: 60px 0; } .pz-clara { border-radius: 34px; } .pz-cinta img { width: 150px; height: 94px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pz-cinta div { animation: none; } }
+</style>

@@ -1,0 +1,107 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPO = 'https://github.com/gbrss/VistaViva';
+const equipos = [
+  { n: 'Android y Android TV', href: '/descargar/vistaviva-android', b: 'Descargar para Android', d: 'Abre el archivo APK y autoriza la instalación.' },
+  { n: 'Windows', href: '/descargar/vistaviva-windows', b: 'Descargar para Windows', d: 'Descomprime el .zip y abre vistaviva.exe.' },
+  { n: 'Linux', href: '/descargar/vistaviva-linux', b: 'Descargar para Linux', d: 'Descomprime el .tar.gz. Necesita libmpv y libsecret.' },
+];
+const funciones = [
+  { e: '📺', t: 'Tus listas', d: 'Carga listas M3U desde una dirección o un archivo, o tu cuenta Xtream.' },
+  { e: '🎮', t: 'Hecha para la tele', d: 'Se maneja con control remoto, teclado, mouse o tocando la pantalla.' },
+  { e: '❤️', t: 'Mi lista y seguir viendo', d: 'Guarda lo que te gusta y retoma donde quedaste.' },
+  { e: '🔐', t: 'Datos protegidos', d: 'Tus usuarios y contraseñas quedan cifrados en tu equipo.' },
+];
+const vienen = ['Teléfono como control remoto con QR', 'Perfiles y modo infantil', 'Guía de programación y fichas', 'Sala compartida con chat'];
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="VistaViva — Tu TV, tus listas, en todas tus pantallas"
+  description="Reproductor libre de TV, películas y series para Android, Android TV, Windows y Linux, con listas M3U y Xtream."
+  image="/vistaviva-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="VistaViva, tu TV en todas tus pantallas"
+>
+  <div class="vv-luces" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="vv vv-cab">
+    <a href="/VistaViva" class="vv-marca"><img src="/vistaviva-icon.png" alt="" width="40" height="40" />VistaViva</a>
+    <nav><a href="/software-libre">Software libre</a><a href={REPO} target="_blank" rel="noopener noreferrer">Código</a></nav>
+  </header>
+
+  <main class="vv">
+    <section class="vv-hero">
+      <h1>Tu TV, tus listas, <span>en todas tus pantallas</span></h1>
+      <p>Reproductor de TV en vivo, películas y series para Android, Android TV, Windows y Linux. Gratis y de código abierto.</p>
+      <a href="#descargar" class="vv-btn">Descargar para Android, Windows y Linux</a>
+      <figure class="vv-tele"><img src="/vistaviva/portada.webp" alt="Portada de VistaViva con películas libres" width="1280" height="720" fetchpriority="high" /></figure>
+    </section>
+
+    <section class="vv-sec">
+      <h2>Qué puedes hacer</h2>
+      <ul class="vv-grid">
+        {funciones.map((f) => <li><span aria-hidden="true">{f.e}</span><h3>{f.t}</h3><p>{f.d}</p></li>)}
+      </ul>
+    </section>
+
+    <section id="descargar" class="vv-sec">
+      <h2>Descarga VistaViva</h2>
+      <ul class="vv-grid">
+        {equipos.map((e) => <li class="centro"><h3>{e.n}</h3><p>{e.d}</p><a href={e.href} class="vv-btn">{e.b}</a></li>)}
+      </ul>
+      <p class="vv-nota">Versión 0.1.0 de prueba. Para actualizar en Android puede ser necesario desinstalar la anterior.</p>
+      <p class="vv-nota">VistaViva no incluye canales de terceros: carga solo listas de proveedores con derechos sobre lo que transmiten. Las películas de muestra son de Blender (CC BY).</p>
+    </section>
+
+    <section class="vv-sec">
+      <h2>Lo que viene</h2>
+      <ul class="vv-vienen">{vienen.map((v) => <li>{v}</li>)}</ul>
+    </section>
+  </main>
+
+  <footer class="vv vv-pie">
+    <p>© {year} <a href="/">Kadmiel</a>, hecho en Chile · GPL-3.0</p>
+    <p><a href="/software-libre">Más software libre</a><a href="/admin" rel="nofollow" aria-label="Panel de administración" class="vv-eng">⚙</a></p>
+  </footer>
+</Layout>
+
+<style>
+  :global(body) { background: #090b16; }
+  .vv { position: relative; z-index: 1; max-width: 1080px; margin: auto; padding-inline: 20px; color: #c9cce8; line-height: 1.6; }
+  .vv-cab, .vv-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 20px; }
+  .vv-pie { padding-bottom: 100px; border-top: 1px solid rgba(255,255,255,.1); font-size: .9rem; }
+  .vv-marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; color: #fff; }
+  .vv-cab nav { display: flex; gap: 20px; font-weight: 600; }
+  .vv-eng { margin-left: 16px; opacity: .55; }
+  h1, h2, h3 { color: #fff; font-weight: 800; line-height: 1.15; text-wrap: balance; }
+  h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin-bottom: 16px; }
+  h1 span { background: linear-gradient(90deg, #7c5cff, #ff6b8b); background-clip: text; -webkit-background-clip: text; color: transparent; }
+  h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin-bottom: 26px; text-align: center; }
+  h3 { font-size: 1.15rem; margin-bottom: 6px; }
+  .vv-hero { text-align: center; padding-block: 40px; }
+  .vv-hero p { max-width: 52ch; margin: 0 auto 26px; }
+  .vv-btn { display: inline-block; padding: 14px 24px; border-radius: 16px; font-weight: 700; color: #fff; background: linear-gradient(90deg, #7c5cff, #ff6b8b); transition: transform .25s, box-shadow .25s; }
+  .vv-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 34px -10px #7c5cff; }
+  .vv-tele { margin-top: 44px; border: 8px solid #05060d; border-radius: 22px; overflow: hidden; box-shadow: 0 40px 80px -24px rgba(124,92,255,.6); animation: vv-flota 7s ease-in-out infinite; }
+  .vv-tele img { display: block; width: 100%; height: auto; }
+  .vv-sec { padding-block: 56px; }
+  .vv-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .vv-grid li { padding: 24px; border-radius: 22px; background: rgba(20,24,48,.85); border: 1px solid rgba(255,255,255,.08); transition: transform .3s, border-color .3s; }
+  .vv-grid li:hover { transform: translateY(-6px); border-color: #3ce0c8; }
+  .vv-grid span { font-size: 2rem; }
+  .centro { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+  .centro p { flex: 1; }
+  .vv-nota { margin-top: 18px; text-align: center; font-size: .9rem; }
+  .vv-vienen { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .vv-vienen li { padding: 10px 18px; border-radius: 999px; border: 1px dashed rgba(255,255,255,.25); }
+  .vv-luces { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+  .vv-luces i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: .22; background: #7c5cff; left: -20vmax; top: -20vmax; animation: vv-deriva 22s ease-in-out infinite alternate; }
+  .vv-luces i:nth-child(2) { background: #ff6b8b; left: auto; right: -25vmax; top: 20vh; animation-duration: 27s; }
+  .vv-luces i:nth-child(3) { background: #3ce0c8; top: auto; bottom: -35vmax; animation-duration: 31s; }
+  @keyframes vv-flota { 50% { translate: 0 -12px; } }
+  @keyframes vv-deriva { to { translate: 15vmax 10vmax; } }
+  @media (prefers-reduced-motion: reduce) { .vv-tele, .vv-luces i { animation: none; } }
+</style>

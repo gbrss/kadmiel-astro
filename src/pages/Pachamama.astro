@@ -1,0 +1,173 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPO = 'https://github.com/gbrss/Pachamama';
+const APK = '/descargar/pachamama-android';
+
+const funciones = [
+  { t: 'El ayni', d: 'La ayuda mutua andina es también tu economía: ofrenda en la huaca, sube de nivel de ayni y baja el costo de tus poderes divinos. Ayudar rinde.', i: 'M12 21s-7-4.35-7-10a7 7 0 0 1 14 0c0 5.65-7 10-7 10ZM9 9l3 3 4-5' },
+  { t: 'Huaca neutral', d: 'En la isla central, con su río diagonal, una huaca sin dueño da tributo a quien la controle. Se disputa: defiéndela o arrebátasela al rival.', i: 'M12 3l8 6v12H4V9zM9 21v-7h6v7' },
+  { t: 'Tres dioses menores', d: 'Al llegar a la Edad Clásica eliges entre Apu y Chaska, cada uno con un poder y una pasiva propios. Inti, el sol, está siempre contigo.', i: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM12 2v2M12 20v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2 12h2M20 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4' },
+  { t: 'Multijugador en red', d: 'Lockstep con relay: partidas 1 contra 1 por internet o en tu misma red local, con el mismo resultado en Android, Windows y Linux.', i: 'M6 8h12a4 4 0 0 1 4 4l-1 5a2 2 0 0 1-3.5 1L15 15H9l-2.5 3A2 2 0 0 1 3 17l-1-5a4 4 0 0 1 4-4z' },
+  { t: 'Interfaz en español', d: 'Huaca, Andén, Colca, Wasi, Cuartel, Atalaya: los nombres de siempre, sin traducir a medias.', i: 'M4 5h16M4 12h10M4 19h7' },
+  { t: 'Código abierto', d: 'Licencia GPL-3.0, todo el código disponible para leer, modificar y aprender de él.', i: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14' },
+];
+
+const equipos = [
+  { n: 'Android', href: APK, b: 'Descargar APK', d: 'Instálalo y autoriza el origen desconocido. Pensado también para tablets.' },
+  { n: 'Windows 10 u 11', href: '/descargar/pachamama-windows', b: 'Descargar .exe', d: 'Ejecutable portable: sin instalador, se abre directo.' },
+  { n: 'Linux', href: '/descargar/pachamama-linux', b: 'Descargar binario', d: 'Para Ubuntu, Debian, Mint y similares: dale permiso de ejecución y ábrelo.' },
+];
+
+const capturas = [
+  { src: 'partida', t: 'Tu ayllu en la Edad Arcaica' },
+  { src: 'movil', t: 'Construir desde el teléfono' },
+  { src: 'escala', t: 'Dos economías, cientos de unidades' },
+];
+
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="Pachamama — Estrategia del panteón andino"
+  description="RTS de código abierto con el panteón andino: el ayni como economía, huaca neutral, dioses menores y multijugador por red. Gratis, para Android, Windows y Linux."
+  image="/pachamama-og.jpg"
+>
+  <header class="pa pa-cab">
+    <a href="/Pachamama" class="pa-marca"><img src="/pachamama-icon.png" alt="" width="38" height="38" />Pachamama</a>
+    <nav><a href="/software-libre">Software libre</a><a href={REPO} target="_blank" rel="noopener noreferrer">Código</a></nav>
+  </header>
+
+  <main class="pa">
+    <section class="pa-hero">
+      <div class="pa-ancho pa-hero-in">
+        <div>
+          <p class="pa-pre">Acceso anticipado · MVP jugable</p>
+          <h1>La ayuda mutua también es tu economía</h1>
+          <p>Estrategia en tiempo real del panteón andino: construye tu ayllu, ofrenda en la huaca y vence con el ayni tanto como con tu ejército. Gratis y de código abierto.</p>
+          <div class="pa-cta">
+            <a href={APK} class="pa-btn">Descargar para Android</a>
+            <a href="#descargar" class="pa-btn sec">Windows y Linux</a>
+          </div>
+          <p class="pa-nota">Versión <span id="pa-version">0.1.0</span> · 1 contra 1, local o por red</p>
+        </div>
+        <figure class="pa-foto">
+          <img src="/pachamama/partida.jpg" alt="Partida de Pachamama en la Edad Arcaica, con aldeanos, bosque y la huaca neutral" width="1280" height="703" fetchpriority="high" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="pa-sec">
+      <div class="pa-ancho">
+        <h2>Qué hace distinto al ayni</h2>
+        <ul class="pa-func">
+          {funciones.map((f) => (
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.i} /></svg><div><h3>{f.t}</h3><p>{f.d}</p></div></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="capturas" class="pa-sec">
+      <div class="pa-ancho">
+        <h2>Así se ve</h2>
+        <p class="pa-bajada">El MVP ya es jugable de punta a punta, pero el arte sigue en camino hacia el diorama andino pictórico que buscamos: estas capturas son del juego real, con placeholders que respetan silueta y color.</p>
+        <ul class="pa-cap">
+          {capturas.map((c) => (
+            <li><img src={`/pachamama/${c.src}.jpg`} alt={c.t} width="1280" height="703" loading="lazy" decoding="async" /><p>{c.t}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section id="descargar" class="pa-sec">
+      <div class="pa-ancho pa-bajar">
+        <img src="/pachamama-icon.png" alt="" width="96" height="96" loading="lazy" />
+        <h2>Descarga Pachamama</h2>
+        <ul class="pa-equipos">
+          {equipos.map((e) => (
+            <li><h3>{e.n}</h3><p>{e.d}</p><a href={e.href} class="pa-btn">{e.b}</a></li>
+          ))}
+        </ul>
+        <p class="pa-nota">Es un MVP temprano: si encuentras un error o algo no tiene sentido, <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">cuéntalo</a> y se corrige.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pa pa-pie">
+    <p>© {year} <a href="/">Kadmiel</a>, hecho en Chile</p>
+    <p><a href="/software-libre">Más software libre</a><a href="/admin" rel="nofollow" aria-label="Panel de administración" class="pa-eng">⚙</a></p>
+  </footer>
+
+  <script>
+    // La versión publicada se lee de GitHub para que la página no se quede atrás.
+    fetch('https://api.github.com/repos/gbrss/Pachamama/releases/latest')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { tag_name: string }) => { const v = j.tag_name.replace(/^v/, ''); if (/^[\d.]+$/.test(v)) document.getElementById('pa-version')!.textContent = v; })
+      .catch(() => {});
+  </script>
+</Layout>
+
+<style is:global>
+  @font-face { font-family: Saira; src: url(/auroralab/saira_regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Saira; src: url(/auroralab/saira_semibold.woff2) format('woff2'); font-weight: 600 700; font-display: swap; }
+  @font-face { font-family: SairaX; src: url(/auroralab/saira_ancha_bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+</style>
+<style>
+  /* Paleta de docs/DIRECCION_ARTE.md: azul noche, dorado Inti, crema, terracota, turquesa, verde andén. */
+  :global(body) { background: #10243e; }
+  .pa { font-family: Saira, sans-serif; color: #fff3d6; font-size: 1.125rem; line-height: 1.6; }
+  .pa a:focus-visible { outline: 3px solid #f2b33d; outline-offset: 3px; }
+  .pa-ancho { max-width: 1120px; margin: auto; padding: 0 20px; }
+  .pa-cab { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1160px; margin: auto; padding: 18px 20px; }
+  .pa-marca { display: flex; align-items: center; gap: 10px; font: 700 1.25rem SairaX, sans-serif; color: #fff3d6; }
+  .pa-marca img { border-radius: 10px; }
+  .pa-cab nav { display: flex; gap: 20px; font-weight: 600; font-size: 1rem; }
+  .pa-cab nav a:hover, .pa-pie a:hover { color: #19b8c4; }
+  h1, h2 { font-family: SairaX, sans-serif; font-weight: 700; color: #fff3d6; text-wrap: balance; }
+  h1 { font-size: clamp(2.2rem, 4.8vw, 3.6rem); line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); line-height: 1.15; }
+  h3 { font-size: 1.2rem; font-weight: 600; color: #fff3d6; line-height: 1.3; }
+
+  .pa-hero { position: relative; overflow: hidden; padding: 64px 0 96px; background: radial-gradient(120% 90% at 85% 0%, #2f6b3a 0%, #10243e 48%), linear-gradient(180deg, #10243e, #10243e); }
+  .pa-hero-in { display: grid; gap: 40px; align-items: center; }
+  .pa-pre { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f2b33d; margin-bottom: 10px; }
+  .pa-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 14px; }
+  .pa-btn { display: inline-block; padding: 14px 26px; border-radius: 14px; font-weight: 700; color: #10243e; background: linear-gradient(90deg, #f2b33d, #d9a85c); box-shadow: 0 12px 28px -10px #f2b33d; transition: transform 0.25s, box-shadow 0.25s; }
+  .pa-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 18px 34px -10px #f2b33d; }
+  .pa-btn.sec { color: #fff3d6; background: rgba(16, 36, 62, 0.65); border: 1px solid rgba(255, 243, 214, 0.3); box-shadow: none; }
+  .pa-nota { font-size: 0.95rem; opacity: 0.9; }
+  .pa-nota a { text-decoration: underline; }
+  .pa-foto { border-radius: 22px; overflow: hidden; border: 1px solid rgba(242, 179, 61, 0.35); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6); }
+  .pa-foto img { display: block; width: 100%; height: auto; }
+
+  .pa-sec { padding: 64px 0; }
+  .pa-bajada { margin-top: 10px; max-width: 64ch; }
+  .pa-func { display: grid; gap: 16px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .pa-func li { display: flex; gap: 16px; padding: 22px; border-radius: 22px; background: #16304f; border: 1px solid rgba(255, 243, 214, 0.1); transition: transform 0.3s, border-color 0.3s; }
+  .pa-func li:hover { transform: translateY(-6px); border-color: #19b8c4; }
+  .pa-func svg { flex: none; width: 34px; height: 34px; color: #f2b33d; }
+  .pa-func li:nth-child(3n+2) svg { color: #19b8c4; } .pa-func li:nth-child(3n) svg { color: #b85c38; }
+  .pa-func p { font-size: 1rem; margin-top: 4px; }
+
+  .pa-cap { display: flex; gap: 22px; margin-top: 32px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 16px; }
+  .pa-cap li { flex: 1 0 min(85%, 480px); max-width: 520px; scroll-snap-align: center; text-align: center; }
+  .pa-cap img { width: 100%; height: auto; border: 1px solid rgba(242, 179, 61, 0.3); border-radius: 18px; transition: transform 0.35s; }
+  .pa-cap img:hover { transform: translateY(-8px); }
+  .pa-cap p { margin-top: 10px; font-weight: 600; }
+
+  .pa-bajar { text-align: center; }
+  .pa-bajar > img { margin: 0 auto 18px; border-radius: 24px; }
+  .pa-equipos { display: grid; gap: 18px; margin: 30px 0 10px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .pa-equipos li { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; border-radius: 24px; background: #16304f; border: 1px solid rgba(255, 243, 214, 0.1); transition: transform 0.3s, border-color 0.3s; }
+  .pa-equipos li:hover { transform: translateY(-6px); border-color: #f2b33d; }
+  .pa-equipos p { font-size: 1rem; flex: 1; overflow-wrap: anywhere; }
+  .pa-bajar .pa-nota { margin-top: 18px; }
+
+  .pa-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; max-width: 1120px; margin: auto; padding: 28px 20px 110px; border-top: 1px solid rgba(255, 243, 214, 0.12); font-size: 0.95rem; }
+  .pa-eng { margin-left: 16px; opacity: 0.55; }
+
+  @media (min-width: 900px) {
+    .pa-hero-in { grid-template-columns: 1fr 1fr; }
+  }
+</style>

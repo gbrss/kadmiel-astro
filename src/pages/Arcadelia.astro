@@ -3,14 +3,20 @@ import Layout from '../layouts/Layout.astro';
 
 const REPO = 'https://github.com/gbrss/Arcadelia';
 const APK = '/descargar/arcadelia-android';
+const ayudas = [
+  { t: 'Sin Wi-Fi en casa', d: 'Comparte internet desde un Android (zona Wi-Fi) y conecta ahí la TV o el PC. Ese mismo teléfono puede ser un control. Jugar casi no gasta datos.', i: 'M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 19h.01M2 9.5a14 14 0 0 1 20 0' },
+  { t: 'En Windows', d: 'Marca la red como privada y permite Arcadelia cuando el firewall pregunte. Si la red queda como pública, Windows puede bloquear a los teléfonos.', i: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4' },
+  { t: 'El segundo teléfono', d: 'Algunos Android no dejan que los equipos conectados a su zona Wi-Fi se vean entre sí: entra el que comparte y el otro no. Prueba compartiendo desde el otro teléfono, o usa un Wi-Fi normal.', i: 'M4 4h7v16H4zM14 8h6v12h-6zM7 17h1M17 17h.01' },
+];
 const equipos = [
   { n: 'Android y Android TV', href: APK, b: 'Descargar APK', d: 'Abre el archivo y autoriza la instalación. Android 6 o superior.' },
-  { n: 'Windows 10 u 11', href: '/descargar/arcadelia-windows', b: 'Descargar para Windows', d: 'Descomprime y abre Arcadelia.exe. Si Windows avisa, elige «Más información» y «Ejecutar de todas formas», y permite las redes privadas.' },
-  { n: 'Linux', href: '/descargar/arcadelia-linux', b: 'Descargar para Linux', d: 'Descomprime y ejecuta Arcadelia/bin/Arcadelia.' },
+  { n: 'Windows 10 u 11', href: '/descargar/arcadelia-windows-instalador', b: 'Instalar en Windows', d: 'Instalador con acceso en el menú Inicio. Si Windows avisa, elige «Más información» y «Ejecutar de todas formas», y permite las redes privadas.', otro: { href: '/descargar/arcadelia-windows', t: 'Sin instalar (.zip)' } },
+  { n: 'Linux', href: '/descargar/arcadelia-linux-deb', b: 'Descargar .deb', d: 'Para Debian, Ubuntu y Mint: ábrelo con el instalador de programas.', otro: { href: '/descargar/arcadelia-linux', t: 'Sin instalar (.tar.gz)' } },
 ];
 const funciones = [
   { t: 'Juega con el teléfono solo', d: 'En vertical con los botones abajo, o en horizontal con los botones sobre el juego.', i: 'M7 2h10v20H7zM11 18.5h2' },
-  { t: 'Joystick Bluetooth o USB', d: 'Lo conectas y los botones de la pantalla se esconden. Un segundo joystick es el jugador 2.', i: 'M6 8h12a4 4 0 0 1 4 4l-1 5a2 2 0 0 1-3.5 1L15 15H9l-2.5 3A2 2 0 0 1 3 17l-1-5a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13h.01' },
+  { t: 'Joystick Bluetooth o USB', d: 'En Android, Windows y Linux. Lo conectas y juegas, solo o con otro joystick o teléfono como jugador 2. La palanca mueve igual que la cruz, y en Opciones pruebas y eliges qué hace cada botón. En el PC, el botón R pone o saca la pantalla completa.', i: 'M6 8h12a4 4 0 0 1 4 4l-1 5a2 2 0 0 1-3.5 1L15 15H9l-2.5 3A2 2 0 0 1 3 17l-1-5a4 4 0 0 1 4-4zM7 11v3M5.5 12.5h3M16 12h.01M18 13h.01' },
+  { t: 'Gráficos a tu gusto', d: 'Alta definición, efectos de televisor o de consola portátil, relación de aspecto y píxeles exactos. En el computador abre en pantalla completa.', i: 'M3 5h18v12H3zM8 21h8M12 17v4' },
   { t: 'Guarda y continúa', d: 'Guarda tu partida cuando quieras. Si sales, al volver sigues donde estabas.', i: 'M5 3h12l3 3v15H4V3zM8 3v5h7V3M8 21v-7h8v7' },
   { t: 'Varios dedos a la vez', d: 'Puedes deslizar el pulgar entre direcciones y botones, con una vibración corta al pulsar.', i: 'M9 11V5a2 2 0 0 1 4 0v5l5 1a2 2 0 0 1 2 2l-1 8H9l-5-6 2-2z' },
   { t: 'Sin cuenta ni anuncios', d: 'Se instala y se juega. Funciona sin conexión.', i: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z' },
@@ -59,7 +65,7 @@ const year = new Date().getFullYear();
             <a href={APK} class="ar-btn">Descargar para Android</a>
             <a href="#descargar" class="ar-btn sec">Windows y Linux</a>
           </div>
-          <p class="ar-nota">Versión <span id="ar-version">0.2.2</span> de prueba · Android 6 o superior</p>
+          <p class="ar-nota">Versión <span id="ar-version">0.2.7</span> de prueba · Android 6 o superior</p>
         </div>
         <div class="ar-moviles">
           <img src="/arcadelia/inicio.webp" alt="Pantalla de inicio de Arcadelia" width="540" height="1200" class="uno" fetchpriority="high" />
@@ -87,6 +93,15 @@ const year = new Date().getFullYear();
           <figure><img src="/arcadelia/sala.webp" alt="Arcadelia en un PC, con el código QR de la sala y un jugador conectado" width="1180" height="752" loading="lazy" decoding="async" /><figcaption>La pantalla: el juego y la sala</figcaption></figure>
           <figure><img src="/arcadelia/control.webp" alt="Un teléfono usado como control" width="540" height="1200" loading="lazy" decoding="async" /><figcaption>Tu teléfono: el control</figcaption></figure>
         </div>
+        <h3 class="ar-ayuda-t">Si un teléfono no logra entrar</h3>
+        <ul class="ar-func ar-ayuda">
+          {ayudas.map((a) => (
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={a.i} /></svg>
+              <div><h4>{a.t}</h4><p>{a.d}</p></div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
@@ -123,7 +138,7 @@ const year = new Date().getFullYear();
         <h2>Descarga Arcadelia</h2>
         <ul class="ar-equipos">
           {equipos.map((e) => (
-            <li><h3>{e.n}</h3><p>{e.d}</p><a href={e.href} class="ar-btn">{e.b}</a></li>
+            <li><h3>{e.n}</h3><p>{e.d}</p><a href={e.href} class="ar-btn">{e.b}</a>{e.otro && <a href={e.otro.href} class="ar-otro">{e.otro.t}</a>}</li>
           ))}
         </ul>
         <p class="ar-nota">Se descarga una sola vez: las versiones siguientes llegan dentro de la app, y tus partidas se conservan. Es una versión de prueba: si algo falla, <a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer">cuéntalo</a> y se corrige.</p>
@@ -240,6 +255,9 @@ const year = new Date().getFullYear();
   .ar-func li:hover { transform: translateY(-6px); border-color: #2cc7d6; }
   .ar-func svg { flex: none; width: 34px; height: 34px; color: #2cc7d6; }
   .ar-func li:nth-child(3n+2) svg { color: #ff6b61; } .ar-func li:nth-child(3n) svg { color: #ffb35c; }
+  .ar-ayuda-t { margin-top: 44px; font-size: 1.35rem; }
+  .ar-ayuda { margin-top: 18px; }
+  .ar-ayuda h4 { font-size: 1.15rem; font-weight: 600; color: #fff7e6; line-height: 1.3; }
   .ar-func p { font-size: 1rem; margin-top: 4px; }
 
   .ar-sala { display: grid; gap: 28px; margin-top: 32px; align-items: center; justify-items: center; text-align: center; font-weight: 600; }
@@ -269,6 +287,7 @@ const year = new Date().getFullYear();
   .ar-equipos li { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; border-radius: 24px; background: #13244d; border: 1px solid rgba(255, 247, 230, 0.1); transition: transform 0.3s, border-color 0.3s; }
   .ar-equipos li:hover { transform: translateY(-6px); border-color: #ffb35c; }
   .ar-equipos p { font-size: 1rem; flex: 1; overflow-wrap: anywhere; }
+  .ar-equipos .ar-otro { font-size: 0.9rem; color: #2cc7d6; text-decoration: underline; text-underline-offset: 3px; }
   .ar-bajar .ar-nota { margin-top: 18px; }
 
   .ar-camino { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); counter-reset: etapa; }

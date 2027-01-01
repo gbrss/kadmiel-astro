@@ -3,9 +3,36 @@ import Layout from '../layouts/Layout.astro';
 
 const apps = [
   {
+    name: 'VistaViva',
+    badge: 'Android, Windows y Linux · Código abierto (GPL)',
+    desc: 'Tu TV en todas tus pantallas: reproductor de canales, películas y series con tus listas M3U o Xtream, pensado también para Android TV.',
+    href: '/VistaViva',
+    cta: 'Ver y descargar',
+    repo: 'https://github.com/gbrss/VistaViva',
+    icon: '/vistaviva-icon.png',
+  },
+  {
+    name: 'Puzzlaria',
+    badge: 'Web · Código abierto (GPL)',
+    desc: 'Rompecabezas que cobran vida al poner la última pieza: 84 ilustraciones originales para armar a solas, en carrera o en equipo, con uno nuevo cada día.',
+    href: '/Puzzlaria',
+    cta: 'Ver y jugar',
+    repo: 'https://github.com/gbrss/puzzlaria',
+    icon: '/puzzlaria-icon.png',
+  },
+  {
+    name: 'Cooperium',
+    badge: 'Web · Código abierto (GPL)',
+    desc: 'Juego cooperativo para 2 a 8 personas, o en solitario con un robot: salva una cafetera espacial y atiende un restaurante sobre una tortuga. Con historia, voces y personajes chilenos.',
+    href: '/Cooperium',
+    cta: 'Ver y jugar',
+    repo: 'https://github.com/gbrss/Cooperium',
+    icon: '/cooperium-icon.png',
+  },
+  {
     name: 'Arcadelia',
     badge: 'Android, Windows y Linux · Código abierto (GPL)',
-    desc: 'Consola retro: juega en tu teléfono o en una TV o PC con los teléfonos como control. Con joystick Bluetooth y dos juegos libres.',
+    desc: 'Consola retro: juega en tu teléfono o en una TV o PC con los teléfonos como control. Con joystick USB o Bluetooth y dos juegos libres.',
     href: '/Arcadelia',
     cta: 'Ver y descargar',
     repo: 'https://github.com/gbrss/Arcadelia',
@@ -48,6 +75,15 @@ const apps = [
     icon: '/tone-generator-icon.png',
   },
   {
+    name: 'Pachamama',
+    badge: 'Android, Windows y Linux · Código abierto (GPL)',
+    desc: 'Estrategia en tiempo real del panteón andino: construye tu ayllu, ofrenda en la huaca y usa el ayni, la ayuda mutua que también es tu economía, contra otro jugador en red o en tu misma red local.',
+    href: '/Pachamama',
+    cta: 'Ver y descargar',
+    repo: 'https://github.com/gbrss/Pachamama',
+    icon: '/pachamama-icon.png',
+  },
+  {
     name: 'KaraSonic',
     badge: 'Windows, Linux y Android, Windows y Linux · Código abierto (GPL)',
     desc: 'Convierte tus canciones en video karaoke: quita la voz, sincroniza la letra y permite cambiar el tono.',
@@ -79,7 +115,7 @@ const year = new Date().getFullYear();
 
 <Layout
   title="Software libre | Kadmiel"
-  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator y KaraSonic."
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: VistaViva, Puzzlaria, Cooperium, Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
 >
   <div class="sl-bg" aria-hidden="true">
     {slides.map((src, i) => (
