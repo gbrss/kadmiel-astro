@@ -1,0 +1,125 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import agendapets from '../assets/productos/agendapets.jpg';
+import arrendify from '../assets/productos/arrendify.jpg';
+import habitalia from '../assets/productos/habitalia.jpg';
+import actadepto from '../assets/productos/actadepto.jpg';
+import koinon from '../assets/productos/koinon.jpg';
+import facturify from '../assets/productos/facturify.jpg';
+
+const productos = [
+  { id: 'agendapets', nombre: 'AgendaPets', rubro: 'Negocios de mascotas', lema: 'Cada mascota, a su hora.', desc: 'La agenda para peluquerías, guarderías, hoteles y veterinarias, con la marca de su negocio.', puntos: ['Reservas en línea a toda hora', 'Recordatorios por WhatsApp', 'Abonos al reservar', 'Fichas de clientes y mascotas'], precio: 'Desde $9.990 al mes', img: agendapets, color: '#fbbf24', url: 'https://agendapets.cl', demo: 'https://agendapets.cl/demo' },
+  { id: 'arrendify', nombre: 'Arrendify', rubro: 'Arriendo de equipos', lema: 'Su negocio de arriendo, en orden.', desc: 'Sepa qué tiene disponible, qué está arrendado y qué le deben, sea cual sea su rubro.', puntos: ['Sin reservas dobles', 'Catálogo en línea', 'Contrato firmado desde el teléfono', 'Cobros con Mercado Pago'], precio: 'Desde $9.990 al mes', img: arrendify, color: '#60a5fa', url: 'https://arrendify.zldxbrsss.workers.dev', demo: 'https://arrendify.zldxbrsss.workers.dev/demo' },
+  { id: 'habitalia', nombre: 'Habitalia', rubro: 'Condominios', lema: 'La portería de su condominio, en el teléfono.', desc: 'Una sola aplicación para la administración, la conserjería y los residentes.', puntos: ['Visitas con código QR', 'Encomiendas con foto y firma', 'Reserva de espacios comunes', 'Avisos a la comunidad'], precio: 'Desde $49.990 al mes', img: habitalia, color: '#e9b866', url: 'https://habitalia.zldxbrsss.workers.dev', demo: 'https://habitalia.zldxbrsss.workers.dev/demo' },
+  { id: 'actadepto', nombre: 'Actadepto', rubro: 'Corredores de propiedades', lema: 'El acta firmada antes de salir de la propiedad.', desc: 'Actas de entrega y devolución desde su teléfono, listas para enviar.', puntos: ['Fotos por ambiente', 'Medidores y llaves', 'Firma de ambas partes y PDF', 'Funciona sin señal'], precio: '$19.990 al mes', img: actadepto, color: '#34d399', url: 'https://actadepto.zldxbrsss.workers.dev', demo: 'https://actadepto.zldxbrsss.workers.dev/demo' },
+  { id: 'koinon', nombre: 'Koinon', rubro: 'Iglesias', lema: 'Que nadie en su iglesia quede solo.', desc: 'Reúna a su congregación y ordene quién cuida a quién.', puntos: ['Página propia de su iglesia', 'Ingreso con aprobación', 'Roles para pastores y líderes', 'Cada persona con alguien que la cuida'], precio: 'Cuenta personal gratis', img: koinon, color: '#d9b568', url: 'https://koinon.zldxbrsss.workers.dev', demo: 'https://koinon.zldxbrsss.workers.dev/demo' },
+  { id: 'facturify', nombre: 'Facturify', rubro: 'Facturación electrónica', lema: 'Facturar, sin complicaciones.', desc: 'Facturación electrónica para pymes, desde el celular o el computador.', puntos: ['Facturas y boletas', 'Guías de despacho', 'Bandeja de proveedores', 'Acceso para su contador'], precio: 'Próximamente', img: facturify, color: '#a78bfa', url: '', demo: '' },
+];
+const wa = (t: string) => `https://wa.me/56962206148?text=${encodeURIComponent(t)}`;
+const year = new Date().getFullYear();
+---
+<Layout
+  title="Nuestras plataformas | Kadmiel"
+  description="AgendaPets, Arrendify, Habitalia, Actadepto, Koinon y Facturify: sistemas creados por Kadmiel, listos para usar en su negocio."
+  image="/productos-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="Plataformas creadas por Kadmiel"
+>
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#070b14]/75 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
+      <a href="/" class="text-2xl font-black tracking-wider text-white">KADMIEL<span class="text-cyan-400">.cl</span></a>
+      <a href="/" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition-colors">← Volver al inicio</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative min-h-[88svh] flex items-center justify-center overflow-hidden pt-28 pb-16">
+      <div class="pr-muro" aria-hidden="true">
+        {[...productos, ...productos, ...productos, ...productos].map((p) => <Image src={p.img} alt="" widths={[400]} sizes="400px" format="webp" loading="eager" />)}
+      </div>
+      <div class="pr-velo" aria-hidden="true"></div>
+      <div class="relative max-w-4xl mx-auto px-6 text-center">
+        <p class="text-xs font-bold text-cyan-400 tracking-widest uppercase mb-4">Productos Kadmiel · Hecho en Chile</p>
+        <h1 class="text-4xl md:text-7xl font-extrabold text-white leading-tight">Nuestras <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">plataformas</span></h1>
+        <p class="mt-5 text-lg text-slate-300 max-w-2xl mx-auto">Sistemas creados por nosotros, listos para usar en su negocio.</p>
+        <nav class="mt-10 flex flex-wrap justify-center gap-3" aria-label="Plataformas">
+          {productos.map((p, i) => <a href={`#${p.id}`} class="pr-chip" style={`--c:${p.color};--d:${i * 90}ms`}>{p.nombre}</a>)}
+        </nav>
+      </div>
+    </section>
+
+    {productos.map((p, i) => (
+      <section id={p.id} class="relative scroll-mt-20 py-20 md:py-28 border-t border-slate-800/70 overflow-hidden" style={`--c:${p.color}`}>
+        <span class={`pr-luz ${i % 2 ? 'pr-luz-der' : 'pr-luz-izq'}`} aria-hidden="true"></span>
+        <div class="relative max-w-6xl mx-auto px-6 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 items-center">
+          <div class={`pr-marco ${i % 2 ? 'lg:order-2' : ''}`}>
+            <div class="pr-barra" aria-hidden="true"><i></i><i></i><i></i></div>
+            <Image src={p.img} alt={`Pantalla de inicio de ${p.nombre}`} widths={[420, 800, 1264]} sizes="(max-width: 1024px) 100vw, 640px" format="webp" loading="lazy" class="w-full h-auto" />
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-widest mb-3" style="color:var(--c)">{p.rubro}</p>
+            <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-3">{p.nombre}</h2>
+            <p class="text-xl font-bold text-slate-200 mb-3">{p.lema}</p>
+            <p class="text-slate-400 leading-relaxed mb-6">{p.desc}</p>
+            <ul class="space-y-3 mb-7">
+              {p.puntos.map((t) => <li class="flex gap-3 text-slate-300"><span class="font-black" style="color:var(--c)" aria-hidden="true">✓</span>{t}</li>)}
+            </ul>
+            <p class="text-lg font-extrabold text-white mb-5">{p.precio}</p>
+            <div class="flex flex-wrap gap-3">
+              {p.url ? (
+                <>
+                  <a href={p.demo} target="_blank" rel="noopener" class="pr-btn" aria-label={`Ver demo de ${p.nombre}`}>Ver demo</a>
+                  <a href={p.url} target="_blank" rel="noopener" class="pr-btn2" aria-label={`Visitar ${p.nombre}`}>Visitar</a>
+                </>
+              ) : (
+                <a href={wa(`Hola! Quiero que me avisen cuando esté disponible ${p.nombre}.`)} target="_blank" rel="noopener noreferrer" class="pr-btn2">Avísenme cuando esté</a>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <section class="py-24 border-t border-slate-800/70 text-center px-6">
+      <h2 class="text-3xl md:text-4xl font-extrabold text-white mb-4">¿Necesita algo a su medida?</h2>
+      <p class="text-slate-400 mb-8">Cuéntenos cómo trabaja su negocio y lo conversamos.</p>
+      <a href={wa('Hola! Quiero conversar sobre una plataforma para mi negocio.')} target="_blank" rel="noopener noreferrer" class="pr-btn">Escribir por WhatsApp</a>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 px-6 py-8 pb-28">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+      <p>© {year} Kadmiel · Hecho en Chile</p>
+      <p class="flex items-center gap-4">
+        <a href="/" class="hover:text-cyan-300 transition-colors">Volver a kadmiel.cl</a>
+        <a href="/admin" rel="nofollow" aria-label="Panel de administración" class="text-slate-600 hover:text-slate-300 transition-colors">⚙</a>
+      </p>
+    </div>
+  </footer>
+</Layout>
+
+<style>
+  .pr-muro { position: absolute; inset: -20% -15%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; transform: rotate(-8deg); align-content: center; opacity: .45; animation: pr-deriva 30s ease-in-out infinite alternate; }
+  .pr-muro :global(img) { width: 100%; height: auto; border-radius: 1rem; }
+  .pr-velo { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(9,13,22,.94) 25%, rgba(9,13,22,.6) 65%, #090d16 100%); }
+  @keyframes pr-deriva { from { translate: -3% -3%; } to { translate: 3% 3%; } }
+  .pr-chip { padding: .65rem 1.15rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: rgba(15,23,42,.8); color: #fff; font-weight: 700; font-size: .875rem; transition: transform .25s ease, box-shadow .25s ease; animation: pr-entra .6s ease var(--d) backwards; }
+  .pr-chip:hover { transform: translateY(-3px); box-shadow: 0 10px 28px -8px var(--c); }
+  @keyframes pr-entra { from { opacity: 0; transform: translateY(16px); } }
+  .pr-marco { border-radius: 1.25rem; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 35%, #1e293b); background: #0f172a; box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--c) 60%, transparent); transition: transform .5s ease, box-shadow .5s ease; }
+  .pr-marco:hover { transform: translateY(-8px) scale(1.015); box-shadow: 0 40px 80px -28px color-mix(in srgb, var(--c) 75%, transparent); }
+  .pr-barra { display: flex; gap: .4rem; padding: .7rem .9rem; }
+  .pr-barra i { width: .6rem; height: .6rem; border-radius: 50%; background: #475569; }
+  .pr-luz { position: absolute; top: 10%; width: 36rem; height: 36rem; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 18%, transparent), transparent); pointer-events: none; animation: pr-late 9s ease-in-out infinite alternate; }
+  .pr-luz-izq { left: -16rem; } .pr-luz-der { right: -16rem; }
+  @keyframes pr-late { to { transform: scale(1.25); opacity: .6; } }
+  .pr-btn, .pr-btn2 { display: inline-block; padding: .8rem 1.5rem; border-radius: .75rem; font-weight: 700; font-size: .875rem; transition: transform .25s ease, border-color .25s ease; }
+  .pr-btn { background: linear-gradient(90deg, #7c3aed, #06b6d4); color: #fff; }
+  .pr-btn2 { border: 1px solid #334155; color: #e2e8f0; }
+  .pr-btn:hover, .pr-btn2:hover { transform: translateY(-2px) scale(1.04); }
+  .pr-btn2:hover { border-color: var(--c, #22d3ee); }
+  @media (max-width: 640px) { .pr-muro { grid-template-columns: repeat(2, 1fr); inset: -10% -25%; } }
+  @media (prefers-reduced-motion: reduce) { .pr-muro, .pr-chip, .pr-luz { animation: none; } }
+</style>
