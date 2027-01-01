@@ -1,0 +1,48 @@
+---
+import Layout from './Layout.astro';
+
+// Encabezado, menú y pie de todas las páginas del panel. Las páginas escriben el correo de la sesión en #who.
+interface Props { title: string }
+const { title } = Astro.props;
+const aqui = Astro.url.pathname.replace(/(\.html|\/)+$/, '');
+const secciones = [
+  { href: '/admin', texto: 'Clientes', icono: 'M17 20h5v-2a4 4 0 0 0-5-3.870M9 20H4v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2H9zM13 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 8a2.500 2.500 0 1 1-4 2' },
+  { href: '/admin/desarrollo', texto: 'Desarrollo', icono: 'm8 8-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14' },
+  { href: '/admin/accesos', texto: 'Accesos', icono: 'M15 7a4 4 0 1 1-3.500 5.900L9 15.500H7v2H5V20H3v-3l6.200-6.200A4 4 0 0 1 15 7zM16 10h.01' },
+];
+---
+<Layout title={`${title} | Kadmiel`} description="Panel privado." noindex={true}>
+  <div class="flex min-h-dvh flex-col">
+    <header class="sticky top-0 z-40 border-b border-slate-800/60 bg-kadmiel-bg/90 backdrop-blur-md">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-2 px-5 sm:flex-nowrap">
+        <a href="/admin" class="flex h-16 items-center gap-2 sm:gap-3">
+          <span class="grid size-9 place-items-center rounded-xl bg-linear-to-tr from-violet-600 via-indigo-500 to-cyan-400 text-base font-black text-white" aria-hidden="true">kD</span>
+          <span class="text-lg font-black tracking-wide text-white">KADMIEL <span class="ml-1 hidden rounded-full sm:inline border border-cyan-500/40 px-2 py-0.5 align-middle text-xs font-bold tracking-normal text-cyan-300">Panel</span></span>
+        </a>
+        <nav aria-label="Secciones del panel" class="order-last -mx-1 flex w-full gap-1 pb-2 sm:order-none sm:mx-0 sm:w-auto sm:pb-0">
+          {secciones.map((s) => (
+            <a href={s.href} aria-current={aqui === s.href ? 'page' : undefined} class="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-1 text-sm font-semibold text-slate-400 transition-colors hover:text-white aria-[current=page]:bg-slate-800/80 aria-[current=page]:text-white sm:px-4">
+              <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icono} /></svg>
+              {s.texto}
+            </a>
+          ))}
+        </nav>
+        {/* Cierra la sesión de Cloudflare Access, que es quien protege el panel. */}
+        <a href="/cdn-cgi/access/logout" class="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-2.5 text-sm font-semibold whitespace-nowrap text-slate-200 transition-colors hover:border-red-400/70 hover:text-red-200">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10" /></svg>
+          Cerrar sesión
+        </a>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-5xl grow px-5 py-8"><slot /></main>
+
+    <footer class="mt-8 border-t border-slate-800/80">
+      <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-5 py-8 text-center text-xs text-slate-400 sm:flex-row sm:text-left">
+        <p>© {new Date().getFullYear()} Kadmiel · Panel privado</p>
+        <p>Sesión: <span id="who" class="text-slate-200">…</span></p>
+        <a href="/" class="py-2 font-semibold text-cyan-300 hover:text-cyan-200">Ver kadmiel.cl</a>
+      </div>
+    </footer>
+  </div>
+</Layout>

@@ -1,13 +1,8 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
-<Layout title="Accesos | Kadmiel" description="Panel privado." noindex={true}>
-  <main class="max-w-5xl mx-auto px-5 py-10">
-    <a href="/admin" class="text-xs text-slate-500 hover:text-slate-300">← Panel de clientes</a>
-    <div class="flex flex-wrap items-end justify-between gap-2 mt-3 mb-2">
-      <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight">Centro de <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">accesos</span></h1>
-      <span id="who" class="text-xs text-slate-500"></span>
-    </div>
+<AdminLayout title="Accesos">
+    <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight mb-2">Centro de <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">accesos</span></h1>
     <p class="text-sm text-slate-400 mb-6">Administra los usuarios de cada web. Aquí no se guarda ninguna contraseña.</p>
     <p id="msg" role="status" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
 
@@ -25,7 +20,6 @@ import Layout from '../../layouts/Layout.astro';
 
     <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mt-10 mb-3">Últimas acciones</h2>
     <ul id="log" class="space-y-1 text-xs text-slate-500"></ul>
-  </main>
 
   <script is:inline>
     const $ = (id) => document.getElementById(id);
@@ -171,4 +165,4 @@ import Layout from '../../layouts/Layout.astro';
     $('q').oninput = () => { for (const c of $('list').children) c.hidden = !(c.dataset.q || '').includes($('q').value.toLowerCase()); };
     load();
   </script>
-</Layout>
+</AdminLayout>
