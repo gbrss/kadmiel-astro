@@ -3,6 +3,15 @@ import Layout from '../layouts/Layout.astro';
 
 const apps = [
   {
+    name: 'Cooperium',
+    badge: 'Web · Código abierto (GPL)',
+    desc: 'Juego cooperativo para 2 a 8 personas, o en solitario con un robot: salva una cafetera espacial y atiende un restaurante sobre una tortuga. Con historia, voces y personajes chilenos.',
+    href: '/Cooperium',
+    cta: 'Ver y jugar',
+    repo: 'https://github.com/gbrss/Cooperium',
+    icon: '/cooperium-icon.png',
+  },
+  {
     name: 'Arcadelia',
     badge: 'Android, Windows y Linux · Código abierto (GPL)',
     desc: 'Consola retro: juega en tu teléfono o en una TV o PC con los teléfonos como control. Con joystick USB o Bluetooth y dos juegos libres.',
@@ -88,7 +97,7 @@ const year = new Date().getFullYear();
 
 <Layout
   title="Software libre | Kadmiel"
-  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: Cooperium, Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
 >
   <div class="sl-bg" aria-hidden="true">
     {slides.map((src, i) => (

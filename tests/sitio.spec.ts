@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const PUBLICAS = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/AuroraStudio', '/suspendido'];
-const COMPARTIBLES = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/AuroraStudio'];
+const PUBLICAS = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/Cooperium', '/AuroraStudio', '/suspendido'];
+const COMPARTIBLES = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/Cooperium', '/AuroraStudio'];
 
 // Nada sale de la copia local: ni servicios externos ni las funciones /api (no existen en la
 // vista previa y así ninguna prueba puede enviar un formulario).
@@ -92,7 +92,7 @@ for (const ruta of COMPARTIBLES) {
   });
 }
 
-for (const ruta of ['/', '/software-libre', '/AuroraLab']) {
+for (const ruta of ['/', '/software-libre', '/AuroraLab', '/Cooperium']) {
   test(`el engranaje del pie lleva al panel: ${ruta}`, async ({ page }) => {
     await page.goto(ruta);
     const engranaje = page.locator('footer').getByRole('link', { name: 'Panel de administración' });

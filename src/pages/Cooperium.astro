@@ -1,0 +1,212 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const REPO = 'https://github.com/gbrss/Cooperium';
+// Cuando el juego tenga dominio propio, basta con cambiar esta línea.
+const JUEGO = 'https://cooperium.zldxbrsss.workers.dev';
+
+const grupo = [
+  { id: 'pomelo', n: 'Pomelo', a: 'Flamenco chileno', w: 290, h: 474, c: '#ff7fa6' },
+  { id: 'aji', n: 'Ají', a: 'Carpintero negro', w: 324, h: 325, c: '#e8382f' },
+  { id: 'boldo', n: 'Boldo', a: 'Ranita de Darwin', w: 284, h: 207, c: '#67bf47' },
+  { id: 'miga', n: 'Miga', a: 'Pudú', w: 254, h: 306, c: '#f07f35' },
+  { id: 'trigo', n: 'Trigo', a: 'Quirquincho', w: 253, h: 271, c: '#f6bd31' },
+  { id: 'nube', n: 'Nube', a: 'Chinchilla', w: 285, h: 240, c: '#a68bea' },
+  { id: 'cielo', n: 'Cielo', a: 'Cóndor andino', w: 302, h: 382, c: '#3f6fe0' },
+  { id: 'ola', n: 'Ola', a: 'Chungungo', w: 280, h: 306, c: '#1fb8b2' },
+];
+
+const mundos = [
+  { id: 'nave', t: 'Nave en emergencia', d: 'Una cafetera espacial que se cae a pedazos: tapar grietas, apagar incendios, unir cables y girar el escudo contra las piedras.', alt: 'La cafetera espacial por dentro, con el equipo repartido en sus pisos' },
+  { id: 'cocina', t: 'Cocina de locos', d: 'Un restaurante sobre una tortuga gigante: picar, cocinar, servir y lavar mientras ruedan los zapallos y las gaviotas roban comida.', alt: 'Ocho personajes cocinando frente al mar, encima de una tortuga' },
+];
+const vienen = [{ id: 'castillo', t: 'Defensa del castillo' }, { id: 'mar', t: 'Expedición submarina' }, { id: 'cumbre', t: 'Cordada de montaña' }];
+
+const detalles = [
+  { t: 'Solo o en equipo', d: 'Cada mundo tiene historia de cinco misiones, para jugar con Lata, el robot, o entre 2 y 8 personas.' },
+  { t: 'Sin instalar nada', d: 'Abre el enlace, elige un apodo y juega. Quien quiera puede dejarlo como app en su pantalla de inicio.' },
+  { t: 'Cada uno con su voz', d: 'Los ocho personajes y el narrador leen la historia en voz alta, así que también la siguen quienes aún no leen.' },
+  { t: 'Invitar con una palabra', d: 'La sala se comparte por WhatsApp o dictando una palabra corta. No hay que agregar a nadie.' },
+  { t: 'Modo tranquilo', d: 'Menos fallas y más tiempo, para jugar con niños pequeños o sin apuro.' },
+  { t: 'Nadie ve tu nombre', d: 'Los demás solo ven tu apodo. Entrar con Google es opcional y sirve para guardar el avance.' },
+];
+
+const fotos = [
+  { s: 'movil-elegir', t: 'Elegir personaje' }, { s: 'movil-historia', t: 'La historia' }, { s: 'movil-nave', t: 'La Nave' }, { s: 'movil-escudo', t: 'El escudo' },
+  { s: 'movil-tortuga', t: 'La tortuga' }, { s: 'movil-cocina', t: 'La Cocina' }, { s: 'movil-olla', t: 'Todos a la olla' }, { s: 'movil-sala', t: 'La sala' },
+];
+
+const year = new Date().getFullYear();
+---
+
+<Layout
+  title="Cooperium — El juego que se gana entre todos"
+  description="Juego cooperativo gratis para 2 a 8 personas, o en solitario con un robot. Se juega en el navegador, sin instalar. Código abierto y hecho en Chile."
+  image="/cooperium-og.jpg"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="Los ocho personajes de Cooperium unidos por un hilo de luz"
+>
+  <header class="co-cab">
+    <a href="/Cooperium" aria-label="Cooperium"><img src="/cooperium/logo.webp" alt="" width="168" height="32" /></a>
+    <nav><a href="/software-libre">Software libre</a><a href={REPO} target="_blank" rel="noopener noreferrer">Código</a></nav>
+  </header>
+
+  <main class="co">
+    <section class="co-hero">
+      <span class="co-nube n1" aria-hidden="true"></span><span class="co-nube n2" aria-hidden="true"></span><span class="co-nube n3" aria-hidden="true"></span>
+      <div class="co-ancho">
+        <h1><img src="/cooperium/logo.webp" alt="Cooperium" width="900" height="173" fetchpriority="high" /><span>El juego que se gana entre todos</span></h1>
+        <p>Entre 2 y 8 personas, cada una en su pantalla, o en solitario con un robot. Gratis, en el navegador y de código abierto.</p>
+        <div class="co-cta"><a href={JUEGO} class="co-btn">¡A jugar!</a><a href={REPO} target="_blank" rel="noopener noreferrer" class="co-btn sec">Ver el código</a></div>
+      </div>
+      <ul class="co-grupo" aria-label="Los ocho personajes">
+        {grupo.map((g, i) => (
+          <li style={`--i:${i};--c:${g.c};--w:${g.w}`}><img src={`/cooperium/${g.id}.webp`} alt={`${g.n}, ${g.a.toLowerCase()}`} width={g.w} height={g.h} /><span aria-hidden="true"><b>{g.n}</b>{g.a}</span></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="co-sec">
+      <div class="co-ancho">
+        <h2>Dos mundos para jugar hoy</h2>
+        <ul class="co-mundos">
+          {mundos.map((m) => (
+            <li><img src={`/cooperium/${m.id}.webp`} alt={m.alt} width="1200" height="675" loading="lazy" decoding="async" /><div><h3>{m.t}</h3><p>{m.d}</p></div></li>
+          ))}
+        </ul>
+        <p class="co-luego">Y tres en construcción:</p>
+        <ul class="co-vienen">
+          {vienen.map((m) => <li><img src={`/cooperium/${m.id}.webp`} alt="" width="640" height="417" loading="lazy" decoding="async" /><p>{m.t}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="co-sec co-clara">
+      <div class="co-ancho">
+        <h2>Pensado para jugar con los más chicos</h2>
+        <ul class="co-det">{detalles.map((d) => <li><h3>{d.t}</h3><p>{d.d}</p></li>)}</ul>
+      </div>
+    </section>
+
+    <section class="co-sec">
+      <div class="co-ancho"><h2>Así se ve en el teléfono</h2></div>
+      <ul class="co-fotos" tabindex="0" aria-label="Capturas del juego">
+        {fotos.map((f) => <li><img src={`/cooperium/${f.s}.webp`} alt={`Captura del juego: ${f.t.toLowerCase()}`} width="420" height="909" loading="lazy" decoding="async" /><p>{f.t}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="co-sec co-fin">
+      <div class="co-ancho">
+        <img src="/cooperium/miga.webp" alt="" width="254" height="306" loading="lazy" />
+        <div>
+          <h2>El código también se comparte</h2>
+          <p>Puedes leerlo, modificarlo y montar tu propia versión en Cloudflare: el repositorio trae las instrucciones. Licencia GPL-3.0, con dibujos y música originales incluidos.</p>
+          <div class="co-cta"><a href={JUEGO} class="co-btn">¡A jugar!</a><a href={`${REPO}/issues`} target="_blank" rel="noopener noreferrer" class="co-btn sec">Avisar de un error</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="co-pie">
+    <p>© {year} <a href="/">Kadmiel</a>, hecho en Chile</p>
+    <p><a href="/software-libre">Más software libre</a><a href="/admin" rel="nofollow" aria-label="Panel de administración" class="co-eng">⚙</a></p>
+  </footer>
+</Layout>
+
+<style is:global>
+  @font-face { font-family: 'Bagel Fat One'; src: url(/cooperium/bagel.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Gabarito; src: url(/cooperium/gabarito.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+</style>
+<style>
+  /* Los mismos colores y letras del juego. */
+  :global(body) { background: #1d1038; }
+  .co, .co-cab, .co-pie { font-family: Gabarito, sans-serif; color: #fff8ec; font-size: 1.15rem; line-height: 1.55; }
+  a:focus-visible, .co-fotos:focus-visible { outline: 4px solid #ffd154; outline-offset: 3px; }
+  .co-ancho { max-width: 1120px; margin: auto; padding: 0 20px; }
+  .co-cab { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 1160px; margin: auto; padding: 18px 20px; }
+  .co-cab nav { display: flex; gap: 20px; margin-left: auto; white-space: nowrap; font-weight: 600; font-size: 1.05rem; color: #2b1836; }
+  .co-cab nav a:hover, .co-pie a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  h1 span, h2, h3 { font-family: 'Bagel Fat One', Gabarito, sans-serif; font-weight: 400; text-wrap: balance; }
+  h2 { font-size: clamp(1.9rem, 4.4vw, 3rem); line-height: 1.1; }
+  h3 { font-size: 1.45rem; line-height: 1.15; }
+
+  .co-hero { position: relative; overflow: hidden; text-align: center; padding: 112px 0 0; color: #2b1836; background: radial-gradient(60% 46% at 50% 42%, #fff6cf, transparent), linear-gradient(#3aa5bd, #8ad6cb 46%, #ffe9b4 78%); }
+  h1 img { width: min(640px, 88%); height: auto; margin: 0 auto 18px; animation: co-entra 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+  h1 span { display: block; font-size: clamp(1.6rem, 4.6vw, 2.7rem); line-height: 1.1; }
+  .co-hero p { max-width: 36rem; margin: 14px auto 0; font-size: 1.25rem; font-weight: 500; }
+  .co-cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+  .co-hero .co-cta { justify-content: center; }
+  .co-btn { display: inline-block; padding: 13px 30px 16px; border-radius: 20px; font: 400 1.35rem/1.2 'Bagel Fat One', Gabarito, sans-serif; color: #2b1836; background: #ffd154; box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.55), 0 7px 0 #c57f1d; transition: transform 0.15s, box-shadow 0.15s; }
+  .co-btn.sec { background: #fff8ec; box-shadow: inset 0 3px 0 #fff, 0 7px 0 #b9a3c9; }
+  .co-btn:hover { transform: translateY(-3px); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.55), 0 10px 0 #c57f1d; }
+  .co-btn.sec:hover { box-shadow: inset 0 3px 0 #fff, 0 10px 0 #b9a3c9; }
+  .co-btn:active { transform: translateY(5px); box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.55), 0 2px 0 #c57f1d; }
+
+  .co-hero .co-ancho { position: relative; z-index: 1; }
+  .co-nube { position: absolute; width: 190px; height: 48px; border-radius: 60px; background: #fff; opacity: 0.8; animation: co-pasa 60s linear infinite; }
+  .co-nube::before, .co-nube::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+  .co-nube::before { width: 82px; height: 82px; left: 32px; bottom: 8px; } .co-nube::after { width: 60px; height: 60px; right: 32px; bottom: 10px; }
+  .n1 { top: 21%; animation-delay: -12s; } .n2 { top: 38%; scale: 0.7; animation-duration: 84s; animation-delay: -60s; } .n3 { top: 12%; scale: 0.5; animation-duration: 100s; animation-delay: -38s; }
+
+  .co-grupo { --k: 0.46; position: relative; display: flex; justify-content: center; align-items: flex-end; margin-top: 46px; padding: 0 2% 34px; }
+  .co-grupo::before { content: ''; position: absolute; left: -10%; right: -10%; bottom: -130px; height: 250px; border-radius: 50%; background: #4f9e68; box-shadow: inset 0 9px 0 #a4e08a; }
+  .co-grupo li { position: relative; flex: 0 1 calc(var(--w) * 1px * var(--k)); min-width: 0; margin: 0 -0.3%; animation: co-sube 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) calc(0.15s + var(--i) * 0.07s) both; }
+  .co-grupo img { width: 100%; height: auto; transform-origin: 50% 100%; animation: co-respira 2.6s ease-in-out calc(var(--i) * -0.37s) infinite alternate; }
+  .co-grupo li:hover { z-index: 2; }
+  .co-grupo li:hover img { animation: co-salta 0.55s cubic-bezier(0.3, 0, 0.4, 1) infinite alternate; }
+  .co-grupo span { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 8px; padding: 7px 15px 9px; border-radius: 14px; white-space: nowrap; font-size: 0.95rem; line-height: 1.2; color: #2b1836; background: #fff8ec; border-bottom: 5px solid var(--c); opacity: 0; transition: 0.2s; pointer-events: none; }
+  .co-grupo b { display: block; font: 400 1.15rem 'Bagel Fat One', sans-serif; }
+  .co-grupo li:hover span { opacity: 1; translate: -50% 0; }
+
+  .co-sec { padding: 78px 0; }
+  .co-mundos { display: grid; gap: 26px; margin-top: 32px; }
+  .co-mundos li { border-radius: 30px; overflow: hidden; background: #3a2059; box-shadow: 0 8px 0 #120825; transition: transform 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+  .co-mundos li:hover { transform: translateY(-7px) rotate(-0.4deg); }
+  .co-mundos img { width: 100%; height: auto; }
+  .co-mundos div { padding: 22px 26px 28px; }
+  .co-mundos p { margin-top: 8px; color: #e0d2f4; }
+  .co-luego { margin-top: 44px; font-weight: 600; }
+  .co-vienen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  .co-vienen img { width: 100%; height: auto; border-radius: 18px; filter: saturate(0.6) brightness(0.82); transition: filter 0.3s; }
+  .co-vienen li:hover img { filter: none; }
+  .co-vienen p { margin-top: 8px; font-weight: 600; font-size: 1rem; line-height: 1.25; color: #e0d2f4; }
+
+  .co-clara { background: #fff8ec; color: #2b1836; border-radius: 46px; }
+  .co-det { display: grid; gap: 30px 44px; margin-top: 34px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+  .co-det p { margin-top: 6px; color: #5a4568; }
+
+  .co-fotos { display: flex; gap: 20px; margin-top: 30px; padding: 6px max(20px, calc((100vw - 1080px) / 2)) 18px; overflow-x: auto; scroll-snap-type: x proximity; }
+  .co-fotos li { flex: 0 0 min(58vw, 232px); scroll-snap-align: center; text-align: center; }
+  .co-fotos img { width: 100%; height: auto; border-radius: 26px; border: 5px solid #fff8ec; transition: transform 0.3s; }
+  .co-fotos li:hover img { transform: translateY(-6px); }
+  .co-fotos p { margin-top: 10px; font-weight: 600; }
+
+  .co-fin { background: linear-gradient(#1d1038, #17606b); }
+  .co-fin .co-ancho { display: grid; gap: 30px; align-items: center; }
+  .co-fin img { width: 190px; height: auto; transform-origin: 50% 100%; animation: co-respira 2.4s ease-in-out infinite alternate; }
+  .co-fin p { margin-top: 14px; max-width: 60ch; }
+
+  .co-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 26px max(20px, calc((100vw - 1080px) / 2)) 100px; background: #124a53; font-size: 1rem; }
+  .co-eng { margin-left: 18px; opacity: 0.65; }
+
+  @media (min-width: 860px) {
+    .co-mundos { grid-template-columns: 1fr 1fr; }
+    .co-fin .co-ancho { grid-template-columns: auto 1fr; gap: 54px; }
+    .co-grupo { --k: 0.56; }
+  }
+  @media (max-width: 640px) {
+    .co-cab > a { display: none; } .n1 { top: 9%; scale: 0.6; }
+    .co-grupo { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; justify-items: center; gap: 8px 4px; padding: 0 14px 22px; margin-top: 34px; }
+    .co-grupo::before { height: 330px; }
+    .co-grupo li { width: min(100%, calc(var(--w) * 0.34px)); }
+    .co-grupo span { display: none; }
+    .co-sec { padding: 58px 0; } .co-clara { border-radius: 34px; }
+  }
+  @keyframes co-entra { from { opacity: 0; transform: scale(0.8) translateY(-20px); } }
+  @keyframes co-sube { from { opacity: 0; transform: translateY(70px); } }
+  @keyframes co-respira { to { transform: scale(1.02, 0.975); } }
+  @keyframes co-salta { from { transform: scale(1.06, 0.93); } to { transform: translateY(-20px) scale(0.97, 1.04); } }
+  @keyframes co-pasa { from { left: -22%; } to { left: 112%; } }
+  @media (prefers-reduced-motion: reduce) { h1 img, .co-nube, .co-grupo li, .co-grupo img, .co-grupo li:hover img, .co-fin img { animation: none; } .n1 { left: 6%; } .n2 { left: 76%; } .n3 { left: 58%; } }
+</style>
