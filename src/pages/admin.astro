@@ -1,23 +1,17 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import AdminLayout from '../layouts/AdminLayout.astro';
 ---
-<Layout title="Panel | Kadmiel" description="Panel privado." noindex={true}>
-  <main class="max-w-5xl mx-auto px-5 py-10">
-    <div class="flex items-center justify-between mb-8">
-      <h1 class="text-2xl md:text-3xl font-extrabold text-white">Panel de clientes</h1>
-      <div class="text-right">
-        <a href="/admin/desarrollo" class="inline-block rounded-lg border border-cyan-500/50 px-3 py-1.5 text-xs font-bold text-cyan-200 mb-1">Centro de desarrollo →</a>
-        <a href="/admin/accesos" class="inline-block rounded-lg border border-violet-500/50 px-3 py-1.5 text-xs font-bold text-violet-200 mb-1">Centro de accesos →</a>
-        <span id="who" class="block text-xs text-slate-500"></span>
-      </div>
-    </div>
+<AdminLayout title="Clientes">
+    <h1 class="text-3xl md:text-4xl font-black text-white tracking-tight mb-6">Panel de <span class="bg-linear-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">clientes</span></h1>
     <p id="msg" class="hidden mb-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200"></p>
 
-    <form id="f" class="grid sm:grid-cols-5 gap-3 mb-8 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+    <form id="f" class="grid sm:items-end scroll-mt-32 sm:grid-cols-5 gap-3 mb-8 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
       <input name="domain" required placeholder="dominio.cl" class="sm:col-span-1 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
       <input name="name" placeholder="Cliente" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
       <input name="whatsapp" placeholder="WhatsApp (569…)" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
-      <input name="due_date" type="date" class="rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+      <label class="text-xs text-slate-400">Próximo vencimiento
+        <input name="due_date" type="date" class="mt-1 block h-10 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+      </label>
       <button class="rounded-lg bg-linear-to-r from-violet-600 to-cyan-500 text-white font-bold text-sm px-4 py-2">Guardar</button>
     </form>
 
@@ -27,7 +21,6 @@ import Layout from '../layouts/Layout.astro';
       <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Zonas de Cloudflare sin registrar</h2>
       <div id="unregList" class="flex flex-wrap gap-2"></div>
     </div>
-  </main>
 
   <script is:inline>
     const $ = (id) => document.getElementById(id);
@@ -88,4 +81,4 @@ import Layout from '../layouts/Layout.astro';
     };
     load();
   </script>
-</Layout>
+</AdminLayout>
