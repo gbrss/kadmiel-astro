@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const PUBLICAS = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/Cooperium', '/AuroraStudio', '/suspendido'];
-const COMPARTIBLES = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/Cooperium', '/AuroraStudio'];
+const PUBLICAS = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/Cooperium', '/Puzzlaria', '/AuroraStudio', '/suspendido'];
+const COMPARTIBLES = ['/', '/software-libre', '/AuroraLab', '/KaraSonic', '/Cooperium', '/Puzzlaria', '/AuroraStudio'];
 
 // Nada sale de la copia local: ni servicios externos ni las funciones /api (no existen en la
 // vista previa y así ninguna prueba puede enviar un formulario).
@@ -92,7 +92,7 @@ for (const ruta of COMPARTIBLES) {
   });
 }
 
-for (const ruta of ['/', '/software-libre', '/AuroraLab', '/Cooperium']) {
+for (const ruta of ['/', '/software-libre', '/AuroraLab', '/Cooperium', '/Puzzlaria']) {
   test(`el engranaje del pie lleva al panel: ${ruta}`, async ({ page }) => {
     await page.goto(ruta);
     const engranaje = page.locator('footer').getByRole('link', { name: 'Panel de administración' });
@@ -187,4 +187,32 @@ test('AuroraLab ofrece el sistema de quien visita y cada descarga existe', async
     for (const e of enlaces) expect(reglas).toContain(`${e} https://`);
     await context.close();
   }
+});
+
+test('el rompecabezas de Puzzlaria se arma y cobra vida', async ({ page }) => {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(e.message));
+  await page.goto('/Puzzlaria');
+  const sueltas = page.locator('.pieza:not(.puesta)');
+  await expect(sueltas).toHaveCount(4);
+  // Soltar lejos no la encaja; cerca de su lugar, sí.
+  const arrastrar = async (dx: number, dy: number) => {
+    const c = (await sueltas.first().boundingBox())!;
+    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(c.x + c.width / 2 + dx, c.y + c.height / 2 + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+  await arrastrar(0, 30);
+  await expect(sueltas).toHaveCount(4);
+  await page.getByRole('button', { name: 'Ármalo por mí' }).click();
+  await expect(page.locator('#pz-aviso')).toContainText('Cobró vida');
+  const cuadro = () => page.locator('.viva').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+  const antes = await cuadro();
+  await expect.poll(cuadro).not.toBe(antes);
+  await page.getByRole('button', { name: 'Probar con otra' }).click();
+  await expect(sueltas).toHaveCount(4);
+  await page.locator('[data-escena="cosmos"]').click();
+  await expect(page.locator('.despierta')).toHaveAttribute('data-escena', 'cosmos');
+  expect(errores).toEqual([]);
 });

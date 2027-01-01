@@ -3,6 +3,15 @@ import Layout from '../layouts/Layout.astro';
 
 const apps = [
   {
+    name: 'Puzzlaria',
+    badge: 'Web · Código abierto (GPL)',
+    desc: 'Rompecabezas que cobran vida al poner la última pieza: 84 ilustraciones originales para armar a solas, en carrera o en equipo, con uno nuevo cada día.',
+    href: '/Puzzlaria',
+    cta: 'Ver y jugar',
+    repo: 'https://github.com/gbrss/puzzlaria',
+    icon: '/puzzlaria-icon.png',
+  },
+  {
     name: 'Cooperium',
     badge: 'Web · Código abierto (GPL)',
     desc: 'Juego cooperativo para 2 a 8 personas, o en solitario con un robot: salva una cafetera espacial y atiende un restaurante sobre una tortuga. Con historia, voces y personajes chilenos.',
@@ -97,7 +106,7 @@ const year = new Date().getFullYear();
 
 <Layout
   title="Software libre | Kadmiel"
-  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: Cooperium, Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: Puzzlaria, Cooperium, Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
 >
   <div class="sl-bg" aria-hidden="true">
     {slides.map((src, i) => (
