@@ -3,6 +3,15 @@ import Layout from '../layouts/Layout.astro';
 
 const apps = [
   {
+    name: 'VistaViva',
+    badge: 'Android, Windows y Linux · Código abierto (GPL)',
+    desc: 'Tu TV en todas tus pantallas: reproductor de canales, películas y series con tus listas M3U o Xtream, pensado también para Android TV.',
+    href: '/VistaViva',
+    cta: 'Ver y descargar',
+    repo: 'https://github.com/gbrss/VistaViva',
+    icon: '/vistaviva-icon.png',
+  },
+  {
     name: 'Puzzlaria',
     badge: 'Web · Código abierto (GPL)',
     desc: 'Rompecabezas que cobran vida al poner la última pieza: 84 ilustraciones originales para armar a solas, en carrera o en equipo, con uno nuevo cada día.',
@@ -106,7 +115,7 @@ const year = new Date().getFullYear();
 
 <Layout
   title="Software libre | Kadmiel"
-  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: Puzzlaria, Cooperium, Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
+  description="Aplicaciones gratuitas y de código abierto creadas por Kadmiel: VistaViva, Puzzlaria, Cooperium, Arcadelia, AuroraLab, AuroraStudio, MidiMagic, Tone Generator, KaraSonic y Pachamama."
 >
   <div class="sl-bg" aria-hidden="true">
     {slides.map((src, i) => (
