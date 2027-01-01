@@ -21,4 +21,5 @@
 
 - [Proceso de trabajo](https://kadmiel.cl/#proceso): diagnóstico, diseño, desarrollo con Astro, entrega y soporte.
 - [Portafolio](https://kadmiel.cl/#portafolio): sitios reales para minería, turismo, catálogos y holdings.
+- [Plataformas](https://kadmiel.cl/#productos): AgendaPets, Arrendify, Habitalia, Actadepto, Koinon y Facturify (próximamente).
 - [Garantías](https://kadmiel.cl/#garantias): precio cerrado, velocidad real y soporte post-entrega.
