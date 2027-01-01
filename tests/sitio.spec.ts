@@ -189,6 +189,18 @@ test('AuroraLab ofrece el sistema de quien visita y cada descarga existe', async
   }
 });
 
+test('en el celular la comparativa muestra a Kadmiel sin deslizar hacia el costado', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  const celdas = page.locator('#comparativa tbody td');
+  await expect(celdas).toHaveCount(16);
+  for (const celda of await celdas.all()) {
+    const caja = (await celda.boundingBox())!;
+    expect(caja.x).toBeGreaterThanOrEqual(0);
+    expect(caja.x + caja.width).toBeLessThanOrEqual(320);
+  }
+});
+
 test('el rompecabezas de Puzzlaria se arma y cobra vida', async ({ page }) => {
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(e.message));
