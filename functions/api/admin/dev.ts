@@ -4,7 +4,7 @@ import { PLAZO_MS } from './dev-accion';
 // GITHUB_TOKEN: token "fine-grained". Para consultar basta lectura; aprobar y descartar (dev-accion.ts) piden escritura.
 type Env = AdminEnv & { GITHUB_TOKEN?: string; AGENTE_TOKEN?: string };
 type Job = { id: string; kind: string; number: number; session_url: string; created_at: string };
-type Row = { repo: string; name: string; domain: string; suspended: number | null; due_date: string | null };
+type Row = { repo: string; name: string; domain: string; suspended: number | null; due_date: string | null; watch?: string | null };
 
 export const validRepo = (r: string) => /^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(r) && !/\/\.{1,2}$/.test(r);
 
@@ -21,9 +21,9 @@ async function gh(env: Env, path: string): Promise<any> {
 
 const tests = (run: any) => !run ? 'sin' : run.status !== 'completed' ? 'corriendo' : run.conclusion === 'success' ? 'ok' : 'falla';
 
-async function online(domain: string) {
-  // Desde un Worker de la misma cuenta no se puede consultar otro *.workers.dev: queda sin verificar.
-  if (domain.endsWith('.workers.dev')) return null;
+async function online(domain: string, seen?: string | null) {
+  // Desde aquí no se puede consultar otro *.workers.dev de la cuenta: vale lo último que vio el vigilante.
+  if (domain.endsWith('.workers.dev')) return seen ? seen === 'ok' : null;
   try {
     const r = await fetch(`https://${domain}/`, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(6000) });
     return r.ok;
@@ -109,7 +109,7 @@ export function shots(repo: string, body: unknown, v: string) {
 
 async function status(env: Env, p: Row) {
   const base = { repo: p.repo, name: p.name, domain: p.domain, suspended: !!p.suspended, due_date: p.due_date || '' };
-  const up = p.domain && !p.suspended ? online(p.domain) : Promise.resolve(null);
+  const up = p.domain && !p.suspended ? online(p.domain, p.watch) : Promise.resolve(null);
   try {
     const [info, runs, pulls, issues, commits] = await Promise.all([
       gh(env, p.repo),
@@ -169,8 +169,8 @@ export const onRequest = async ({ request, env }: Ctx) => {
   if (request.method !== 'GET') return json({ error: 'Método no permitido' }, 405);
 
   const rows = (await env.DB.prepare(
-    `SELECT p.repo, p.name, p.domain, c.suspended, c.due_date
-     FROM dev_projects p LEFT JOIN clients c ON c.domain = p.domain ORDER BY p.name, p.repo`
+    `SELECT p.repo, p.name, p.domain, c.suspended, c.due_date, w.state AS watch
+     FROM dev_projects p LEFT JOIN clients c ON c.domain = p.domain LEFT JOIN watch w ON w.domain = p.domain ORDER BY p.name, p.repo`
   ).all()).results as Row[];
   const repo = new URL(request.url).searchParams.get('repo');
   if (repo) {
@@ -178,5 +178,9 @@ export const onRequest = async ({ request, env }: Ctx) => {
     return row ? json({ project: await status(env as Env, row) }) : json({ error: 'No está en el panel' }, 404);
   }
   const projects = rows.map((p) => ({ repo: p.repo, name: p.name, domain: p.domain, suspended: !!p.suspended }));
-  return json({ projects, email: who, token: Boolean((env as Env).GITHUB_TOKEN), agent: Boolean((env as Env).AGENTE_TOKEN) });
+  const [sites, events] = (await env.DB.batch([
+    env.DB.prepare('SELECT domain, state, since, checked_at, detail FROM watch ORDER BY domain'),
+    env.DB.prepare('SELECT domain, state, detail, at FROM watch_events ORDER BY id DESC LIMIT 20'),
+  ]) as { results: unknown[] }[]).map((r) => r.results);
+  return json({ projects, watch: { sites, events }, email: who, token: Boolean((env as Env).GITHUB_TOKEN), agent: Boolean((env as Env).AGENTE_TOKEN) });
 };

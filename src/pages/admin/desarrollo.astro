@@ -8,6 +8,10 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     <p id="msg" role="status" class="hidden fixed inset-x-4 bottom-4 z-50 mx-auto max-w-lg rounded-xl border border-cyan-500/50 bg-slate-900 px-4 py-3 text-sm text-slate-100 shadow-2xl shadow-black"></p>
 
     <div id="stats" class="grid grid-cols-3 gap-3 mb-6"></div>
+    <details id="watch" class="hidden mb-6 rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+      <summary class="cursor-pointer text-sm font-bold text-slate-200"><span id="watch-now"></span></summary>
+      <div id="watch-more" class="mt-3 text-xs text-slate-400"></div>
+    </details>
     <div class="mb-3 flex items-center justify-end gap-3 text-xs text-slate-500">
       <span id="ago" data-version={String(Date.now())}></span>
       <button id="fresh" type="button" class="rounded-lg border border-slate-700 px-3 py-2 text-slate-300 hover:border-cyan-500 disabled:opacity-50">Actualizar</button>
@@ -237,6 +241,22 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
       return d;
     }
 
+    // Vigilante: un proceso aparte revisa las webs cada 15 minutos y avisa por correo si una se cae o vuelve.
+    function drawWatch({ sites, events }) {
+      $('watch').classList.toggle('hidden', !sites.length);
+      if (!sites.length) return;
+      const last = sites.map((s) => s.checked_at).sort().pop(), down = sites.filter((s) => s.state === 'caida'), never = sites.filter((s) => s.state === 'nunca');
+      const late = Date.now() - Date.parse(last) > 30 * 60000;
+      $('watch-now').textContent = late ? '⚠️ El vigilante no revisa desde ' + when(last)
+        : down.length ? '🔴 ' + (down.length === 1 ? down[0].domain + ' no responde' : down.length + ' webs no responden')
+        : '🟢 Vigilante: ' + (sites.length - never.length) + ' de ' + sites.length + ' webs en línea';
+      const rows = (list, text) => { const ul = el('ul', 'space-y-1'); for (const x of list) ul.append(el('li', 'text-slate-300 wrap-anywhere', text(x))); return ul; };
+      $('watch-more').replaceChildren(el('p', null, 'Revisa cada web cada 15 minutos y te avisa por correo si una se cae y cuando vuelve. Última revisión: ' + when(last)));
+      if (down.length) $('watch-more').append(title('No responden'), rows(down, (s) => s.domain + ' · desde ' + when(s.since) + ' · ' + s.detail));
+      if (never.length) $('watch-more').append(title('Todavía no han respondido'), rows(never, (s) => s.domain + ' · ' + s.detail));
+      $('watch-more').append(title('Historial'), events.length ? rows(events, (x) => (x.state === 'ok' ? '🟢 ' : '🔴 ') + x.domain + (x.state === 'ok' ? ' volvió' : ' se cayó') + ' · ' + when(x.at) + (x.detail ? ' · ' + x.detail : '')) : el('p', null, 'Sin caídas registradas.'));
+    }
+
     let ps = [];
     function draw() {
       if (box) return;
@@ -291,6 +311,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     async function all() {
       if (busy) return; busy = true; $('fresh').disabled = true; $('ago').textContent = 'Actualizando…';
       await each(ps.map((p) => p.repo));
+      if (last) try { drawWatch((await call('/api/admin/dev')).watch); } catch { /* se reintenta en el próximo refresco */ }
       last = Date.now(); busy = false; $('fresh').disabled = false; ago();
       // Si se publicó una versión nueva del panel, se recarga solo (nunca mientras se escribe o se mira una captura).
       try {
@@ -321,7 +342,7 @@ const field = 'min-w-0 rounded-lg bg-slate-950 border border-slate-700 px-3 py-2
     async function load() {
       try {
         const j = await call('/api/admin/dev');
-        $('who').textContent = j.email;
+        $('who').textContent = j.email; if (j.watch) drawWatch(j.watch);
         if (!j.token) say('Falta el secreto GITHUB_TOKEN (solo lectura): los repositorios privados no se pueden consultar.');
         else if (!j.agent) say('Falta conectar el agente (secreto AGENTE_TOKEN): puedes aprobar y descartar, pero no enviarle encargos.');
         ps = j.projects.map((p) => ({ ...p, ...empty, loading: true }));
