@@ -3,8 +3,8 @@
  *
  * IMPORTANTE: los 9 testimonios de abajo son TEXTOS DE EJEMPLO con nombres y
  * empresas ficticios. Antes de publicar, reemplázalos por testimonios reales
- * (con permiso del cliente) y cambia SAMPLE_DATA a false para ocultar la
- * etiqueta "Testimonios de ejemplo".
+ * (con permiso del cliente) y cambia SAMPLE_DATA a false. Mientras sea true,
+ * la sección de testimonios no se muestra en la portada.
  */
 export const SAMPLE_DATA = true;
 

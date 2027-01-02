@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { SAMPLE_DATA } from '../src/data/testimonials';
 
 const PUBLICAS = ['/', '/software-libre', '/VistaViva', '/productos', '/AuroraLab', '/KaraSonic', '/Cooperium', '/Puzzlaria', '/AuroraStudio', '/suspendido'];
 const COMPARTIBLES = ['/', '/software-libre', '/VistaViva', '/productos', '/AuroraLab', '/KaraSonic', '/Cooperium', '/Puzzlaria', '/AuroraStudio'];
@@ -227,4 +228,10 @@ test('el rompecabezas de Puzzlaria se arma y cobra vida', async ({ page }) => {
   await page.locator('[data-escena="cosmos"]').click();
   await expect(page.locator('.despierta')).toHaveAttribute('data-escena', 'cosmos');
   expect(errores).toEqual([]);
+});
+
+test('la portada no publica testimonios de ejemplo', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#testimonios')).toHaveCount(SAMPLE_DATA ? 0 : 1);
+  await expect(page.locator('body')).not.toContainText(/testimonios de ejemplo/i);
 });

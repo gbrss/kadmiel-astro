@@ -7,6 +7,7 @@ import Features from '../components/Features.astro';
 import ComparisonTable from '../components/ComparisonTable.astro';
 import Portfolio from '../components/Portfolio.astro';
 import Testimonials from '../components/Testimonials.astro';
+import { SAMPLE_DATA } from '../data/testimonials';
 import Process from '../components/Process.astro';
 import Guarantee from '../components/Guarantee.astro';
 import Calculator from '../components/Calculator.astro';
@@ -27,7 +28,7 @@ import ChatBot from '../components/ChatBot.astro';
 		<ComparisonTable />
 		<Portfolio />
 		<Process />
-		<Testimonials />
+		{!SAMPLE_DATA && <Testimonials />}
 		<Guarantee />
 		<Calculator />
 	</main>
