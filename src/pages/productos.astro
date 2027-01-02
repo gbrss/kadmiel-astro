@@ -6,6 +6,7 @@ import arrendify from '../assets/productos/arrendify.jpg';
 import habitalia from '../assets/productos/habitalia.jpg';
 import actadepto from '../assets/productos/actadepto.jpg';
 import koinon from '../assets/productos/koinon.jpg';
+import cajasuper from '../assets/productos/cajasuper.jpg';
 import facturify from '../assets/productos/facturify.jpg';
 
 const productos = [
@@ -14,6 +15,7 @@ const productos = [
   { id: 'habitalia', nombre: 'Habitalia', rubro: 'Condominios', lema: 'La portería de su condominio, en el teléfono.', desc: 'Una sola aplicación para la administración, la conserjería y los residentes.', puntos: ['Visitas con código QR', 'Encomiendas con foto y firma', 'Reserva de espacios comunes', 'Avisos a la comunidad'], precio: 'Desde $49.990 al mes', img: habitalia, color: '#e9b866', url: 'https://habitalia.zldxbrsss.workers.dev', demo: 'https://habitalia.zldxbrsss.workers.dev/demo' },
   { id: 'actadepto', nombre: 'Actadepto', rubro: 'Corredores de propiedades', lema: 'El acta firmada antes de salir de la propiedad.', desc: 'Actas de entrega y devolución desde su teléfono, listas para enviar.', puntos: ['Fotos por ambiente', 'Medidores y llaves', 'Firma de ambas partes y PDF', 'Funciona sin señal'], precio: '$19.990 al mes', img: actadepto, color: '#34d399', url: 'https://actadepto.zldxbrsss.workers.dev', demo: 'https://actadepto.zldxbrsss.workers.dev/demo' },
   { id: 'koinon', nombre: 'Koinon', rubro: 'Iglesias', lema: 'Que nadie en su iglesia quede solo.', desc: 'Reúna a su congregación y ordene quién cuida a quién.', puntos: ['Página propia de su iglesia', 'Ingreso con aprobación', 'Roles para pastores y líderes', 'Cada persona con alguien que la cuida'], precio: 'Cuenta personal gratis', img: koinon, color: '#d9b568', url: 'https://koinon.zldxbrsss.workers.dev', demo: 'https://koinon.zldxbrsss.workers.dev/demo' },
+  { id: 'cajasuper', nombre: 'CajaSuper', rubro: 'Almacenes y minimarkets', lema: 'Sepa qué vendió y qué le queda.', desc: 'Caja e inventario desde el celular para almacenes, minimarkets y botillerías.', puntos: ['Venta escaneando con la cámara', 'El stock se descuenta solo', 'Sigue vendiendo sin internet', 'Lista de compras por WhatsApp'], precio: 'Desde $9.990 al mes · 14 días de prueba', img: cajasuper, color: '#ffd23f', url: 'https://cajasuper.zldxbrsss.workers.dev', demo: 'https://cajasuper.zldxbrsss.workers.dev/probar' },
   { id: 'facturify', nombre: 'Facturify', rubro: 'Facturación electrónica', lema: 'Facturar, sin complicaciones.', desc: 'Facturación electrónica para pymes, desde el celular o el computador.', puntos: ['Facturas y boletas', 'Guías de despacho', 'Bandeja de proveedores', 'Acceso para su contador'], precio: 'Próximamente', img: facturify, color: '#a78bfa', url: '', demo: '' },
 ];
 const wa = (t: string) => `https://wa.me/56962206148?text=${encodeURIComponent(t)}`;
@@ -21,7 +23,7 @@ const year = new Date().getFullYear();
 ---
 <Layout
   title="Nuestras plataformas | Kadmiel"
-  description="AgendaPets, Arrendify, Habitalia, Actadepto, Koinon y Facturify: sistemas creados por Kadmiel, listos para usar en su negocio."
+  description="AgendaPets, Arrendify, Habitalia, Actadepto, Koinon, CajaSuper y Facturify: sistemas creados por Kadmiel, listos para usar en su negocio."
   image="/productos-og.jpg"
   imageWidth={1200}
   imageHeight={630}
